@@ -1,0 +1,26 @@
+# Working on immich-stacker
+
+Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
+`docs/adr/` the decisions, `openspec/` the specifications.
+
+## Rules
+
+- Change stacks only. Never delete, move or edit a photo.
+- Runs are dry unless `--apply` is given. Every `--apply` writes a journal, and `--undo`
+  must keep working.
+- Prefer grouping too little: a stack that is too small heals on the next run, one that
+  is too large does not.
+- Dry-run any new scope before applying it.
+- Never print the API key or accept it on the command line; it is read from a file.
+- This repository is public. Use `immich.example.com` in examples, never real hosts,
+  addresses or keys.
+
+## Code
+
+- The Go port must match `immich-stack.py` before it gains new behaviour.
+- `internal/domain` holds the grouping rules and imports nothing from the other
+  packages; `internal/ports` holds the interfaces it needs; `internal/adapters` holds
+  the Immich API client and the journal.
+- Write the test first. Prefer the standard library.
+- Pin GitHub Actions by commit SHA.
+- Run `task` before committing. Add unknown but correct words to `.cspell/project.txt`.

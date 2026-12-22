@@ -1,0 +1,30 @@
+@startuml architecture
+title immich-stacker: target layout of the Go port
+
+actor "Owner" as owner
+package "cmd/immich-stacker" {
+  [Command line] as cli
+}
+package "internal/domain" {
+  [Grouping and cover rules] as rules
+}
+package "internal/ports" {
+  interface "Asset and stack store" as store
+  interface "Journal" as journal
+}
+package "internal/adapters" {
+  [Immich API client] as client
+  [JSONL journal] as jsonl
+}
+cloud "Immich server" as server
+file "Journal file" as file
+
+owner --> cli
+cli --> rules
+rules --> store
+rules --> journal
+client -up-|> store
+jsonl -up-|> journal
+client --> server : HTTP
+jsonl --> file
+@enduml

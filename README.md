@@ -52,10 +52,18 @@ foreign from then on, so the journal is the way back.
 
 ```sh
 python3 test-immich-stack.py
+go test ./...
 ```
+
+`task` formats, checks, tests and builds everything. It needs [Task](https://taskfile.dev),
+[golangci-lint](https://golangci-lint.run) v2, [OpenSpec](https://openspec.dev) and Node.js
+(for the spell check).
 
 ## Status
 
 Tested against Immich v4.0.0. Planned: read bracket, burst and focus-stack metadata from
-the original files instead of inferring it, use XMP ratings for cover choice, a scheduled
-mode for running beside Immich, and a port to Go.
+the original files instead of inferring it, use XMP ratings for cover choice, and a scheduled
+mode for running beside Immich.
+
+A port to Go is in progress under `cmd/`. Until it matches the Python version, use
+`immich-stack.py`; the container image still runs it.

@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  immich-stacker groups the files that belong to one photo shot (camera RAW,
+  processed DNG, exports, exposure brackets, bursts) into Immich stacks through
+  the Immich HTTP API, and picks each stack's cover.
+
+  It is a command-line tool that runs once and exits, shipped as a container
+  image. The working version is Python (immich-stack.py, standard library only).
+  A Go port is in progress under cmd/ and internal/; the Python tests are its
+  regression baseline.
+
+  It changes stacks only and never deletes, moves or edits a photo. Runs are dry
+  by default, and every --apply writes a journal that --undo can reverse.
+  A stack that comes out too small heals on the next run; one that comes out too
+  large is treated as foreign afterwards. Prefer grouping too little.
+
+rules:
+  proposal:
+    - Say what stays out of scope
+    - State the effect on stacks that already exist
+  specs:
+    - Cover the dry-run, --apply and --undo behaviour of anything that changes stacks
+  tasks:
+    - Write the test before the code it covers
+    - Finish with a task that runs `task` and leaves it passing
