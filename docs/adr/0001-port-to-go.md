@@ -21,5 +21,5 @@ the Python test suite and the result of a trial album: 730 files in 141 stacks.
 
 - Both versions live in the repository until the port matches. The container image runs
   the Python version until then.
-- Reading maker-specific metadata will still need ExifTool, so a later image will
-  contain Perl.
+- Reading maker-specific metadata needs ExifTool. `0002-embed-exiftool.md` decides how to
+  do that without installing Perl.
