@@ -1,0 +1,155 @@
+# Design
+
+## Context
+
+Immich reads the photos as an external library, so it never copies or changes them. The tool
+gets the same folder read-only. Files and sidecars come from Lightroom, DxO PureRAW, Topaz and
+Luminar, and the final image is an export in JPEG XL, JPEG or TIFF.
+
+What the survey of 124,931 files showed:
+
+| Topic | Finding |
+|---|---|
+| Panasonic | `BracketSettings` gives the bracket type, `SequenceNumber` the position, `BurstMode` the drive mode |
+| Canon 7D, 40D | `BracketMode` marks every frame and `AEBBracketValue` its offset; there is no position |
+| PureRAW | `Software` is `DxO PureRAW`, `DxO PureRAW 3`, `5` or `6` |
+| Merged files | `IsMergedPanorama` and `IsMergedHDR` are set; 54 of 75 panoramas link to a source sidecar |
+| Ratings | mostly in DNG files and exports, seldom in RAW sidecars |
+| Size | about 290 tags in a RAW file, 11 KB as JSON, 3.5 KB compressed |
+
+Immich's own checksum of an external file is a hash of its path. It does not show changes.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- Trust what the camera and the editing program recorded before guessing.
+- Keep all tags, so later features need no new scan.
+- Know for certain whether a file changed, and what changed in it.
+
+**Non-Goals:**
+
+- A general photo database or a search page.
+- A choice of databases.
+
+## Decisions
+
+### PostgreSQL in a separate database
+
+The tags go into a database of its own, never into the tables of Immich, whose schema can
+change with every release. It can be on the same server under its own user. SQLite was
+considered and could hold this many rows. PostgreSQL was chosen because Immich already needs
+one, and other programs can query it.
+
+Access goes through an interface in `internal/ports`, so the rules do not know the database.
+Queries are written in SQL, `sqlc` turns them into Go for `pgx`, and `goose` applies the
+embedded migrations at the start of a command that uses the database, under a lock.
+
+### Tables
+
+- `file`: path, kind, size, modification time, SHA-256, time of the last scan, whether it is
+  gone, and the few values the rules need as columns: capture time, camera, serial number,
+  bracket type, position and offset, drive mode, exposure, rating, rejected, software, merge
+  type, document and source document IDs.
+- `file_tags`: all tags of a file as `jsonb`, one row for every content seen, with its checksum
+  and time. The newest row is current. The difference between two rows shows what changed.
+
+A sidecar is a file of its own and is linked to its original by path. Large binary tags such
+as previews are left out. The columns can be filled again from `file_tags` without reading
+the photos.
+
+### Detecting changes
+
+Hashing a whole archive takes hours over a network: 3.5 TB at 1 Gbit/s is about 9 hours. A scan
+therefore compares path, size and modification time, and reads and hashes only files that are
+new or differ. `scan --verify` hashes everything, for an occasional full check. A file that
+was only touched gets the same checksum, and no new tag row.
+
+### Order of evidence for sequences
+
+1. A merged panorama and its frames.
+2. Camera tags: consecutive counters with one bracket type and rising positions, or for Canon,
+   frames of one AEB series with distinct offsets close in time.
+3. The rules based on time and exposure, for files whose tags say nothing.
+
+Frames that the camera marked as single are joined only when the pause between them, from the
+end of one exposure to the start of the next, is at most `grouping.quick-shot-pause`. Shots
+seconds apart are separate pictures; shots milliseconds apart are one moment. In the survey,
+170 pairs were up to 500 ms apart and 599 between 500 ms and one second, where pressing the
+button again by hand begins. The default is therefore 500 ms, and 0 turns the rule off.
+
+### Panoramas
+
+The merged file links to one source frame. Its neighbours belong to it when camera, focal
+length and orientation are equal and the pauses are short. This can take in frames that were
+not part of the merge, and a stack that is too large does not heal. So the rule is checked
+against stacks made in Lightroom before it is on by default. If fewer than 95 % match, it
+ships switched off.
+
+### Missing metadata must not change stacks silently
+
+If a database is configured but cannot be reached, the run fails. Falling back to guessing
+would plan other stacks than the run before. `run` scans new files in its scope first, and a
+file that cannot be read is reported and left out of sequences.
+
+### Configuration
+
+cobra gives the subcommands, viper combines the sources. The order is flag, environment
+variable, config file, default. Unknown keys in the file are an error, so a typing mistake is
+noticed. Secrets are read from files named by an option. The database password can also be in
+the standard `PGPASSFILE`.
+
+```yaml
+immich:
+  url: https://immich.example.com
+  key-file: /run/secrets/immich-key
+library:
+  root: /mnt/photos        # as Immich sees it
+  mount: /mnt/photos       # as this program sees it
+  id: ""
+  path-prefix: ""
+database:
+  url: ""                  # empty: no scan, guess from Immich data
+  password-file: ""
+scan:
+  workers: 4
+grouping:
+  gap: 2s
+  camera-tags: true
+  quick-shot-pause: 500ms  # 0: never stack single shots
+  panoramas: true
+  panorama-gap: 12s
+  name-patterns: []        # empty: the built-in patterns
+cover:
+  rating: true             # the highest-rated frame beats the middle exposure
+  skip-rejected: true
+  prefer: newest           # or format, for exports of one frame
+  formats: [jxl, jpg, heic, tif, png]
+output:
+  log-format: text
+  show: 8
+journal-dir: ""            # empty: the same folder as today
+```
+
+`--apply` and `--fix-covers` stay flags. A config file must not turn a dry run into a change
+unnoticed.
+
+## Risks / Trade-offs
+
+- [The first scan is long: reading takes about 17 ms per file, plus the hash] → Several workers,
+  progress events, and a scan that continues where it stopped.
+- [go-exiftool-wasm is young] → It stays behind an interface, and a test compares it with stored
+  output of ExifTool for one file per camera and program.
+- [Rejected and rating values differ between programs] → Only the XMP fields that Lightroom
+  writes are used. The sidecar beats the RAW file, because cameras write a rating of 0.
+- [The database holds private data] → Documented. Nothing from it is logged except file names.
+- [The change is large] → The task groups are separate pull requests, and each leaves the tool
+  working.
+
+## Migration Plan
+
+1. Configuration and subcommands, no change of rules.
+2. Database and `scan`, not yet used for stacks.
+3. New rules, each with its option. A dry run on the trial album is compared with the one before.
+4. A dry run on one album from each camera, read by the owner, before any wider `--apply`.
+5. To go back, leave `database.url` empty.

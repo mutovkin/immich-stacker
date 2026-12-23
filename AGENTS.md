@@ -15,6 +15,13 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
 - This repository is public. Use `immich.example.com` in examples, never real hosts,
   addresses or keys.
 
+## Proposals
+
+- Name a change `NNNN-short-name`, such as `0001-use-file-metadata`. The number is the order
+  of implementation: take the lowest open one first.
+- A new proposal gets the next number after the highest one used, including archived ones.
+  Never use a number twice. If the order changes, renumber only proposals not yet started.
+
 ## Code
 
 - `internal/domain` holds the grouping rules and imports nothing from the other
