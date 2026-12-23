@@ -72,8 +72,11 @@ was only touched gets the same checksum, and no new tag row.
    frames of one AEB series with distinct offsets close in time.
 3. The rules based on time and exposure, for files whose tags say nothing.
 
-`grouping.quick-shots` decides what happens to shots seconds apart that the camera marked as
-single. The default `true` keeps today's behaviour.
+Frames that the camera marked as single are joined only when the pause between them, from the
+end of one exposure to the start of the next, is at most `grouping.quick-shot-pause`. Shots
+seconds apart are separate pictures; shots milliseconds apart are one moment. In the survey,
+170 pairs were up to 500 ms apart and 599 between 500 ms and one second, where pressing the
+button again by hand begins. The default is therefore 500 ms, and 0 turns the rule off.
 
 ### Panoramas
 
@@ -113,7 +116,7 @@ scan:
 grouping:
   gap: 2s
   camera-tags: true
-  quick-shots: true
+  quick-shot-pause: 500ms  # 0: never stack single shots
   panoramas: true
   panorama-gap: 12s
   name-patterns: []        # empty: the built-in patterns
@@ -150,8 +153,3 @@ unnoticed.
 3. New rules, each with its option. A dry run on the trial album is compared with the one before.
 4. A dry run on one album from each camera, read by the owner, before any wider `--apply`.
 5. To go back, leave `database.url` empty.
-
-## Open Questions
-
-- Should `grouping.quick-shots` be off by default? The project prefers grouping too little, but
-  this would leave many existing stacks as conflicts.

@@ -23,6 +23,8 @@ grouped at all.
   or changed files, and record what changed.
 - **Brackets and bursts:** the camera's tags decide, in any exposure order. Today's rules stay
   for files without such tags.
+- **Single shots:** frames that the camera marked as single are stacked only when they are at
+  most 500 milliseconds apart, instead of 2 seconds. The limit is a setting.
 - **Panoramas:** the frames of a panorama merged in Lightroom form one stack with it, also when
   every position is a bracket.
 - **Covers:** the final export stays first. In a sequence, the highest-rated frame then beats
@@ -53,7 +55,8 @@ The database is optional. Without one, the tool works as it does now.
 Stacks change only with `--apply`. Expect these differences in the first dry run:
 
 - Brackets that were split become one stack (`regroup`).
-- A stack that now holds more files than intended is a `conflict` and is left alone.
+- A stack that now holds more files than intended is a `conflict` and is left alone. This
+  includes stacks of single shots taken seconds apart.
 - Covers can differ because of ratings and PureRAW detection. They stay as they are unless
   `--fix-covers` is given.
 

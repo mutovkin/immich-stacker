@@ -21,7 +21,7 @@ environment variable, config file, built-in default. Environment variables SHALL
 
 ### Requirement: Every rule can be configured
 The system SHALL offer a setting for each choice a user may want to make differently: camera
-tags, quick shots, panoramas, name patterns, ratings, rejected files and export preference.
+tags, the pause between single shots, panoramas, name patterns, ratings, rejected files and export preference.
 
 #### Scenario: Middle exposure instead of rating
 - **WHEN** `cover.rating` is `false`

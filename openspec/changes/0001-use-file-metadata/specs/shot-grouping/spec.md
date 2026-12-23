@@ -19,12 +19,21 @@ frames without such tags.
 - **WHEN** three frames of one automatic bracket have the offsets -2, 0 and +2 and are taken within the gap
 - **THEN** they form one group, and a repeated offset starts the next one
 
-### Requirement: Quick single shots can be kept apart
-The system SHALL group frames that the camera marked as single shots by the time and exposure
-rules only while `grouping.quick-shots` is on.
+### Requirement: Single shots are joined only within milliseconds
+The system SHALL join consecutive frames that the camera marked as single shots only when the
+pause from the end of one exposure to the start of the next is at most
+`grouping.quick-shot-pause`, 500 milliseconds by default. With 0 it SHALL never join them.
 
-#### Scenario: Option is off
-- **WHEN** two single shots are one second apart and the option is off
+#### Scenario: Milliseconds apart
+- **WHEN** the pause between two single shots is 200 milliseconds
+- **THEN** they form one group
+
+#### Scenario: Seconds apart
+- **WHEN** the pause between two single shots is one second
+- **THEN** they are not joined
+
+#### Scenario: Rule turned off
+- **WHEN** `grouping.quick-shot-pause` is 0 and the pause is 200 milliseconds
 - **THEN** they are not joined
 
 ### Requirement: A merged panorama is one stack

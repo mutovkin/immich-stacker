@@ -25,7 +25,7 @@ Each group is one pull request and leaves the tool working.
 
 - [ ] 4.1 Add configurable name patterns and names without a counter; verify every scenario and that the trial album does not change
 - [ ] 4.2 Build brackets and bursts from camera tags; verify every scenario, and that all complete brackets of the survey are found
-- [ ] 4.3 Add `grouping.quick-shots`; verify both values
+- [ ] 4.3 Add `grouping.quick-shot-pause`; verify every scenario and a pause of exactly the limit
 - [ ] 4.4 Group merged panoramas; compare with stacks made in Lightroom, and switch it off by default if fewer than 95 % match
 
 ## 5. Covers and conversions
