@@ -1,0 +1,154 @@
+package app
+
+import (
+	"fmt"
+	"io"
+	"log/slog"
+	"strings"
+	"time"
+
+	"github.com/mutovkin/immich-stacker/internal/domain"
+)
+
+// Reporter tells the owner what a run does. NewTextReporter and NewLogReporter create one.
+type Reporter interface {
+	started(options Options)
+	planned(plan plan)
+	progress(done, total int)
+	failed(action, cover string, err error)
+	finished(result result)
+}
+
+// plan is what a run intends to do.
+type plan struct {
+	assets   int
+	grouping domain.Grouping
+	actions  []domain.Action
+	show     int // number of stacks to name
+}
+
+// counts returns the assets in groups, the single files and the number of actions by verb.
+func (p plan) counts() (stacked, singles int, verbs tally) {
+	for _, action := range p.actions {
+		stacked += len(action.Group)
+		verbs.add(string(action.Verb))
+	}
+	return stacked, p.assets - stacked - len(p.grouping.Unmatched), verbs
+}
+
+type ending int
+
+const (
+	endDryRun ending = iota
+	endNothingToDo
+	endApplied
+	endUndone
+)
+
+// result is the outcome of a run that came to its end.
+type result struct {
+	ending   ending
+	done     tally
+	failed   int
+	journal  string // set after changes were applied
+	duration time.Duration
+}
+
+type textReporter struct{ out, err io.Writer }
+
+// NewTextReporter returns a reporter for people. Failed changes go to the second writer.
+func NewTextReporter(out, err io.Writer) Reporter { return textReporter{out, err} }
+
+func (textReporter) started(Options) {}
+
+func (r textReporter) planned(p plan) { r.printf("%s", report(p)) }
+
+func (r textReporter) progress(done, total int) { r.printf("  ... %d/%d\n", done, total) }
+
+func (r textReporter) failed(action, cover string, err error) {
+	if action == actionUndo {
+		_, _ = fmt.Fprintf(r.err, "  FAILED undo of %s: %v\n", cover, err)
+		return
+	}
+	_, _ = fmt.Fprintf(r.err, "  FAILED [%s] %s: %v\n", action, cover, err)
+}
+
+func (r textReporter) finished(end result) {
+	switch end.ending {
+	case endDryRun:
+		r.printf("\ndry run: nothing changed. Re-run with --apply to make these changes.\n")
+	case endNothingToDo:
+		r.printf("\napplied: nothing to do\n")
+	case endApplied:
+		r.printf("\napplied: %s; %d failed\n", end.done.or("nothing"), end.failed)
+		r.printf("journal: %s   (undo with --undo %s)\n", end.journal, end.journal)
+	case endUndone:
+		r.printf("undo: %s; %d failed\n", end.done.or("nothing to do"), end.failed)
+	}
+}
+
+func (r textReporter) printf(format string, args ...any) {
+	_, _ = fmt.Fprintf(r.out, format, args...)
+}
+
+type logReporter struct{ log *slog.Logger }
+
+// NewLogReporter returns a reporter that logs events. It logs a few lines per run and one
+// for every failed change. The journal has the successful ones.
+func NewLogReporter(log *slog.Logger) Reporter { return logReporter{log} }
+
+func (r logReporter) started(options Options) {
+	r.log.Info("run started",
+		"apply", options.Apply, "path_prefix", options.PathPrefix, "library_id", options.LibraryID)
+}
+
+func (r logReporter) planned(p plan) {
+	stacked, singles, verbs := p.counts()
+	r.log.Info("plan ready",
+		"assets", p.assets, "stacks", len(p.actions), "stacked_assets", stacked, "singles", singles,
+		"unmatched", len(p.grouping.Unmatched), "shots_in_several_albums", len(p.grouping.CrossAlbum),
+		verbs.group("plan"))
+	named := 0
+	for _, action := range p.actions {
+		if action.Verb == domain.VerbConflict && named < p.show {
+			named++
+			r.log.Warn("stack left alone", "cover", action.Cover.Name, "stacks", action.StackIDs,
+				"reason", "an existing stack holds other files")
+		}
+	}
+}
+
+func (r logReporter) progress(done, total int) {
+	r.log.Info("applying changes", "done", done, "total", total)
+}
+
+func (r logReporter) failed(action, cover string, err error) {
+	r.log.Error("change failed", "action", action, "cover", cover, "error", err)
+}
+
+func (r logReporter) finished(end result) {
+	duration := slog.Int64("duration_ms", end.duration.Milliseconds())
+	log := r.log.Info
+	if end.failed > 0 {
+		log = r.log.Error
+	}
+	switch end.ending {
+	case endDryRun:
+		log("dry run finished", duration)
+	case endNothingToDo:
+		log("nothing to do", duration)
+	case endApplied:
+		log("changes applied", end.done.group("changes"), "failed", end.failed, "journal", end.journal, duration)
+	case endUndone:
+		log("undo finished", end.done.group("changes"), "failed", end.failed, duration)
+	}
+}
+
+// group returns the counts as log fields. Names get underscores, which are easier to query.
+func (t *tally) group(name string) slog.Attr {
+	fields := make([]any, 0, len(t.names))
+	for _, counted := range t.names {
+		fields = append(fields, slog.Int(strings.NewReplacer(" ", "_", "-", "_").Replace(counted), t.counts[counted]))
+	}
+	return slog.Group(name, fields...)
+}

@@ -1,0 +1,34 @@
+@startuml architecture
+title immich-stacker: packages
+
+actor "Owner" as owner
+package "cmd/immich-stacker" {
+  [Command line] as cli
+}
+package "internal/app" {
+  [Plan, apply, undo and report] as app
+}
+package "internal/domain" {
+  [Grouping and cover rules] as rules
+}
+package "internal/ports" {
+  interface "Asset and stack store" as store
+  interface "Journal" as journal
+}
+package "internal/adapters" {
+  [Immich API client] as client
+  [JSONL journal] as jsonl
+}
+cloud "Immich server" as server
+file "Journal file" as file
+
+owner --> cli
+cli --> app
+app --> rules
+app --> store
+app --> journal
+client -up-|> store
+jsonl -up-|> journal
+client --> server : HTTP
+jsonl --> file
+@enduml

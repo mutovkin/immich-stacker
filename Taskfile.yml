@@ -1,0 +1,78 @@
+version: "3"
+
+vars:
+  ACTIONLINT_VERSION: v1.7.12
+  CSPELL_VERSION: 10.7.0
+
+tasks:
+  default:
+    desc: Format, check, test and build
+    cmds:
+      - task: fmt
+      - task: lint
+      - task: lint-actions
+      - task: spell
+      - task: spec
+      - task: test
+      - task: build
+
+  tidy:
+    desc: Sync go.mod and go.sum
+    cmds:
+      - go mod tidy
+
+  fmt:
+    desc: Format the Go code
+    cmds:
+      - golangci-lint fmt
+
+  fmt-check:
+    desc: Show formatting differences without changing files
+    cmds:
+      - golangci-lint fmt --diff
+
+  lint:
+    desc: Lint the Go code
+    cmds:
+      - golangci-lint run
+
+  lint-actions:
+    desc: Check the GitHub Actions workflows
+    cmds:
+      - go run github.com/rhysd/actionlint/cmd/actionlint@{{.ACTIONLINT_VERSION}}
+
+  spell:
+    desc: Check spelling (needs Node.js)
+    cmds:
+      - npx --yes cspell@{{.CSPELL_VERSION}} lint --dot --no-progress .
+
+  spec:
+    desc: Validate the OpenSpec specs and changes (needs openspec)
+    cmds:
+      - openspec validate --all --strict --no-interactive
+
+  test:
+    desc: Run the tests
+    cmds:
+      - go test -race ./...
+
+  cover:
+    desc: Report Go test coverage
+    cmds:
+      - go test -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build bin/immich-stacker
+    cmds:
+      - go build -trimpath -o bin/immich-stacker ./cmd/immich-stacker
+
+  clean:
+    desc: Remove build and coverage output
+    cmds:
+      - rm -rf bin coverage.out
+
+  plantuml:
+    desc: Render docs/uml to docs/images (needs plantuml)
+    cmds:
+      - plantuml -tsvg -o ../images docs/uml/*.puml

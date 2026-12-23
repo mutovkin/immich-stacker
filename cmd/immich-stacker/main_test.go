@@ -1,0 +1,125 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/mutovkin/immich-stacker/internal/immichtest"
+)
+
+func keyFile(t *testing.T, text string) string {
+	t.Helper()
+	name := filepath.Join(t.TempDir(), "key")
+	if err := os.WriteFile(name, []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return name
+}
+
+func TestDefaults(t *testing.T) {
+	t.Parallel()
+	got, code := parse([]string{"--url", "http://immich.example.com", "--key-file", "key"}, &strings.Builder{})
+	if code != proceed {
+		t.Fatalf("code = %d", code)
+	}
+	want := settings{
+		url: "http://immich.example.com", keyFile: "key", journalDir: "~/.local/state/immich-stack",
+		logFormat: "text",
+	}
+	want.run.Root, want.run.Gap, want.run.Show = "/mnt/photos", 2, 8
+	if got != want {
+		t.Errorf("settings = %+v, want %+v", got, want)
+	}
+}
+
+func TestExitCodes(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(immichtest.New(nil, nil))
+	t.Cleanup(server.Close) // after the parallel subtests
+	good, empty := keyFile(t, immichtest.Key+"\n"), keyFile(t, " \n")
+
+	tests := []struct {
+		name       string
+		args       []string
+		wantCode   int
+		wantStdout string
+		wantStderr string
+	}{
+		{"version", []string{"--version"}, exitOK, "dev", ""},
+		{"help", []string{"--help"}, exitOK, "", "-key-file"},
+		{"unknown option", []string{"--nope"}, exitUsage, "", "nope"},
+		{"shortened option", []string{"--path", "x"}, exitUsage, "", "path"},
+		{"no options", nil, exitUsage, "", "--url and --key-file are required"},
+		{"extra argument", []string{"--url", server.URL, "--key-file", good, "apply"}, exitUsage, "", `unexpected argument "apply"`},
+		{"negative show", []string{"--url", server.URL, "--key-file", good, "--show", "-1"}, exitUsage, "", "--show"},
+		{"unknown log format", []string{"--url", server.URL, "--key-file", good, "--log-format", "xml"}, exitUsage, "", "--log-format"},
+		{"bad address", []string{"--url", "immich", "--key-file", good}, exitUsage, "", "not an http"},
+		{"missing key file", []string{"--url", server.URL, "--key-file", good + "x"}, exitError, "", "no such file"},
+		{"empty key file", []string{"--url", server.URL, "--key-file", empty}, exitError, "", "is empty"},
+		{"nothing in scope", []string{"--url", server.URL, "--key-file", good}, exitError, "", "no assets in scope"},
+		{"no server", []string{"--url", "http://127.0.0.1:1", "--key-file", good}, exitError, "", "Immich API: "},
+		{"missing journal", []string{"--url", server.URL, "--key-file", good, "--undo", good + "x"}, exitError, "", "read journal"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var stdout, stderr strings.Builder
+			if got := run(tt.args, &stdout, &stderr); got != tt.wantCode {
+				t.Errorf("exit code = %d, want %d", got, tt.wantCode)
+			}
+			if got := strings.TrimSpace(stdout.String()); got != tt.wantStdout {
+				t.Errorf("stdout = %q, want %q", got, tt.wantStdout)
+			}
+			if !strings.Contains(stderr.String(), tt.wantStderr) {
+				t.Errorf("stderr = %q, want it to contain %q", stderr.String(), tt.wantStderr)
+			}
+		})
+	}
+}
+
+func TestJSONLog(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(immichtest.New(immichtest.Library()))
+	t.Cleanup(server.Close)
+	key := keyFile(t, immichtest.Key)
+	for name, tt := range map[string]struct {
+		url      string
+		wantCode int
+		wantLast string
+	}{
+		"dry run":   {server.URL, exitOK, `"msg":"dry run finished"`},
+		"no server": {"http://127.0.0.1:1", exitError, `"level":"ERROR","msg":"run failed"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var stdout, stderr strings.Builder
+			// The last value counts, so an option can override the one set by the image.
+			code := run([]string{"--log-format", "text", "--url", tt.url, "--key-file", key, "--log-format", "json"}, &stdout, &stderr)
+			lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
+			for _, line := range lines {
+				if !json.Valid([]byte(line)) {
+					t.Errorf("%q is not JSON", line)
+				}
+			}
+			last := lines[len(lines)-1]
+			if code != tt.wantCode || stderr.Len() > 0 || !strings.Contains(last, tt.wantLast) || !strings.Contains(last, `"version":"dev"`) {
+				t.Errorf("code = %d, stderr = %q, last event = %s", code, stderr.String(), last)
+			}
+		})
+	}
+}
+
+func TestExpandHome(t *testing.T) {
+	t.Setenv("HOME", "/home/me")
+	for name, want := range map[string]string{
+		"~/x": "/home/me/x", "~": "/home/me", "/a/~/b": "/a/~/b", "~other/x": "~other/x", "x": "x",
+	} {
+		if got := expandHome(name); got != want {
+			t.Errorf("expandHome(%q) = %q, want %q", name, got, want)
+		}
+	}
+}

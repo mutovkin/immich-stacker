@@ -1,0 +1,837 @@
+=== dry run
+assets in scope      178
+intended stacks      45  covering 171 assets; 5 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 create: 41, ok: 1, cover-differs: 1, conflict: 1, regroup: 1
+unmatched file names 2 (left alone)
+shots in >1 album    1 (reported, not merged)
+    20210906-084500-P1004500: 2021/2021-09-06 - Größe, 2021/Zweites Album
+  [create] 6 files, cover: 20210906-083400-P1003400.rw2
+      * EV 11.29  camera RAW    20210906-083400-P1003400.rw2
+        EV 10.29  camera RAW    20210906-083400-P1003401.rw2
+        EV 12.29  camera RAW    20210906-083400-P1003402.rw2
+        EV  9.29  camera RAW    20210906-083400-P1003403.rw2
+        EV 13.29  camera RAW    20210906-083400-P1003404.rw2
+        EV  8.29  camera RAW    20210906-083401-P1003405.rw2
+  [create] 6 files, cover: 20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV 10.61  camera RAW    20210906-083900-P1003900.rw2
+      * EV  9.88  DxO DNG       20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV  9.61  camera RAW    20210906-083900-P1003901.rw2
+        EV  9.88  DxO DNG       20210906-083900-P1003902-DxO_DeepPRIME.dng
+        EV 11.61  camera RAW    20210906-083900-P1003902.rw2
+        EV  8.61  camera RAW    20210906-083900-P1003903.rw2
+  [create] 5 files, cover: 20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080100-P1000100-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080100-P1000100-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080100-P1000100.jpg
+        EV  9.88  camera RAW    20210906-080100-P1000100.rw2
+  [create] 5 files, cover: 20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080400-P1000400-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080400-P1000400-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080400-P1000400.jpg
+        EV  9.88  camera RAW    20210906-080400-P1000400.rw2
+  [create] 5 files, cover: 20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080700-P1000700-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080700-P1000700-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080700-P1000700.jpg
+        EV  9.88  camera RAW    20210906-080700-P1000700.rw2
+  [create] 5 files, cover: 20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081000-P1001000-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081000-P1001000-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081000-P1001000.jpg
+        EV  9.88  camera RAW    20210906-081000-P1001000.rw2
+  [create] 5 files, cover: 20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081300-P1001300-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081300-P1001300-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081300-P1001300.jpg
+        EV  9.88  camera RAW    20210906-081300-P1001300.rw2
+  [create] 5 files, cover: 20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081600-P1001600-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081600-P1001600-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081600-P1001600.jpg
+        EV  9.88  camera RAW    20210906-081600-P1001600.rw2
+  [create] 5 files, cover: 20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081900-P1001900-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081900-P1001900-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081900-P1001900.jpg
+        EV  9.88  camera RAW    20210906-081900-P1001900.rw2
+  [create] 5 files, cover: 20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082200-P1002200-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082200-P1002200-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082200-P1002200.jpg
+        EV  9.88  camera RAW    20210906-082200-P1002200.rw2
+  [create] 5 files, cover: 20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082500-P1002500-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082500-P1002500-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082500-P1002500.jpg
+        EV  9.88  camera RAW    20210906-082500-P1002500.rw2
+  [create] 5 files, cover: 20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082800-P1002800-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082800-P1002800-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082800-P1002800.jpg
+        EV  9.88  camera RAW    20210906-082800-P1002800.rw2
+  [create] 5 files, cover: 20210906-083100-P1003100.rw2
+      * EV 10.61  camera RAW    20210906-083100-P1003100.rw2
+        EV  9.61  camera RAW    20210906-083100-P1003101.rw2
+        EV 11.61  camera RAW    20210906-083100-P1003102.rw2
+        EV  8.61  camera RAW    20210906-083100-P1003103.rw2
+        EV 12.61  camera RAW    20210906-083100-P1003104.rw2
+  [create] 4 files, cover: 20210906-080200-P1000200-HDR.dng
+        EV  9.88  DxO DNG       20210906-080200-P1000200-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080200-P1000200-HDR.dng
+        EV  9.88  camera JPEG   20210906-080200-P1000200.jpg
+        EV  9.88  camera RAW    20210906-080200-P1000200.rw2
+  [create] 4 files, cover: 20210906-080500-P1000500-HDR.dng
+        EV  9.88  DxO DNG       20210906-080500-P1000500-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080500-P1000500-HDR.dng
+        EV  9.88  camera JPEG   20210906-080500-P1000500.jpg
+        EV  9.88  camera RAW    20210906-080500-P1000500.rw2
+  [create] 4 files, cover: 20210906-080800-P1000800-HDR.dng
+        EV  9.88  DxO DNG       20210906-080800-P1000800-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080800-P1000800-HDR.dng
+        EV  9.88  camera JPEG   20210906-080800-P1000800.jpg
+        EV  9.88  camera RAW    20210906-080800-P1000800.rw2
+  [create] 4 files, cover: 20210906-081100-P1001100-HDR.dng
+        EV  9.88  DxO DNG       20210906-081100-P1001100-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081100-P1001100-HDR.dng
+        EV  9.88  camera JPEG   20210906-081100-P1001100.jpg
+        EV  9.88  camera RAW    20210906-081100-P1001100.rw2
+  [create] 4 files, cover: 20210906-081400-P1001400-HDR.dng
+        EV  9.88  DxO DNG       20210906-081400-P1001400-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081400-P1001400-HDR.dng
+        EV  9.88  camera JPEG   20210906-081400-P1001400.jpg
+        EV  9.88  camera RAW    20210906-081400-P1001400.rw2
+  [create] 4 files, cover: 20210906-081700-P1001700-HDR.dng
+        EV  9.88  DxO DNG       20210906-081700-P1001700-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081700-P1001700-HDR.dng
+        EV  9.88  camera JPEG   20210906-081700-P1001700.jpg
+        EV  9.88  camera RAW    20210906-081700-P1001700.rw2
+  [create] 4 files, cover: 20210906-082000-P1002000-HDR.dng
+        EV  9.88  DxO DNG       20210906-082000-P1002000-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082000-P1002000-HDR.dng
+        EV  9.88  camera JPEG   20210906-082000-P1002000.jpg
+        EV  9.88  camera RAW    20210906-082000-P1002000.rw2
+  [create] 4 files, cover: 20210906-082300-P1002300-HDR.dng
+        EV  9.88  DxO DNG       20210906-082300-P1002300-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082300-P1002300-HDR.dng
+        EV  9.88  camera JPEG   20210906-082300-P1002300.jpg
+        EV  9.88  camera RAW    20210906-082300-P1002300.rw2
+  [create] 4 files, cover: 20210906-082600-P1002600-HDR.dng
+        EV  9.88  DxO DNG       20210906-082600-P1002600-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082600-P1002600-HDR.dng
+        EV  9.88  camera JPEG   20210906-082600-P1002600.jpg
+        EV  9.88  camera RAW    20210906-082600-P1002600.rw2
+  [create] 4 files, cover: 20210906-082900-P1002900-HDR.dng
+        EV  9.88  DxO DNG       20210906-082900-P1002900-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082900-P1002900-HDR.dng
+        EV  9.88  camera JPEG   20210906-082900-P1002900.jpg
+        EV  9.88  camera RAW    20210906-082900-P1002900.rw2
+  [create] 4 files, cover: 20210906-083300-P1003300.rw2
+      * EV 10.94  camera RAW    20210906-083300-P1003300.rw2
+        EV  9.88  camera RAW    20210906-083300-P1003301.rw2
+        EV 11.94  camera RAW    20210906-083300-P1003302.rw2
+        EV  8.88  camera RAW    20210906-083300-P1003303.rw2
+  [create] 4 files, cover: 20210906-083600-P1003600.rw2
+      * EV  9.88  camera RAW    20210906-083600-P1003600.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003601.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003602.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003603.rw2
+  [regroup] 4 files, cover: 20210906-084300-P1004300.rw2
+      * EV 10.61  camera RAW    20210906-084300-P1004300.rw2
+        EV  9.61  camera RAW    20210906-084300-P1004301.rw2
+        EV 11.61  camera RAW    20210906-084300-P1004302.rw2
+        EV  8.61  camera RAW    20210906-084300-P1004303.rw2
+  [create] 3 files, cover: 20210906-080300-P1000300-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080300-P1000300-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080300-P1000300.jpg
+        EV  9.88  camera RAW    20210906-080300-P1000300.rw2
+  [create] 3 files, cover: 20210906-080600-P1000600-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080600-P1000600-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080600-P1000600.jpg
+        EV  9.88  camera RAW    20210906-080600-P1000600.rw2
+  [create] 3 files, cover: 20210906-080900-P1000900-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080900-P1000900-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080900-P1000900.jpg
+        EV  9.88  camera RAW    20210906-080900-P1000900.rw2
+  [create] 3 files, cover: 20210906-081200-P1001200-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081200-P1001200-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081200-P1001200.jpg
+        EV  9.88  camera RAW    20210906-081200-P1001200.rw2
+  [create] 3 files, cover: 20210906-081500-P1001500-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081500-P1001500-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081500-P1001500.jpg
+        EV  9.88  camera RAW    20210906-081500-P1001500.rw2
+  [create] 3 files, cover: 20210906-081800-P1001800-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081800-P1001800-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081800-P1001800.jpg
+        EV  9.88  camera RAW    20210906-081800-P1001800.rw2
+  [create] 3 files, cover: 20210906-082100-P1002100-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082100-P1002100-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082100-P1002100.jpg
+        EV  9.88  camera RAW    20210906-082100-P1002100.rw2
+  [create] 3 files, cover: 20210906-082400-P1002400-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082400-P1002400-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082400-P1002400.jpg
+        EV  9.88  camera RAW    20210906-082400-P1002400.rw2
+  [create] 3 files, cover: 20210906-082700-P1002700-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082700-P1002700-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082700-P1002700.jpg
+        EV  9.88  camera RAW    20210906-082700-P1002700.rw2
+  [create] 3 files, cover: 20210906-083000-P1003000-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-083000-P1003000-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-083000-P1003000.jpg
+        EV  9.88  camera RAW    20210906-083000-P1003000.rw2
+  [create] 3 files, cover: 20210906-083500-P1003500.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003500.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003501.rw2
+        EV 11.61  camera RAW    20210906-083500-P1003502.rw2
+  [create] 3 files, cover: 20210906-083500-P1003503.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003503.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003504.rw2
+        EV 11.61  camera RAW    20210906-083501-P1003505.rw2
+  [create] 3 files, cover: 20210906-083700-P1003700.rw2
+      * EV  4.97  camera RAW    20210906-083700-P1003700.rw2
+        EV  3.97  camera RAW    20210906-083700-P1003701.rw2
+        EV  5.97  camera RAW    20210906-083700-P1003702.rw2
+  [create] 3 files, cover: 20210906-083800-P1003800.rw2
+      * EV  4.97  camera RAW    20210906-083800-P1003800.rw2
+        EV   ?    camera RAW    20210906-083800-P1003801.rw2
+        EV  6.97  camera RAW    20210906-083800-P1003802.rw2
+  [create] 2 files, cover: 20210906-083200-P1003200.rw2
+      * EV 10.61  camera RAW    20210906-083200-P1003200.rw2
+        EV  9.61  camera RAW    20210906-083200-P1003201.rw2
+  [ok] 2 files, cover: 20210906-084000-P1004000-a.jxl
+      * EV  9.88  export        20210906-084000-P1004000-a.jxl
+        EV  9.88  camera RAW    20210906-084000-P1004000.rw2
+  [cover-differs] 2 files, cover: 20210906-084100-P1004100-a.jxl
+      * EV  9.88  export        20210906-084100-P1004100-a.jxl
+        EV  9.88  camera RAW    20210906-084100-P1004100.rw2
+  [conflict] 2 files, cover: 20210906-084200-P1004200-a.jxl
+      * EV  9.88  export        20210906-084200-P1004200-a.jxl
+        EV  9.88  camera RAW    20210906-084200-P1004200.rw2
+  [create] 2 files, cover: 20210906-084400-P1004400.rw2
+      * EV  9.88  camera RAW    20210906-084400-P1004400.rw2
+        EV  9.88  camera RAW    20210906-084400-P1004401.rw2
+  [cover-differs] stack other-cover keeps its cover; this tool would pick 20210906-084100-P1004100-a.jxl
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+
+dry run: nothing changed. Re-run with --apply to make these changes.
+--- errors
+--- exit code 0
+=== apply
+assets in scope      178
+intended stacks      45  covering 171 assets; 5 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 create: 41, ok: 1, recover: 1, conflict: 1, regroup: 1
+unmatched file names 2 (left alone)
+shots in >1 album    1 (reported, not merged)
+    20210906-084500-P1004500: 2021/2021-09-06 - Größe, 2021/Zweites Album
+  [create] 6 files, cover: 20210906-083400-P1003400.rw2
+      * EV 11.29  camera RAW    20210906-083400-P1003400.rw2
+        EV 10.29  camera RAW    20210906-083400-P1003401.rw2
+        EV 12.29  camera RAW    20210906-083400-P1003402.rw2
+        EV  9.29  camera RAW    20210906-083400-P1003403.rw2
+        EV 13.29  camera RAW    20210906-083400-P1003404.rw2
+        EV  8.29  camera RAW    20210906-083401-P1003405.rw2
+  [create] 6 files, cover: 20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV 10.61  camera RAW    20210906-083900-P1003900.rw2
+      * EV  9.88  DxO DNG       20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV  9.61  camera RAW    20210906-083900-P1003901.rw2
+        EV  9.88  DxO DNG       20210906-083900-P1003902-DxO_DeepPRIME.dng
+        EV 11.61  camera RAW    20210906-083900-P1003902.rw2
+        EV  8.61  camera RAW    20210906-083900-P1003903.rw2
+  [create] 5 files, cover: 20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080100-P1000100-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080100-P1000100-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080100-P1000100.jpg
+        EV  9.88  camera RAW    20210906-080100-P1000100.rw2
+  [create] 5 files, cover: 20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080400-P1000400-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080400-P1000400-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080400-P1000400.jpg
+        EV  9.88  camera RAW    20210906-080400-P1000400.rw2
+  [create] 5 files, cover: 20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080700-P1000700-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080700-P1000700-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080700-P1000700.jpg
+        EV  9.88  camera RAW    20210906-080700-P1000700.rw2
+  [create] 5 files, cover: 20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081000-P1001000-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081000-P1001000-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081000-P1001000.jpg
+        EV  9.88  camera RAW    20210906-081000-P1001000.rw2
+  [create] 5 files, cover: 20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081300-P1001300-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081300-P1001300-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081300-P1001300.jpg
+        EV  9.88  camera RAW    20210906-081300-P1001300.rw2
+  [create] 5 files, cover: 20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081600-P1001600-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081600-P1001600-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081600-P1001600.jpg
+        EV  9.88  camera RAW    20210906-081600-P1001600.rw2
+  [create] 5 files, cover: 20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081900-P1001900-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081900-P1001900-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081900-P1001900.jpg
+        EV  9.88  camera RAW    20210906-081900-P1001900.rw2
+  [create] 5 files, cover: 20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082200-P1002200-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082200-P1002200-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082200-P1002200.jpg
+        EV  9.88  camera RAW    20210906-082200-P1002200.rw2
+  [create] 5 files, cover: 20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082500-P1002500-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082500-P1002500-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082500-P1002500.jpg
+        EV  9.88  camera RAW    20210906-082500-P1002500.rw2
+  [create] 5 files, cover: 20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082800-P1002800-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082800-P1002800-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082800-P1002800.jpg
+        EV  9.88  camera RAW    20210906-082800-P1002800.rw2
+  [create] 5 files, cover: 20210906-083100-P1003100.rw2
+      * EV 10.61  camera RAW    20210906-083100-P1003100.rw2
+        EV  9.61  camera RAW    20210906-083100-P1003101.rw2
+        EV 11.61  camera RAW    20210906-083100-P1003102.rw2
+        EV  8.61  camera RAW    20210906-083100-P1003103.rw2
+        EV 12.61  camera RAW    20210906-083100-P1003104.rw2
+  [create] 4 files, cover: 20210906-080200-P1000200-HDR.dng
+        EV  9.88  DxO DNG       20210906-080200-P1000200-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080200-P1000200-HDR.dng
+        EV  9.88  camera JPEG   20210906-080200-P1000200.jpg
+        EV  9.88  camera RAW    20210906-080200-P1000200.rw2
+  [create] 4 files, cover: 20210906-080500-P1000500-HDR.dng
+        EV  9.88  DxO DNG       20210906-080500-P1000500-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080500-P1000500-HDR.dng
+        EV  9.88  camera JPEG   20210906-080500-P1000500.jpg
+        EV  9.88  camera RAW    20210906-080500-P1000500.rw2
+  [create] 4 files, cover: 20210906-080800-P1000800-HDR.dng
+        EV  9.88  DxO DNG       20210906-080800-P1000800-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080800-P1000800-HDR.dng
+        EV  9.88  camera JPEG   20210906-080800-P1000800.jpg
+        EV  9.88  camera RAW    20210906-080800-P1000800.rw2
+  [create] 4 files, cover: 20210906-081100-P1001100-HDR.dng
+        EV  9.88  DxO DNG       20210906-081100-P1001100-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081100-P1001100-HDR.dng
+        EV  9.88  camera JPEG   20210906-081100-P1001100.jpg
+        EV  9.88  camera RAW    20210906-081100-P1001100.rw2
+  [create] 4 files, cover: 20210906-081400-P1001400-HDR.dng
+        EV  9.88  DxO DNG       20210906-081400-P1001400-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081400-P1001400-HDR.dng
+        EV  9.88  camera JPEG   20210906-081400-P1001400.jpg
+        EV  9.88  camera RAW    20210906-081400-P1001400.rw2
+  [create] 4 files, cover: 20210906-081700-P1001700-HDR.dng
+        EV  9.88  DxO DNG       20210906-081700-P1001700-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081700-P1001700-HDR.dng
+        EV  9.88  camera JPEG   20210906-081700-P1001700.jpg
+        EV  9.88  camera RAW    20210906-081700-P1001700.rw2
+  [create] 4 files, cover: 20210906-082000-P1002000-HDR.dng
+        EV  9.88  DxO DNG       20210906-082000-P1002000-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082000-P1002000-HDR.dng
+        EV  9.88  camera JPEG   20210906-082000-P1002000.jpg
+        EV  9.88  camera RAW    20210906-082000-P1002000.rw2
+  [create] 4 files, cover: 20210906-082300-P1002300-HDR.dng
+        EV  9.88  DxO DNG       20210906-082300-P1002300-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082300-P1002300-HDR.dng
+        EV  9.88  camera JPEG   20210906-082300-P1002300.jpg
+        EV  9.88  camera RAW    20210906-082300-P1002300.rw2
+  [create] 4 files, cover: 20210906-082600-P1002600-HDR.dng
+        EV  9.88  DxO DNG       20210906-082600-P1002600-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082600-P1002600-HDR.dng
+        EV  9.88  camera JPEG   20210906-082600-P1002600.jpg
+        EV  9.88  camera RAW    20210906-082600-P1002600.rw2
+  [create] 4 files, cover: 20210906-082900-P1002900-HDR.dng
+        EV  9.88  DxO DNG       20210906-082900-P1002900-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082900-P1002900-HDR.dng
+        EV  9.88  camera JPEG   20210906-082900-P1002900.jpg
+        EV  9.88  camera RAW    20210906-082900-P1002900.rw2
+  [create] 4 files, cover: 20210906-083300-P1003300.rw2
+      * EV 10.94  camera RAW    20210906-083300-P1003300.rw2
+        EV  9.88  camera RAW    20210906-083300-P1003301.rw2
+        EV 11.94  camera RAW    20210906-083300-P1003302.rw2
+        EV  8.88  camera RAW    20210906-083300-P1003303.rw2
+  [create] 4 files, cover: 20210906-083600-P1003600.rw2
+      * EV  9.88  camera RAW    20210906-083600-P1003600.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003601.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003602.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003603.rw2
+  [regroup] 4 files, cover: 20210906-084300-P1004300.rw2
+      * EV 10.61  camera RAW    20210906-084300-P1004300.rw2
+        EV  9.61  camera RAW    20210906-084300-P1004301.rw2
+        EV 11.61  camera RAW    20210906-084300-P1004302.rw2
+        EV  8.61  camera RAW    20210906-084300-P1004303.rw2
+  [create] 3 files, cover: 20210906-080300-P1000300-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080300-P1000300-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080300-P1000300.jpg
+        EV  9.88  camera RAW    20210906-080300-P1000300.rw2
+  [create] 3 files, cover: 20210906-080600-P1000600-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080600-P1000600-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080600-P1000600.jpg
+        EV  9.88  camera RAW    20210906-080600-P1000600.rw2
+  [create] 3 files, cover: 20210906-080900-P1000900-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080900-P1000900-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080900-P1000900.jpg
+        EV  9.88  camera RAW    20210906-080900-P1000900.rw2
+  [create] 3 files, cover: 20210906-081200-P1001200-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081200-P1001200-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081200-P1001200.jpg
+        EV  9.88  camera RAW    20210906-081200-P1001200.rw2
+  [create] 3 files, cover: 20210906-081500-P1001500-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081500-P1001500-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081500-P1001500.jpg
+        EV  9.88  camera RAW    20210906-081500-P1001500.rw2
+  [create] 3 files, cover: 20210906-081800-P1001800-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081800-P1001800-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081800-P1001800.jpg
+        EV  9.88  camera RAW    20210906-081800-P1001800.rw2
+  [create] 3 files, cover: 20210906-082100-P1002100-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082100-P1002100-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082100-P1002100.jpg
+        EV  9.88  camera RAW    20210906-082100-P1002100.rw2
+  [create] 3 files, cover: 20210906-082400-P1002400-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082400-P1002400-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082400-P1002400.jpg
+        EV  9.88  camera RAW    20210906-082400-P1002400.rw2
+  [create] 3 files, cover: 20210906-082700-P1002700-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082700-P1002700-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082700-P1002700.jpg
+        EV  9.88  camera RAW    20210906-082700-P1002700.rw2
+  [create] 3 files, cover: 20210906-083000-P1003000-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-083000-P1003000-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-083000-P1003000.jpg
+        EV  9.88  camera RAW    20210906-083000-P1003000.rw2
+  [create] 3 files, cover: 20210906-083500-P1003500.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003500.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003501.rw2
+        EV 11.61  camera RAW    20210906-083500-P1003502.rw2
+  [create] 3 files, cover: 20210906-083500-P1003503.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003503.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003504.rw2
+        EV 11.61  camera RAW    20210906-083501-P1003505.rw2
+  [create] 3 files, cover: 20210906-083700-P1003700.rw2
+      * EV  4.97  camera RAW    20210906-083700-P1003700.rw2
+        EV  3.97  camera RAW    20210906-083700-P1003701.rw2
+        EV  5.97  camera RAW    20210906-083700-P1003702.rw2
+  [create] 3 files, cover: 20210906-083800-P1003800.rw2
+      * EV  4.97  camera RAW    20210906-083800-P1003800.rw2
+        EV   ?    camera RAW    20210906-083800-P1003801.rw2
+        EV  6.97  camera RAW    20210906-083800-P1003802.rw2
+  [create] 2 files, cover: 20210906-083200-P1003200.rw2
+      * EV 10.61  camera RAW    20210906-083200-P1003200.rw2
+        EV  9.61  camera RAW    20210906-083200-P1003201.rw2
+  [ok] 2 files, cover: 20210906-084000-P1004000-a.jxl
+      * EV  9.88  export        20210906-084000-P1004000-a.jxl
+        EV  9.88  camera RAW    20210906-084000-P1004000.rw2
+  [recover] 2 files, cover: 20210906-084100-P1004100-a.jxl
+      * EV  9.88  export        20210906-084100-P1004100-a.jxl
+        EV  9.88  camera RAW    20210906-084100-P1004100.rw2
+  [conflict] 2 files, cover: 20210906-084200-P1004200-a.jxl
+      * EV  9.88  export        20210906-084200-P1004200-a.jxl
+        EV  9.88  camera RAW    20210906-084200-P1004200.rw2
+  [create] 2 files, cover: 20210906-084400-P1004400.rw2
+      * EV  9.88  camera RAW    20210906-084400-P1004400.rw2
+        EV  9.88  camera RAW    20210906-084400-P1004401.rw2
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+
+applied: create: 41, recover: 1, regroup: 1; 0 failed
+journal: JOURNAL   (undo with --undo JOURNAL)
+--- errors
+--- exit code 0
+=== journal
+{"action":"create","cover":"20210906-080100-P1000100-DxO_DeepPRIME_final.jxl","created":"created-1"}
+{"action":"create","cover":"20210906-080200-P1000200-HDR.dng","created":"created-2"}
+{"action":"create","cover":"20210906-080300-P1000300-DxO_DeepPRIME.dng","created":"created-3"}
+{"action":"create","cover":"20210906-080400-P1000400-DxO_DeepPRIME_final.jxl","created":"created-4"}
+{"action":"create","cover":"20210906-080500-P1000500-HDR.dng","created":"created-5"}
+{"action":"create","cover":"20210906-080600-P1000600-DxO_DeepPRIME.dng","created":"created-6"}
+{"action":"create","cover":"20210906-080700-P1000700-DxO_DeepPRIME_final.jxl","created":"created-7"}
+{"action":"create","cover":"20210906-080800-P1000800-HDR.dng","created":"created-8"}
+{"action":"create","cover":"20210906-080900-P1000900-DxO_DeepPRIME.dng","created":"created-9"}
+{"action":"create","cover":"20210906-081000-P1001000-DxO_DeepPRIME_final.jxl","created":"created-10"}
+{"action":"create","cover":"20210906-081100-P1001100-HDR.dng","created":"created-11"}
+{"action":"create","cover":"20210906-081200-P1001200-DxO_DeepPRIME.dng","created":"created-12"}
+{"action":"create","cover":"20210906-081300-P1001300-DxO_DeepPRIME_final.jxl","created":"created-13"}
+{"action":"create","cover":"20210906-081400-P1001400-HDR.dng","created":"created-14"}
+{"action":"create","cover":"20210906-081500-P1001500-DxO_DeepPRIME.dng","created":"created-15"}
+{"action":"create","cover":"20210906-081600-P1001600-DxO_DeepPRIME_final.jxl","created":"created-16"}
+{"action":"create","cover":"20210906-081700-P1001700-HDR.dng","created":"created-17"}
+{"action":"create","cover":"20210906-081800-P1001800-DxO_DeepPRIME.dng","created":"created-18"}
+{"action":"create","cover":"20210906-081900-P1001900-DxO_DeepPRIME_final.jxl","created":"created-19"}
+{"action":"create","cover":"20210906-082000-P1002000-HDR.dng","created":"created-20"}
+{"action":"create","cover":"20210906-082100-P1002100-DxO_DeepPRIME.dng","created":"created-21"}
+{"action":"create","cover":"20210906-082200-P1002200-DxO_DeepPRIME_final.jxl","created":"created-22"}
+{"action":"create","cover":"20210906-082300-P1002300-HDR.dng","created":"created-23"}
+{"action":"create","cover":"20210906-082400-P1002400-DxO_DeepPRIME.dng","created":"created-24"}
+{"action":"create","cover":"20210906-082500-P1002500-DxO_DeepPRIME_final.jxl","created":"created-25"}
+{"action":"create","cover":"20210906-082600-P1002600-HDR.dng","created":"created-26"}
+{"action":"create","cover":"20210906-082700-P1002700-DxO_DeepPRIME.dng","created":"created-27"}
+{"action":"create","cover":"20210906-082800-P1002800-DxO_DeepPRIME_final.jxl","created":"created-28"}
+{"action":"create","cover":"20210906-082900-P1002900-HDR.dng","created":"created-29"}
+{"action":"create","cover":"20210906-083000-P1003000-DxO_DeepPRIME.dng","created":"created-30"}
+{"action":"create","cover":"20210906-083100-P1003100.rw2","created":"created-31"}
+{"action":"create","cover":"20210906-083200-P1003200.rw2","created":"created-32"}
+{"action":"create","cover":"20210906-083300-P1003300.rw2","created":"created-33"}
+{"action":"create","cover":"20210906-083400-P1003400.rw2","created":"created-34"}
+{"action":"create","cover":"20210906-083500-P1003500.rw2","created":"created-35"}
+{"action":"create","cover":"20210906-083500-P1003503.rw2","created":"created-36"}
+{"action":"create","cover":"20210906-083600-P1003600.rw2","created":"created-37"}
+{"action":"create","cover":"20210906-083700-P1003700.rw2","created":"created-38"}
+{"action":"create","cover":"20210906-083800-P1003800.rw2","created":"created-39"}
+{"action":"create","cover":"20210906-083900-P1003901-DxO_DeepPRIME.dng","created":"created-40"}
+{"action":"recover","cover":"20210906-084100-P1004100-a.jxl","old_primary":"2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2","stack":"other-cover"}
+{"action":"regroup","cover":"20210906-084300-P1004300.rw2","created":"created-41","removed":[{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"],"primary":"2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2"},{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"],"primary":"2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"}]}
+{"action":"create","cover":"20210906-084400-P1004400.rw2","created":"created-42"}
+=== second apply
+assets in scope      178
+intended stacks      45  covering 171 assets; 5 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 ok: 44, conflict: 1
+unmatched file names 2 (left alone)
+shots in >1 album    1 (reported, not merged)
+    20210906-084500-P1004500: 2021/2021-09-06 - Größe, 2021/Zweites Album
+  [ok] 6 files, cover: 20210906-083400-P1003400.rw2
+      * EV 11.29  camera RAW    20210906-083400-P1003400.rw2
+        EV 10.29  camera RAW    20210906-083400-P1003401.rw2
+        EV 12.29  camera RAW    20210906-083400-P1003402.rw2
+        EV  9.29  camera RAW    20210906-083400-P1003403.rw2
+        EV 13.29  camera RAW    20210906-083400-P1003404.rw2
+        EV  8.29  camera RAW    20210906-083401-P1003405.rw2
+  [ok] 6 files, cover: 20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV 10.61  camera RAW    20210906-083900-P1003900.rw2
+      * EV  9.88  DxO DNG       20210906-083900-P1003901-DxO_DeepPRIME.dng
+        EV  9.61  camera RAW    20210906-083900-P1003901.rw2
+        EV  9.88  DxO DNG       20210906-083900-P1003902-DxO_DeepPRIME.dng
+        EV 11.61  camera RAW    20210906-083900-P1003902.rw2
+        EV  8.61  camera RAW    20210906-083900-P1003903.rw2
+  [ok] 5 files, cover: 20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080100-P1000100-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080100-P1000100-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080100-P1000100-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080100-P1000100.jpg
+        EV  9.88  camera RAW    20210906-080100-P1000100.rw2
+  [ok] 5 files, cover: 20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080400-P1000400-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080400-P1000400-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080400-P1000400-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080400-P1000400.jpg
+        EV  9.88  camera RAW    20210906-080400-P1000400.rw2
+  [ok] 5 files, cover: 20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-080700-P1000700-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-080700-P1000700-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-080700-P1000700-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-080700-P1000700.jpg
+        EV  9.88  camera RAW    20210906-080700-P1000700.rw2
+  [ok] 5 files, cover: 20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081000-P1001000-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081000-P1001000-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081000-P1001000-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081000-P1001000.jpg
+        EV  9.88  camera RAW    20210906-081000-P1001000.rw2
+  [ok] 5 files, cover: 20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081300-P1001300-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081300-P1001300-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081300-P1001300-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081300-P1001300.jpg
+        EV  9.88  camera RAW    20210906-081300-P1001300.rw2
+  [ok] 5 files, cover: 20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081600-P1001600-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081600-P1001600-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081600-P1001600-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081600-P1001600.jpg
+        EV  9.88  camera RAW    20210906-081600-P1001600.rw2
+  [ok] 5 files, cover: 20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-081900-P1001900-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-081900-P1001900-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-081900-P1001900-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-081900-P1001900.jpg
+        EV  9.88  camera RAW    20210906-081900-P1001900.rw2
+  [ok] 5 files, cover: 20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082200-P1002200-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082200-P1002200-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082200-P1002200-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082200-P1002200.jpg
+        EV  9.88  camera RAW    20210906-082200-P1002200.rw2
+  [ok] 5 files, cover: 20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082500-P1002500-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082500-P1002500-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082500-P1002500-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082500-P1002500.jpg
+        EV  9.88  camera RAW    20210906-082500-P1002500.rw2
+  [ok] 5 files, cover: 20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  DxO DNG       20210906-082800-P1002800-DxO_DeepPRIME.dng
+      * EV  9.88  final export  20210906-082800-P1002800-DxO_DeepPRIME_final.jxl
+        EV  9.88  export        20210906-082800-P1002800-Übersicht.jpg
+        EV  9.88  camera JPEG   20210906-082800-P1002800.jpg
+        EV  9.88  camera RAW    20210906-082800-P1002800.rw2
+  [ok] 5 files, cover: 20210906-083100-P1003100.rw2
+      * EV 10.61  camera RAW    20210906-083100-P1003100.rw2
+        EV  9.61  camera RAW    20210906-083100-P1003101.rw2
+        EV 11.61  camera RAW    20210906-083100-P1003102.rw2
+        EV  8.61  camera RAW    20210906-083100-P1003103.rw2
+        EV 12.61  camera RAW    20210906-083100-P1003104.rw2
+  [ok] 4 files, cover: 20210906-080200-P1000200-HDR.dng
+        EV  9.88  DxO DNG       20210906-080200-P1000200-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080200-P1000200-HDR.dng
+        EV  9.88  camera JPEG   20210906-080200-P1000200.jpg
+        EV  9.88  camera RAW    20210906-080200-P1000200.rw2
+  [ok] 4 files, cover: 20210906-080500-P1000500-HDR.dng
+        EV  9.88  DxO DNG       20210906-080500-P1000500-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080500-P1000500-HDR.dng
+        EV  9.88  camera JPEG   20210906-080500-P1000500.jpg
+        EV  9.88  camera RAW    20210906-080500-P1000500.rw2
+  [ok] 4 files, cover: 20210906-080800-P1000800-HDR.dng
+        EV  9.88  DxO DNG       20210906-080800-P1000800-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-080800-P1000800-HDR.dng
+        EV  9.88  camera JPEG   20210906-080800-P1000800.jpg
+        EV  9.88  camera RAW    20210906-080800-P1000800.rw2
+  [ok] 4 files, cover: 20210906-081100-P1001100-HDR.dng
+        EV  9.88  DxO DNG       20210906-081100-P1001100-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081100-P1001100-HDR.dng
+        EV  9.88  camera JPEG   20210906-081100-P1001100.jpg
+        EV  9.88  camera RAW    20210906-081100-P1001100.rw2
+  [ok] 4 files, cover: 20210906-081400-P1001400-HDR.dng
+        EV  9.88  DxO DNG       20210906-081400-P1001400-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081400-P1001400-HDR.dng
+        EV  9.88  camera JPEG   20210906-081400-P1001400.jpg
+        EV  9.88  camera RAW    20210906-081400-P1001400.rw2
+  [ok] 4 files, cover: 20210906-081700-P1001700-HDR.dng
+        EV  9.88  DxO DNG       20210906-081700-P1001700-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-081700-P1001700-HDR.dng
+        EV  9.88  camera JPEG   20210906-081700-P1001700.jpg
+        EV  9.88  camera RAW    20210906-081700-P1001700.rw2
+  [ok] 4 files, cover: 20210906-082000-P1002000-HDR.dng
+        EV  9.88  DxO DNG       20210906-082000-P1002000-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082000-P1002000-HDR.dng
+        EV  9.88  camera JPEG   20210906-082000-P1002000.jpg
+        EV  9.88  camera RAW    20210906-082000-P1002000.rw2
+  [ok] 4 files, cover: 20210906-082300-P1002300-HDR.dng
+        EV  9.88  DxO DNG       20210906-082300-P1002300-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082300-P1002300-HDR.dng
+        EV  9.88  camera JPEG   20210906-082300-P1002300.jpg
+        EV  9.88  camera RAW    20210906-082300-P1002300.rw2
+  [ok] 4 files, cover: 20210906-082600-P1002600-HDR.dng
+        EV  9.88  DxO DNG       20210906-082600-P1002600-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082600-P1002600-HDR.dng
+        EV  9.88  camera JPEG   20210906-082600-P1002600.jpg
+        EV  9.88  camera RAW    20210906-082600-P1002600.rw2
+  [ok] 4 files, cover: 20210906-082900-P1002900-HDR.dng
+        EV  9.88  DxO DNG       20210906-082900-P1002900-DxO_DeepPRIME.dng
+      * EV  9.88  merged DNG    20210906-082900-P1002900-HDR.dng
+        EV  9.88  camera JPEG   20210906-082900-P1002900.jpg
+        EV  9.88  camera RAW    20210906-082900-P1002900.rw2
+  [ok] 4 files, cover: 20210906-083300-P1003300.rw2
+      * EV 10.94  camera RAW    20210906-083300-P1003300.rw2
+        EV  9.88  camera RAW    20210906-083300-P1003301.rw2
+        EV 11.94  camera RAW    20210906-083300-P1003302.rw2
+        EV  8.88  camera RAW    20210906-083300-P1003303.rw2
+  [ok] 4 files, cover: 20210906-083600-P1003600.rw2
+      * EV  9.88  camera RAW    20210906-083600-P1003600.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003601.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003602.rw2
+        EV  9.88  camera RAW    20210906-083600-P1003603.rw2
+  [ok] 4 files, cover: 20210906-084300-P1004300.rw2
+      * EV 10.61  camera RAW    20210906-084300-P1004300.rw2
+        EV  9.61  camera RAW    20210906-084300-P1004301.rw2
+        EV 11.61  camera RAW    20210906-084300-P1004302.rw2
+        EV  8.61  camera RAW    20210906-084300-P1004303.rw2
+  [ok] 3 files, cover: 20210906-080300-P1000300-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080300-P1000300-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080300-P1000300.jpg
+        EV  9.88  camera RAW    20210906-080300-P1000300.rw2
+  [ok] 3 files, cover: 20210906-080600-P1000600-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080600-P1000600-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080600-P1000600.jpg
+        EV  9.88  camera RAW    20210906-080600-P1000600.rw2
+  [ok] 3 files, cover: 20210906-080900-P1000900-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-080900-P1000900-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-080900-P1000900.jpg
+        EV  9.88  camera RAW    20210906-080900-P1000900.rw2
+  [ok] 3 files, cover: 20210906-081200-P1001200-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081200-P1001200-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081200-P1001200.jpg
+        EV  9.88  camera RAW    20210906-081200-P1001200.rw2
+  [ok] 3 files, cover: 20210906-081500-P1001500-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081500-P1001500-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081500-P1001500.jpg
+        EV  9.88  camera RAW    20210906-081500-P1001500.rw2
+  [ok] 3 files, cover: 20210906-081800-P1001800-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-081800-P1001800-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-081800-P1001800.jpg
+        EV  9.88  camera RAW    20210906-081800-P1001800.rw2
+  [ok] 3 files, cover: 20210906-082100-P1002100-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082100-P1002100-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082100-P1002100.jpg
+        EV  9.88  camera RAW    20210906-082100-P1002100.rw2
+  [ok] 3 files, cover: 20210906-082400-P1002400-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082400-P1002400-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082400-P1002400.jpg
+        EV  9.88  camera RAW    20210906-082400-P1002400.rw2
+  [ok] 3 files, cover: 20210906-082700-P1002700-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-082700-P1002700-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-082700-P1002700.jpg
+        EV  9.88  camera RAW    20210906-082700-P1002700.rw2
+  [ok] 3 files, cover: 20210906-083000-P1003000-DxO_DeepPRIME.dng
+      * EV  9.88  DxO DNG       20210906-083000-P1003000-DxO_DeepPRIME.dng
+        EV  9.88  camera JPEG   20210906-083000-P1003000.jpg
+        EV  9.88  camera RAW    20210906-083000-P1003000.rw2
+  [ok] 3 files, cover: 20210906-083500-P1003500.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003500.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003501.rw2
+        EV 11.61  camera RAW    20210906-083500-P1003502.rw2
+  [ok] 3 files, cover: 20210906-083500-P1003503.rw2
+      * EV 10.61  camera RAW    20210906-083500-P1003503.rw2
+        EV  9.61  camera RAW    20210906-083500-P1003504.rw2
+        EV 11.61  camera RAW    20210906-083501-P1003505.rw2
+  [ok] 3 files, cover: 20210906-083700-P1003700.rw2
+      * EV  4.97  camera RAW    20210906-083700-P1003700.rw2
+        EV  3.97  camera RAW    20210906-083700-P1003701.rw2
+        EV  5.97  camera RAW    20210906-083700-P1003702.rw2
+  [ok] 3 files, cover: 20210906-083800-P1003800.rw2
+      * EV  4.97  camera RAW    20210906-083800-P1003800.rw2
+        EV   ?    camera RAW    20210906-083800-P1003801.rw2
+        EV  6.97  camera RAW    20210906-083800-P1003802.rw2
+  [ok] 2 files, cover: 20210906-083200-P1003200.rw2
+      * EV 10.61  camera RAW    20210906-083200-P1003200.rw2
+        EV  9.61  camera RAW    20210906-083200-P1003201.rw2
+  [ok] 2 files, cover: 20210906-084000-P1004000-a.jxl
+      * EV  9.88  export        20210906-084000-P1004000-a.jxl
+        EV  9.88  camera RAW    20210906-084000-P1004000.rw2
+  [ok] 2 files, cover: 20210906-084100-P1004100-a.jxl
+      * EV  9.88  export        20210906-084100-P1004100-a.jxl
+        EV  9.88  camera RAW    20210906-084100-P1004100.rw2
+  [conflict] 2 files, cover: 20210906-084200-P1004200-a.jxl
+      * EV  9.88  export        20210906-084200-P1004200-a.jxl
+        EV  9.88  camera RAW    20210906-084200-P1004200.rw2
+  [ok] 2 files, cover: 20210906-084400-P1004400.rw2
+      * EV  9.88  camera RAW    20210906-084400-P1004400.rw2
+        EV  9.88  camera RAW    20210906-084400-P1004401.rw2
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+
+applied: nothing to do
+--- errors
+--- exit code 0
+=== undo
+undo: stack removed: 42, stack restored: 2, cover restored: 1; 0 failed
+--- errors
+--- exit code 0
+=== requests
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-080100-P1000100.jpg","2021/2021-09-06 - Größe/20210906-080100-P1000100.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-080200-P1000200-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-080200-P1000200-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080200-P1000200.jpg","2021/2021-09-06 - Größe/20210906-080200-P1000200.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080300-P1000300-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080300-P1000300.jpg","2021/2021-09-06 - Größe/20210906-080300-P1000300.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-080400-P1000400.jpg","2021/2021-09-06 - Größe/20210906-080400-P1000400.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-080500-P1000500-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-080500-P1000500-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080500-P1000500.jpg","2021/2021-09-06 - Größe/20210906-080500-P1000500.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080600-P1000600-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080600-P1000600.jpg","2021/2021-09-06 - Größe/20210906-080600-P1000600.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-080700-P1000700.jpg","2021/2021-09-06 - Größe/20210906-080700-P1000700.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-080800-P1000800-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-080800-P1000800-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080800-P1000800.jpg","2021/2021-09-06 - Größe/20210906-080800-P1000800.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080900-P1000900-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080900-P1000900.jpg","2021/2021-09-06 - Größe/20210906-080900-P1000900.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-081000-P1001000.jpg","2021/2021-09-06 - Größe/20210906-081000-P1001000.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-081100-P1001100-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-081100-P1001100-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081100-P1001100.jpg","2021/2021-09-06 - Größe/20210906-081100-P1001100.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081200-P1001200-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081200-P1001200.jpg","2021/2021-09-06 - Größe/20210906-081200-P1001200.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-081300-P1001300.jpg","2021/2021-09-06 - Größe/20210906-081300-P1001300.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-081400-P1001400-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-081400-P1001400-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081400-P1001400.jpg","2021/2021-09-06 - Größe/20210906-081400-P1001400.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081500-P1001500-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081500-P1001500.jpg","2021/2021-09-06 - Größe/20210906-081500-P1001500.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-081600-P1001600.jpg","2021/2021-09-06 - Größe/20210906-081600-P1001600.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-081700-P1001700-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-081700-P1001700-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081700-P1001700.jpg","2021/2021-09-06 - Größe/20210906-081700-P1001700.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081800-P1001800-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-081800-P1001800.jpg","2021/2021-09-06 - Größe/20210906-081800-P1001800.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-081900-P1001900.jpg","2021/2021-09-06 - Größe/20210906-081900-P1001900.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-082000-P1002000-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-082000-P1002000-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082000-P1002000.jpg","2021/2021-09-06 - Größe/20210906-082000-P1002000.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082100-P1002100-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082100-P1002100.jpg","2021/2021-09-06 - Größe/20210906-082100-P1002100.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-082200-P1002200.jpg","2021/2021-09-06 - Größe/20210906-082200-P1002200.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-082300-P1002300-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-082300-P1002300-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082300-P1002300.jpg","2021/2021-09-06 - Größe/20210906-082300-P1002300.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082400-P1002400-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082400-P1002400.jpg","2021/2021-09-06 - Größe/20210906-082400-P1002400.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-082500-P1002500.jpg","2021/2021-09-06 - Größe/20210906-082500-P1002500.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-082600-P1002600-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-082600-P1002600-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082600-P1002600.jpg","2021/2021-09-06 - Größe/20210906-082600-P1002600.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082700-P1002700-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082700-P1002700.jpg","2021/2021-09-06 - Größe/20210906-082700-P1002700.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-082800-P1002800.jpg","2021/2021-09-06 - Größe/20210906-082800-P1002800.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-082900-P1002900-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-082900-P1002900-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-082900-P1002900.jpg","2021/2021-09-06 - Größe/20210906-082900-P1002900.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-083000-P1003000-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-083000-P1003000.jpg","2021/2021-09-06 - Größe/20210906-083000-P1003000.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083100-P1003100.rw2","2021/2021-09-06 - Größe/20210906-083100-P1003101.rw2","2021/2021-09-06 - Größe/20210906-083100-P1003102.rw2","2021/2021-09-06 - Größe/20210906-083100-P1003103.rw2","2021/2021-09-06 - Größe/20210906-083100-P1003104.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083200-P1003200.rw2","2021/2021-09-06 - Größe/20210906-083200-P1003201.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083300-P1003300.rw2","2021/2021-09-06 - Größe/20210906-083300-P1003301.rw2","2021/2021-09-06 - Größe/20210906-083300-P1003302.rw2","2021/2021-09-06 - Größe/20210906-083300-P1003303.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083400-P1003400.rw2","2021/2021-09-06 - Größe/20210906-083400-P1003401.rw2","2021/2021-09-06 - Größe/20210906-083400-P1003402.rw2","2021/2021-09-06 - Größe/20210906-083400-P1003403.rw2","2021/2021-09-06 - Größe/20210906-083400-P1003404.rw2","2021/2021-09-06 - Größe/20210906-083401-P1003405.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083500-P1003500.rw2","2021/2021-09-06 - Größe/20210906-083500-P1003501.rw2","2021/2021-09-06 - Größe/20210906-083500-P1003502.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083500-P1003503.rw2","2021/2021-09-06 - Größe/20210906-083500-P1003504.rw2","2021/2021-09-06 - Größe/20210906-083501-P1003505.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083600-P1003600.rw2","2021/2021-09-06 - Größe/20210906-083600-P1003601.rw2","2021/2021-09-06 - Größe/20210906-083600-P1003602.rw2","2021/2021-09-06 - Größe/20210906-083600-P1003603.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083700-P1003700.rw2","2021/2021-09-06 - Größe/20210906-083700-P1003701.rw2","2021/2021-09-06 - Größe/20210906-083700-P1003702.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-083800-P1003800.rw2","2021/2021-09-06 - Größe/20210906-083800-P1003801.rw2","2021/2021-09-06 - Größe/20210906-083800-P1003802.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-083900-P1003901-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-083900-P1003900.rw2","2021/2021-09-06 - Größe/20210906-083900-P1003901.rw2","2021/2021-09-06 - Größe/DxO/20210906-083900-P1003902-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-083900-P1003902.rw2","2021/2021-09-06 - Größe/20210906-083900-P1003903.rw2"]}
+PUT /stacks/other-cover {"primaryAssetId":"2021/2021-09-06 - Größe/20210906-084100-P1004100-a.jxl"}
+DELETE /stacks/small-1
+DELETE /stacks/small-2
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084400-P1004400.rw2","2021/2021-09-06 - Größe/20210906-084400-P1004401.rw2"]}
+DELETE /stacks/created-42
+DELETE /stacks/created-41
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"]}
+POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2"]}
+PUT /stacks/other-cover {"primaryAssetId":"2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2"}
+DELETE /stacks/created-40
+DELETE /stacks/created-39
+DELETE /stacks/created-38
+DELETE /stacks/created-37
+DELETE /stacks/created-36
+DELETE /stacks/created-35
+DELETE /stacks/created-34
+DELETE /stacks/created-33
+DELETE /stacks/created-32
+DELETE /stacks/created-31
+DELETE /stacks/created-30
+DELETE /stacks/created-29
+DELETE /stacks/created-28
+DELETE /stacks/created-27
+DELETE /stacks/created-26
+DELETE /stacks/created-25
+DELETE /stacks/created-24
+DELETE /stacks/created-23
+DELETE /stacks/created-22
+DELETE /stacks/created-21
+DELETE /stacks/created-20
+DELETE /stacks/created-19
+DELETE /stacks/created-18
+DELETE /stacks/created-17
+DELETE /stacks/created-16
+DELETE /stacks/created-15
+DELETE /stacks/created-14
+DELETE /stacks/created-13
+DELETE /stacks/created-12
+DELETE /stacks/created-11
+DELETE /stacks/created-10
+DELETE /stacks/created-9
+DELETE /stacks/created-8
+DELETE /stacks/created-7
+DELETE /stacks/created-6
+DELETE /stacks/created-5
+DELETE /stacks/created-4
+DELETE /stacks/created-3
+DELETE /stacks/created-2
+DELETE /stacks/created-1
+=== stacks
+2021/2021-09-06 - Größe/20210906-084000-P1004000-a.jxl: 2021/2021-09-06 - Größe/20210906-084000-P1004000-a.jxl, 2021/2021-09-06 - Größe/20210906-084000-P1004000.rw2
+2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2: 2021/2021-09-06 - Größe/20210906-084100-P1004100-a.jxl, 2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2
+2021/2021-09-06 - Größe/20210906-084200-P1004200.rw2: 2021/2021-09-06 - Größe/20210906-084200-P1004200.rw2, unrelated
+2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2: 2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2, 2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2
+2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2: 2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2, 2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2

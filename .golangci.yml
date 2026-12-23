@@ -1,0 +1,22 @@
+version: "2"
+
+linters:
+  # On top of the default set (errcheck, govet, ineffassign, staticcheck, unused).
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - revive
+    - unconvert
+    - unparam
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/mutovkin/immich-stacker
