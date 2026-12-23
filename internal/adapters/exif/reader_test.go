@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -204,8 +206,11 @@ func TestEditDataSize(t *testing.T) {
 	if n := editData(large); n < 3<<20 {
 		t.Errorf("large file: %d", n)
 	}
+	if n := editData(write(t, "x.XMP", make([]byte, 5000))); n != 5000 {
+		t.Errorf("sidecar: %d", n)
+	}
 	cut := write(t, "cut.dng", []byte("II*\x00\x08\x00\x00\x00\xff\xff"))
-	for _, path := range []string{testFile(t, "tagged.jpg"), testFile(t, "sidecar.xmp"), cut, write(t, "x", nil), "/none"} {
+	for _, path := range []string{testFile(t, "tagged.jpg"), cut, write(t, "x", nil), "/none"} {
 		if n := editData(path); n != 0 {
 			t.Errorf("%s: %d, want 0", path, n)
 		}
@@ -228,17 +233,64 @@ func TestFileWithMuchEditData(t *testing.T) {
 	}
 }
 
-func TestLongAnswerWithoutWarning(t *testing.T) {
-	t.Parallel()
-	// A sidecar has no size field, so its length shows only in the answer.
+// sidecarWithLabel writes a sidecar with a label of the given size.
+func sidecarWithLabel(t *testing.T, name string, size int) (path, label string) {
+	t.Helper()
 	text, err := os.ReadFile("testdata/sidecar.xmp")
 	if err != nil {
 		t.Fatal(err)
 	}
-	long := strings.Repeat("0123456789abcdef", 2<<20/16)
-	path := write(t, "x.xmp", []byte(strings.Replace(string(text), `"Red"`, `"`+long+`"`, 1)))
-	if label, _ := read(t, newReader(t), path)["XMP-xmp:Label"].(string); label != long {
-		t.Errorf("label with %d bytes, want %d", len(label), len(long))
+	label = strings.Repeat("0123456789abcdef", size/16)
+	return write(t, name, []byte(strings.Replace(string(text), `"Red"`, `"`+label+`"`, 1))), label
+}
+
+func TestLongAnswers(t *testing.T) {
+	t.Parallel()
+	for name, size := range map[string]int{
+		"x.xmp": 3 << 20,
+		"x.jpg": 3 << 19, // its name does not tell that it is a sidecar, so only the answer is too long
+	} {
+		reader := newReader(t)
+		path, want := sidecarWithLabel(t, name, size)
+		if label, _ := read(t, reader, path)["XMP-xmp:Label"].(string); label != want {
+			t.Errorf("%s: label with %d bytes, want %d", name, len(label), len(want))
+		}
+		if started := reader.server != nil; started != (name == "x.jpg") {
+			t.Errorf("%s: read by the interpreter that is kept: %v", name, started)
+		}
+	}
+}
+
+// TestCodeInTheWorkingFolder makes sure that a photo folder cannot bring its own Perl code.
+func TestCodeInTheWorkingFolder(t *testing.T) {
+	folder := t.TempDir()
+	proof := filepath.Join(folder, "proof")
+	code := `open(my $f, ">", "` + proof + `"); print $f "x"; close($f); 1;`
+	if err := os.WriteFile(filepath.Join(folder, ".ExifTool_config"), []byte(code), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	path := testFile(t, "tagged.jpg")
+	t.Chdir(folder)
+	read(t, newReader(t), path)
+	if err := Child(t.Context(), path, io.Discard); err != nil {
+		t.Error(err)
+	}
+	if _, err := os.Stat(proof); err == nil {
+		t.Error("the code was run")
+	}
+}
+
+func TestCancelledChild(t *testing.T) {
+	t.Setenv(childBehaviour, "stuck")
+	path := editedDNG(t, 3<<20)
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	start := time.Now()
+	if _, err := newReader(t).Read(ctx, path); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("error = %v", err)
+	}
+	if spent := time.Since(start); spent > 10*time.Second {
+		t.Errorf("the reader waited for %v", spent)
 	}
 }
 

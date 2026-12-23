@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -45,6 +46,26 @@ func TestScan(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(report("2", "0", "1", "1"), args...)
+
+	// A photo that changes while its size and date stay the same.
+	changed := filepath.Join(album, "tagged.jpg")
+	info, err := os.Stat(changed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(changed) //nolint:gosec // named by this test
+	if err != nil {
+		t.Fatal(err)
+	}
+	content[len(content)-3] ^= 1
+	if err := errors.Join(os.WriteFile(changed, content, 0o600), os.Chtimes(changed, info.ModTime(), info.ModTime())); err != nil { //nolint:gosec // named by this test
+		t.Fatal(err)
+	}
+	check(report("3", "0", "0", "1"), args...)
+	got := output(t, append(args, "--verify", "--show", "0")...)
+	if !strings.Contains(got, "changed, same date   1\n") || !strings.Contains(got, "tagged.jpg") || strings.Contains(got, "broken.rw2") {
+		t.Errorf("output with --verify --show 0:\n%s", got)
+	}
 
 	conn, err := pgx.Connect(t.Context(), url)
 	if err != nil {

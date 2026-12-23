@@ -74,15 +74,23 @@ finds nothing where the last one found files, and marks nothing as missing if a 
 folder cannot be read. A file that was missing and comes back unchanged is not read again.
 
 A checksum and tags must belong together. A file that changes between the two is reported and read
-by the next scan.
+by the next scan. Size and date alone cannot show every such change, so files up to 8 MB and
+files changed within the last minute are hashed again after their tags have been read.
 
 ### Files with much edit data
 
 Lightroom stores the pixels of its generative tools in the XMP data of a DNG. Of 30,461 DNG files,
 37 have more than 2 MB of it and the largest has 48 MB. The ExifTool interpreter needs about 40
 times as much memory and keeps it. Such a file is read by a second process of the same program,
-one at a time. If the system ends that process for lack of memory, only this file fails, and
+one at a time. Two of 39,223 sidecars are that large too. Among 9,700 JPEG, JPEG XL, PNG and
+Photoshop files the maximum is 0.7 MB, so those formats are not checked. If the system ends that process for lack of memory, only this file fails, and
 the scan continues.
+
+### Code in the photo folder
+
+ExifTool runs the Perl code of a file `.ExifTool_config` in the working folder, and Perl looks
+there for modules it does not have. A scan therefore names a harmless config file and changes its
+working folder to `/` after it has opened the photo folder.
 
 ### Order of evidence for sequences
 

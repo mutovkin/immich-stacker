@@ -1,6 +1,9 @@
 package domain
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestHasTags(t *testing.T) {
 	t.Parallel()
@@ -10,6 +13,18 @@ func TestHasTags(t *testing.T) {
 	} {
 		if got := HasTags(name); got != want {
 			t.Errorf("HasTags(%q) = %v, want %v", name, got, want)
+		}
+	}
+}
+
+// TestImmichFormats has the image formats of Immich 4.0.0, from server/src/utils/mime-types.ts.
+func TestImmichFormats(t *testing.T) {
+	t.Parallel()
+	for ext := range strings.FieldsSeq(`3fr ari arw cap cin cr2 cr3 crw dcr dng erf fff iiq k25 kdc mrw nef nrw orf ori
+		pef psd raf raw rw2 rwl sr2 srf srw x3f avif bmp gif jfif jpeg jpg png webp heic heif hif insp jp2 jpe jxl mpo
+		svg tif tiff`) {
+		if !HasTags("x." + ext) {
+			t.Errorf("a scan skips .%s", ext)
 		}
 	}
 }

@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	exiftool "github.com/lbe/go-exiftool-wasm"
@@ -29,6 +30,12 @@ import (
 var arguments = []string{
 	"-json", "-G1", "-a", "-struct", "-n", "-api", "LargeFileSupport=1", "--System:all",
 }
+
+// noConfig is an empty module inside the program. Without it, ExifTool runs the Perl code of a
+// file .ExifTool_config in the working folder.
+const noConfig = "/zeroperl/lib/5.16.3/strict.pm"
+
+var setConfig = sync.OnceFunc(func() { exiftool.Config = noConfig })
 
 const (
 	defaultTimeout = 2 * time.Minute
@@ -48,8 +55,12 @@ type Reader struct {
 	timeout time.Duration
 }
 
-// NewReader returns a reader. It starts the interpreter with the first file.
-func NewReader() *Reader { return &Reader{timeout: defaultTimeout} }
+// NewReader returns a reader. It starts the interpreter with the first file. The working folder
+// of the program should be a safe one, because Perl looks there for modules it does not have.
+func NewReader() *Reader {
+	setConfig()
+	return &Reader{timeout: defaultTimeout}
+}
 
 // Read returns all tags of a file. The path must be absolute.
 func (r *Reader) Read(ctx context.Context, path string) (ports.Tags, error) {
@@ -125,8 +136,12 @@ const largeEditData = 2 << 20
 // must call Child when it gets this argument.
 const ChildCommand = "read-tags"
 
-// Child reads one file and writes the answer of ExifTool.
+// Child reads one file and writes the answer of ExifTool. It ends the process if that takes too
+// long, because the scan that started it may be gone.
 func Child(ctx context.Context, path string, out io.Writer) error {
+	setConfig()
+	limit := time.AfterFunc(defaultTimeout+10*time.Second, func() { os.Exit(1) })
+	defer limit.Stop()
 	output, err := exiftool.CommandContext(ctx, nil, append(slices.Clone(arguments), path)...)
 	if err != nil && len(output) == 0 {
 		return err
@@ -152,6 +167,7 @@ func (r *Reader) commandAlone(ctx context.Context, path string) ([]byte, error) 
 	limited, cancel := context.WithTimeoutCause(ctx, r.timeout, r.tooLong())
 	defer cancel()
 	child := exec.CommandContext(limited, program, ChildCommand, path) //nolint:gosec // this program itself
+	child.Dir = filepath.VolumeName(program) + string(filepath.Separator)
 	child.WaitDelay = time.Second
 	var problems strings.Builder
 	child.Stderr = &problems
@@ -167,15 +183,19 @@ func (r *Reader) commandAlone(ctx context.Context, path string) ([]byte, error) 
 
 func (r *Reader) tooLong() error { return fmt.Errorf("reading takes longer than %v", r.timeout) }
 
-// editData returns the size of the XMP data that the header of a TIFF or DNG file names, or
-// zero for other files.
+// editData returns the size of a sidecar or of the XMP data that the header of a TIFF or DNG
+// file names. It returns zero for other files, in which no large edit data has been seen.
 func editData(path string) int64 {
 	const (
 		fieldSize = 12
 		xmpField  = 700
 	)
-	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+	info, err := os.Stat(path)
+	switch {
+	case err != nil || !info.Mode().IsRegular():
 		return 0
+	case strings.EqualFold(filepath.Ext(path), ".xmp"):
+		return info.Size()
 	}
 	file, err := os.Open(path) //nolint:gosec // a photo that is about to be read
 	if err != nil {

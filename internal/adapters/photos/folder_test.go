@@ -53,6 +53,7 @@ func TestList(t *testing.T) {
 	folder, root := library(
 		t, "2021/A/x.RW2", "2021/A/x.xmp", "2021/A/DxO/x.dng", "2021/A B/y.jxl", "2021/AB.jpg", "2022/z.heic",
 		"2021/A/notes.txt", "2021/A/clip.mp4", "2021/A/.x.jpg", "2021/A/._x.jpg", ".trash/a.jpg", "2021/@eaDir/x.jpg", "2021/A/noext",
+		"2021/.h/sub/x.jpg",
 	)
 	if err := os.Mkdir(filepath.Join(root, "2021/folder.jpg"), 0o750); err != nil {
 		t.Fatal(err)
@@ -70,6 +71,13 @@ func TestList(t *testing.T) {
 		"2021/A/D": {"2021/A/DxO/x.dng"},
 		"202":      {"2021/A B/y.jxl", "2021/A/DxO/x.dng", "2021/A/x.RW2", "2021/A/x.xmp", "2021/AB.jpg", "2022/z.heic"},
 		"2023/":    nil,
+		// A deep prefix must not reach what a scan of everything leaves out.
+		".trash/":       nil,
+		"2021/@eaDir/":  nil,
+		"2021/@eaDir/x": nil,
+		"2021/.h/sub/":  nil,
+		"2021/link/":    nil,
+		"2021/a/":       nil, // another case, which macOS and Windows would accept
 	} {
 		files, err := folder.List(t.Context(), prefix)
 		if got := paths(files); err != nil || !slices.Equal(got, want) {

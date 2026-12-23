@@ -26,7 +26,7 @@ type ScanOptions struct {
 	Prefix  string // only files whose path inside the photo folder starts with this
 	Verify  bool   // also hash files that look unchanged
 	Workers int    // files to read at the same time
-	Show    int    // number of problems to name
+	Show    int    // number of unreadable files to name
 }
 
 // Scanner stores the tags of the files in the photo folder.
@@ -215,6 +215,9 @@ func (r *scan) read(ctx context.Context, reader ports.TagReader, listed ports.Fi
 		tags, err = r.tagsOf(ctx, reader, file)
 	}
 	if err == nil {
+		if isKnown && sameState(known, file) {
+			r.altered(file.Path) // before it is stored, because the next scan will not notice it again
+		}
 		err = r.Store.Save(ctx, file, tags)
 		if err != nil && !errors.Is(err, ports.ErrRejected) {
 			return err
@@ -227,12 +230,21 @@ func (r *scan) read(ctx context.Context, reader ports.TagReader, listed ports.Fi
 	case !isKnown:
 		r.count(&r.counts.added)
 	case sameState(known, file):
-		r.altered(file.Path)
+		r.count(&r.counts.altered)
 	default:
 		r.count(&r.counts.changed)
 	}
 	return nil
 }
+
+const (
+	// smallFile is the size up to which a file is hashed again after its tags have been read.
+	// Sidecars, which programs change most often, are smaller.
+	smallFile = 8 << 20
+	// freshFile is the age up to which another change may not show in the modification time,
+	// because some file systems keep it in steps of seconds.
+	freshFile = time.Minute
+)
 
 // tagsOf reads the tags and makes sure that they belong to the content that was hashed.
 func (r *scan) tagsOf(ctx context.Context, reader ports.TagReader, file ports.File) (ports.Tags, error) {
@@ -240,11 +252,17 @@ func (r *scan) tagsOf(ctx context.Context, reader ports.TagReader, file ports.Fi
 	if err != nil {
 		return ports.Tags{}, err
 	}
-	after, err := r.Folder.Stat(file.Path)
+	var after ports.File
+	if file.Size <= smallFile || time.Since(file.Modified) < freshFile {
+		after, err = r.Folder.Hash(ctx, file.Path)
+	} else {
+		after, err = r.Folder.Stat(file.Path)
+		after.SHA256 = file.SHA256
+	}
 	if err != nil {
 		return ports.Tags{}, err
 	}
-	if !sameState(file, after) {
+	if !sameState(file, after) || file.SHA256 != after.SHA256 {
 		return ports.Tags{}, errors.New("the file changed while it was read")
 	}
 	return tags, nil
@@ -265,9 +283,11 @@ func (r *scan) fail(path string, err error) {
 	r.name(func() { r.Report.unreadable(path, err) })
 }
 
+// altered always names the file. It may be damaged, and no later scan reports it again.
 func (r *scan) altered(path string) {
-	r.count(&r.counts.altered)
-	r.name(func() { r.Report.altered(path) })
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	r.Report.altered(path)
 }
 
 // name reports a problem unless enough have been named.

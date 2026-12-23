@@ -27,6 +27,18 @@ embedded images, with size, modification time and SHA-256. It SHALL only read th
 - **WHEN** reading a file needs more memory than the system allows
 - **THEN** only this file fails, and the scan continues
 
+#### Scenario: File changes while it is read
+- **WHEN** a sidecar changes between its checksum and its tags and keeps its size and date
+- **THEN** the scan reports the file and stores nothing for it, and the next scan reads it
+
+#### Scenario: Perl code in the photo folder
+- **WHEN** a scan is started inside a photo folder that holds a file `.ExifTool_config`
+- **THEN** the code in it does not run
+
+#### Scenario: Scan is stopped
+- **WHEN** the scan receives an interrupt or termination signal
+- **THEN** it stops, leaves no process behind and exits with code 1
+
 #### Scenario: Database fails during a scan
 - **WHEN** the connection to the database is lost
 - **THEN** the scan stops with an error, and the files stored so far stay stored
@@ -45,7 +57,8 @@ SHALL compare the checksum of every file.
 
 #### Scenario: Content changed behind the same date
 - **WHEN** `--verify` finds a file with the old size and modification time but another checksum
-- **THEN** it warns about this file and stores the new content
+- **THEN** it warns about this file, however many other problems it reports, and stores the new
+  content
 
 ### Requirement: A folder that cannot be read is not empty
 The system SHALL NOT mark files as missing because the photo folder, or a part of it, cannot be

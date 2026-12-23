@@ -10,7 +10,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -51,21 +50,19 @@ func (f *Folder) Path(name string) string {
 func (f *Folder) List(ctx context.Context, prefix string) ([]ports.File, error) {
 	var files []ports.File
 	var problems []error
-	start := path.Dir(prefix + "x") // the deepest folder that holds everything with the prefix
-	err := fs.WalkDir(f.root.FS(), start, func(name string, entry fs.DirEntry, err error) error {
+	// The walk starts at the top even for a deep prefix, so that a hidden folder or a symbolic link
+	// on the way is left out as well.
+	err := fs.WalkDir(f.root.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
-		}
-		if name == start && errors.Is(err, fs.ErrNotExist) {
-			return nil
 		}
 		if err != nil {
 			problems = append(problems, err)
 			return nil
 		}
 		if entry.IsDir() {
-			inScope := name == start || strings.HasPrefix(name+"/", prefix) || strings.HasPrefix(prefix, name+"/")
-			if !inScope || name != "." && ignored(entry.Name()) {
+			inScope := strings.HasPrefix(name+"/", prefix) || strings.HasPrefix(prefix, name+"/")
+			if name != "." && (!inScope || ignored(entry.Name())) {
 				return fs.SkipDir
 			}
 			return nil

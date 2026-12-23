@@ -22,6 +22,7 @@ immichtest
 ineffassign
 isready
 jackc
+jfif
 jsontext
 Lightroom
 mapstructure
@@ -59,4 +60,5 @@ unconvert
 unparam
 webp
 xmpmeta
+zeroperl
 Zweites

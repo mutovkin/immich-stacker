@@ -9,7 +9,9 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"github.com/spf13/cobra"
 
@@ -32,7 +34,12 @@ const (
 	exitUsage = 2
 )
 
+// scanFolder is the working folder during a scan. Perl looks there for modules that it does not
+// have, so it must not be a photo folder. Tests keep their own.
+var scanFolder = "."
+
 func main() {
+	scanFolder = "/"
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
@@ -162,6 +169,13 @@ func (p *program) scanCommand() *cobra.Command {
 				return err
 			}
 			defer func() { _ = folder.Close() }()
+			if err := os.Chdir(scanFolder); err != nil {
+				return err
+			}
+			// A signal ends the scan in order. A second one ends the program at once.
+			ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+			defer stop()
+			context.AfterFunc(ctx, stop)
 			return app.Scanner{
 				Folder:    folder,
 				Store:     store,

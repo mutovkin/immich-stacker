@@ -291,6 +291,63 @@ func TestFileThatChangesAfterItsHash(t *testing.T) {
 	c.noError(c.scan(scanCounts{found: 1, added: 1}))
 }
 
+func TestFileThatChangesBehindTheSameDate(t *testing.T) {
+	t.Parallel()
+	large := strings.Repeat("x", smallFile)
+	for name, file := range map[string]struct {
+		content  string
+		modified time.Time
+	}{
+		"small file":       {"one", scanDay},
+		"fresh large file": {large + "one", time.Now()},
+	} {
+		c := newScanCheck(t, nil)
+		c.folder.files["1"] = fakeFile(file)
+		c.folder.whenRead = func(path string) {
+			c.folder.files[path] = fakeFile{strings.Replace(file.content, "one", "two", 1), file.modified}
+		}
+		if err := c.scan(scanCounts{found: 1, failed: 1}); !errors.Is(err, ErrFailedFiles) || len(c.store.files) > 0 {
+			t.Errorf("%s: error = %v, %d stored", name, err, len(c.store.files))
+		}
+	}
+}
+
+func TestLargeFilesAreHashedOnce(t *testing.T) {
+	t.Parallel()
+	c := newScanCheck(t, map[string]string{"1": strings.Repeat("x", smallFile+1)})
+	c.noError(c.scan(scanCounts{found: 1, added: 1}))
+	if len(c.folder.hashed) != 1 {
+		t.Errorf("hashed %d times", len(c.folder.hashed))
+	}
+}
+
+func TestAlteredFilesAreAlwaysNamed(t *testing.T) {
+	t.Parallel()
+	c := newScanCheck(t, map[string]string{"1": "damaged", "2": "damaged", "3": "good", "4": "good", "5": "good"})
+	c.options.Verify = true
+	_ = c.scan(scanCounts{found: 5, added: 3, failed: 2})
+	for _, path := range []string{"3", "4", "5"} {
+		c.folder.files[path] = fakeFile{"evil", scanDay}
+	}
+	_ = c.scan(scanCounts{found: 5, altered: 3, failed: 2})
+	if n := strings.Count(c.errText.String(), "CONTENT CHANGED"); n != 3 {
+		t.Errorf("%d altered files named, want 3:\n%s", n, c.errText.String())
+	}
+}
+
+func TestAlteredFileIsNamedBeforeItIsStored(t *testing.T) {
+	t.Parallel()
+	c := newScanCheck(t, map[string]string{"1": "good"})
+	c.options.Verify = true
+	c.noError(c.scan(scanCounts{found: 1, added: 1}))
+	c.folder.files["1"] = fakeFile{"evil", scanDay}
+	c.store.saveErr = errors.New("connection lost")
+	_ = c.scan(scanCounts{})
+	if !strings.Contains(c.errText.String(), "CONTENT CHANGED") {
+		t.Errorf("errors = %q", c.errText.String())
+	}
+}
+
 func TestFolderThatIsNotMounted(t *testing.T) {
 	t.Parallel()
 	c := newScanCheck(t, nil)
