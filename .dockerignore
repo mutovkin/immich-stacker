@@ -1,2 +1,5 @@
 *
-!immich-stack.py
+!go.mod
+!cmd
+!internal
+**/*_test.go

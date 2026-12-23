@@ -74,10 +74,42 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the image for a trial run
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: immich-stacker:trial
+          build-args: VERSION=${{ steps.meta.outputs.version }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Run the image against a simulated server
+        shell: bash # stops when any command of a pipe fails
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          test "$(docker run --rm immich-stacker:trial --version)" = "$VERSION"
+          go build -o "$RUNNER_TEMP/serve" ./internal/immichtest/serve
+          "$RUNNER_TEMP/serve" 127.0.0.1:2283 > "$RUNNER_TEMP/key" &
+          timeout 30 sh -c "until [ -s '$RUNNER_TEMP/key' ]; do sleep 0.1; done"
+          stacker() {
+            docker run --rm --network host -v "$RUNNER_TEMP/key:/run/secrets/key:ro" \
+              -v trial-state:/state immich-stacker:trial \
+              --url http://127.0.0.1:2283 --key-file /run/secrets/key "$@"
+          }
+          stacker --apply | tee "$RUNNER_TEMP/first"
+          jq --exit-status --slurp 'last | .msg == "changes applied" and .failed == 0' "$RUNNER_TEMP/first"
+          stacker --apply | tee "$RUNNER_TEMP/second"
+          jq --exit-status --slurp 'last | .msg == "nothing to do"' "$RUNNER_TEMP/second"
+          folder=$(docker volume inspect --format '{{ .Mountpoint }}' trial-state)
+          sudo find "$folder" -name '*.jsonl' -size +0 -uid 1000 | grep .
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64
+          build-args: VERSION=${{ steps.meta.outputs.version }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
