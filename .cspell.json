@@ -6,5 +6,5 @@
   ],
   "dictionaries": ["project", "golang", "softwareTerms"],
   "useGitignore": true,
-  "ignorePaths": [".git", ".cspell", "go.sum", "testdata", "LICENSE"]
+  "ignorePaths": [".git", ".cspell", "go.mod", "go.sum", "testdata", "LICENSE"]
 }

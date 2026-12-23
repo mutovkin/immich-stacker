@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -20,27 +21,12 @@ func keyFile(t *testing.T, text string) string {
 	return name
 }
 
-func TestDefaults(t *testing.T) {
-	t.Parallel()
-	got, code := parse([]string{"--url", "http://immich.example.com", "--key-file", "key"}, &strings.Builder{})
-	if code != proceed {
-		t.Fatalf("code = %d", code)
-	}
-	want := settings{
-		url: "http://immich.example.com", keyFile: "key", journalDir: "~/.local/state/immich-stack",
-		logFormat: "text",
-	}
-	want.run.Root, want.run.Gap, want.run.Show = "/mnt/photos", 2, 8
-	if got != want {
-		t.Errorf("settings = %+v, want %+v", got, want)
-	}
-}
-
 func TestExitCodes(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(immichtest.New(nil, nil))
 	t.Cleanup(server.Close) // after the parallel subtests
 	good, empty := keyFile(t, immichtest.Key+"\n"), keyFile(t, " \n")
+	access := []string{"run", "--url", server.URL, "--key-file", good}
 
 	tests := []struct {
 		name       string
@@ -50,19 +36,24 @@ func TestExitCodes(t *testing.T) {
 		wantStderr string
 	}{
 		{"version", []string{"--version"}, exitOK, "dev", ""},
-		{"help", []string{"--help"}, exitOK, "", "-key-file"},
-		{"unknown option", []string{"--nope"}, exitUsage, "", "nope"},
-		{"shortened option", []string{"--path", "x"}, exitUsage, "", "path"},
-		{"no options", nil, exitUsage, "", "--url and --key-file are required"},
-		{"extra argument", []string{"--url", server.URL, "--key-file", good, "apply"}, exitUsage, "", `unexpected argument "apply"`},
-		{"negative show", []string{"--url", server.URL, "--key-file", good, "--show", "-1"}, exitUsage, "", "--show"},
-		{"unknown log format", []string{"--url", server.URL, "--key-file", good, "--log-format", "xml"}, exitUsage, "", "--log-format"},
-		{"bad address", []string{"--url", "immich", "--key-file", good}, exitUsage, "", "not an http"},
-		{"missing key file", []string{"--url", server.URL, "--key-file", good + "x"}, exitError, "", "no such file"},
-		{"empty key file", []string{"--url", server.URL, "--key-file", empty}, exitError, "", "is empty"},
-		{"nothing in scope", []string{"--url", server.URL, "--key-file", good}, exitError, "", "no assets in scope"},
-		{"no server", []string{"--url", "http://127.0.0.1:1", "--key-file", good}, exitError, "", "Immich API: "},
-		{"missing journal", []string{"--url", server.URL, "--key-file", good, "--undo", good + "x"}, exitError, "", "read journal"},
+		{"no command", nil, exitOK, "immich-stacker [command]", ""},
+		{"help", []string{"run", "--help"}, exitOK, "--key-file", ""},
+		{"unknown command", []string{"stack"}, exitUsage, "", `unknown command "stack"`},
+		{"option without command", []string{"--apply"}, exitUsage, "", "unknown flag: --apply"},
+		{"unknown option", []string{"run", "--nope"}, exitUsage, "", "unknown flag: --nope"},
+		{"shortened option", []string{"run", "--path", "x"}, exitUsage, "", "unknown flag: --path"},
+		{"no settings", []string{"run"}, exitUsage, "", "immich.url is not set"},
+		{"extra argument", append(slices.Clone(access), "apply"), exitUsage, "", `unknown command "apply"`},
+		{"negative show", append(slices.Clone(access), "--show", "-1"), exitUsage, "", "output.show"},
+		{"unknown log format", append(slices.Clone(access), "--log-format", "xml"), exitUsage, "", "output.log-format"},
+		{"missing config file", append(slices.Clone(access), "--config", good+"x"), exitUsage, "", "config file"},
+		{"bad address", []string{"run", "--url", "immich", "--key-file", good}, exitUsage, "", "not an http"},
+		{"missing key file", []string{"run", "--url", server.URL, "--key-file", good + "x"}, exitError, "", "immich.key-file cannot be read: no such file"},
+		{"empty key file", []string{"run", "--url", server.URL, "--key-file", empty}, exitError, "", "immich.key-file is an empty file"},
+		{"nothing in scope", access, exitError, "", "no assets in scope"},
+		{"no server", []string{"run", "--url", "http://127.0.0.1:1", "--key-file", good}, exitError, "", "Immich API: "},
+		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},
+		{"missing journal", []string{"undo", good + "x", "--url", server.URL, "--key-file", good}, exitError, "", "read journal"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -71,7 +62,7 @@ func TestExitCodes(t *testing.T) {
 			if got := run(tt.args, &stdout, &stderr); got != tt.wantCode {
 				t.Errorf("exit code = %d, want %d", got, tt.wantCode)
 			}
-			if got := strings.TrimSpace(stdout.String()); got != tt.wantStdout {
+			if got := stdout.String(); !strings.Contains(got, tt.wantStdout) || (got == "") != (tt.wantStdout == "") {
 				t.Errorf("stdout = %q, want %q", got, tt.wantStdout)
 			}
 			if !strings.Contains(stderr.String(), tt.wantStderr) {
@@ -98,7 +89,7 @@ func TestJSONLog(t *testing.T) {
 			t.Parallel()
 			var stdout, stderr strings.Builder
 			// The last value counts, so an option can override the one set by the image.
-			code := run([]string{"--log-format", "text", "--url", tt.url, "--key-file", key, "--log-format", "json"}, &stdout, &stderr)
+			code := run([]string{"run", "--log-format", "text", "--url", tt.url, "--key-file", key, "--log-format", "json"}, &stdout, &stderr)
 			lines := strings.Split(strings.TrimSpace(stdout.String()), "\n")
 			for _, line := range lines {
 				if !json.Valid([]byte(line)) {
@@ -113,13 +104,10 @@ func TestJSONLog(t *testing.T) {
 	}
 }
 
-func TestExpandHome(t *testing.T) {
-	t.Setenv("HOME", "/home/me")
-	for name, want := range map[string]string{
-		"~/x": "/home/me/x", "~": "/home/me", "/a/~/b": "/a/~/b", "~other/x": "~other/x", "x": "x",
-	} {
-		if got := expandHome(name); got != want {
-			t.Errorf("expandHome(%q) = %q, want %q", name, got, want)
-		}
+func TestVersionIsPlain(t *testing.T) {
+	t.Parallel()
+	var stdout strings.Builder
+	if code := run([]string{"--version"}, &stdout, &stdout); code != exitOK || stdout.String() != "dev\n" {
+		t.Errorf("code = %d, output = %q", code, stdout.String())
 	}
 }

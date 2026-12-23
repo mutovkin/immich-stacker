@@ -35,6 +35,22 @@ with code 2.
 - **WHEN** the config file has the key `grouping.panorama`
 - **THEN** the command names the unknown key and exits with code 2
 
+#### Scenario: Misspelled environment variable
+- **WHEN** `IMMICH_STACKER_LIBRARY_PATHPREFIX` is set
+- **THEN** the command names the unknown variable and exits with code 2, instead of running on the whole library
+
+#### Scenario: Setting without a value
+- **WHEN** `library.path-prefix` has no value in the config file, or its environment variable or flag is empty
+- **THEN** the command names it and exits with code 2, instead of running on the whole library
+
+#### Scenario: Explicitly the whole library
+- **WHEN** the config file has `path-prefix: ""`
+- **THEN** the command runs on the whole library
+
+#### Scenario: File with more than one document
+- **WHEN** settings follow a `---` line after the first document
+- **THEN** the command explains the problem and exits with code 2
+
 ### Requirement: The configuration cannot apply changes by itself
 The system SHALL accept `--apply` and `--fix-covers` as flags only.
 
@@ -45,6 +61,10 @@ The system SHALL accept `--apply` and `--fix-covers` as flags only.
 ### Requirement: Secrets are read from files
 The system SHALL read the API key and the database password from files named in the settings,
 and SHALL NOT print or log them.
+
+#### Scenario: Files mixed up
+- **WHEN** the config file named is the one with the API key, or the key itself is given as `immich.key-file`
+- **THEN** the error does not quote the key
 
 #### Scenario: Database cannot be reached
 - **WHEN** the connection fails

@@ -17,10 +17,10 @@ COPY --from=build /out/immich-stacker /usr/local/bin/immich-stacker
 
 # --apply writes its undo journal under $HOME/.local/state/immich-stack; mount /state to keep it.
 COPY --from=build --chown=1000:1000 /out/state /state
-ENV HOME=/state
+# Container logs are JSON. Add "--log-format text" to a command for the readable report.
+ENV HOME=/state \
+    IMMICH_STACKER_OUTPUT_LOG_FORMAT=json
 USER 1000:1000
 VOLUME /state
 
-# Container logs are JSON. Add "--log-format text" to a command for the readable report.
-ENTRYPOINT ["/usr/local/bin/immich-stacker", "--log-format", "json"]
-CMD ["--help"]
+ENTRYPOINT ["/usr/local/bin/immich-stacker"]

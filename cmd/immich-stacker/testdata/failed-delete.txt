@@ -457,7 +457,7 @@ shots in >1 album    1 (reported, not merged)
   [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
 
 applied: create: 41, recover: 1; 1 failed
-journal: JOURNAL   (undo with --undo JOURNAL)
+journal: JOURNAL   (undo with: immich-stacker undo JOURNAL)
 --- errors
   FAILED [regroup] 20210906-084300-P1004300.rw2: DELETE /stacks/small-2: HTTP 500 {"message":"simulated failure"}
 --- exit code 1

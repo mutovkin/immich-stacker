@@ -82,17 +82,20 @@ jobs:
           go build -o "$RUNNER_TEMP/serve" ./internal/immichtest/serve
           "$RUNNER_TEMP/serve" 127.0.0.1:2283 > "$RUNNER_TEMP/key" &
           timeout 30 sh -c "until [ -s '$RUNNER_TEMP/key' ]; do sleep 0.1; done"
+          printf 'immich: {url: "http://127.0.0.1:2283", key-file: /run/secrets/key}\n' > "$RUNNER_TEMP/config.yaml"
           stacker() {
             docker run --rm --network host -v "$RUNNER_TEMP/key:/run/secrets/key:ro" \
-              -v trial-state:/state immich-stacker:trial \
-              --url http://127.0.0.1:2283 --key-file /run/secrets/key "$@"
+              -v "$RUNNER_TEMP/config.yaml:/state/.config/immich-stacker/config.yaml:ro" \
+              -v trial-state:/state immich-stacker:trial "$@"
           }
-          stacker --apply | tee "$RUNNER_TEMP/first"
+          stacker run --apply | tee "$RUNNER_TEMP/first"
           jq --exit-status --slurp 'last | .msg == "changes applied" and .failed == 0' "$RUNNER_TEMP/first"
-          stacker --apply | tee "$RUNNER_TEMP/second"
+          stacker run --apply | tee "$RUNNER_TEMP/second"
           jq --exit-status --slurp 'last | .msg == "nothing to do"' "$RUNNER_TEMP/second"
           folder=$(docker volume inspect --format '{{ .Mountpoint }}' trial-state)
-          sudo find "$folder" -name '*.jsonl' -size +0 -uid 1000 | grep .
+          journal=$(sudo find "$folder" -name '*.jsonl' -size +0 -uid 1000 -printf '%P\n' | grep .)
+          stacker undo "/state/$journal" | tee "$RUNNER_TEMP/undo"
+          jq --exit-status --slurp 'last | .msg == "undo finished"' "$RUNNER_TEMP/undo"
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .

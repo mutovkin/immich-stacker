@@ -4,9 +4,9 @@ Each group is one pull request and leaves the tool working.
 
 ## 1. Configuration and commands
 
-- [ ] 1.1 Add the settings type and its loading with viper; verify tests cover the order of sources, unknown keys, invalid values and `apply` in the file
-- [ ] 1.2 Move to cobra commands `run` and `undo`; verify the stored results in `testdata/` do not change except for how the command is called
-- [ ] 1.3 Update the image entry point, the CI trial run and `README.md`, and add an example config file; verify a test loads the example
+- [x] 1.1 Add the settings type and its loading with viper; verify tests cover the order of sources, unknown keys, invalid values and `apply` in the file
+- [x] 1.2 Move to cobra commands `run` and `undo`; verify the stored results in `testdata/` do not change except for how the command is called
+- [x] 1.3 Update the image entry point, the CI trial run and `README.md`, and add an example config file; verify a test loads the example
 
 ## 2. Database
 

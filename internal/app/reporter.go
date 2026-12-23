@@ -81,7 +81,7 @@ func (r textReporter) finished(end result) {
 		r.printf("\napplied: nothing to do\n")
 	case endApplied:
 		r.printf("\napplied: %s; %d failed\n", end.done.or("nothing"), end.failed)
-		r.printf("journal: %s   (undo with --undo %s)\n", end.journal, end.journal)
+		r.printf("journal: %s   (undo with: immich-stacker undo %s)\n", end.journal, end.journal)
 	case endUndone:
 		r.printf("undo: %s; %d failed\n", end.done.or("nothing to do"), end.failed)
 	}
