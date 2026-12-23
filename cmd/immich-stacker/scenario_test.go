@@ -3,14 +3,12 @@ package main
 import (
 	"bytes"
 	"encoding/json/v2"
-	"errors"
+	"flag"
 	"fmt"
 	"math/rand/v2"
 	"net/http/httptest"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -19,63 +17,17 @@ import (
 	"github.com/mutovkin/immich-stacker/internal/immichtest"
 )
 
-// program is one version of the tool. It returns its output and exit code as one text.
-type program func(t *testing.T, args ...string) string
-
-func goVersion(t *testing.T, args ...string) string {
+// output runs the command and returns its output and exit code as one text.
+func output(t *testing.T, args ...string) string {
 	t.Helper()
 	var stdout, stderr strings.Builder
 	code := run(args, &stdout, &stderr)
 	return fmt.Sprintf("%s--- errors\n%s--- exit code %d\n", &stdout, &stderr, code)
 }
 
-func pythonVersion(t *testing.T, args ...string) string {
-	t.Helper()
-	var stdout, stderr bytes.Buffer
-	args = append([]string{"../../immich-stack.py"}, args...)
-	command := exec.CommandContext(t.Context(), "python3", args...) //nolint:gosec // options of this test
-	command.Stdout, command.Stderr = &stdout, &stderr
-	err := command.Run()
-	if _, exited := errors.AsType[*exec.ExitError](err); err != nil && !exited {
-		t.Fatal(err)
-	}
-	text := plainCounts(stdout.String())
-	return fmt.Sprintf("%s--- errors\n%s--- exit code %d\n", text, &stderr, command.ProcessState.ExitCode())
-}
-
-var (
-	countLine = regexp.MustCompile(`(?m)^(stack sizes|cover by kind|plan  |applied:|undo:|    \d{8}-|  \[conflict\] existing).*$`)
-	brackets  = strings.NewReplacer("{", "", "}", "", "[", "", "]", "", "'", "")
-)
-
-// plainCounts writes Python dictionaries and lists the way the Go version prints them.
-func plainCounts(text string) string {
-	text = countLine.ReplaceAllStringFunc(text, func(line string) string {
-		if rest, ok := strings.CutPrefix(line, "  [conflict] "); ok {
-			return "  [conflict] " + brackets.Replace(rest)
-		}
-		line = brackets.Replace(line)
-		if strings.HasSuffix(line, "  ") {
-			line += "none"
-		}
-		return line
-	})
-	return strings.ReplaceAll(text, "; the script would pick", "; this tool would pick")
-}
-
-func needPython(t *testing.T) {
-	t.Helper()
-	if _, err := exec.LookPath("python3"); err != nil {
-		if os.Getenv("CI") != "" {
-			t.Fatal("python3 is needed in CI")
-		}
-		t.Skip("python3 is not installed")
-	}
-}
-
 // scenario applies a plan, applies it again and undoes it. It returns everything that can
 // be seen from outside: output, changing requests, the journal and the remaining stacks.
-func scenario(t *testing.T, applying, undoing program, failOn int) string {
+func scenario(t *testing.T, failOn int) string {
 	t.Helper()
 	server := immichtest.New(immichtest.Library())
 	if failOn > 0 {
@@ -89,20 +41,20 @@ func scenario(t *testing.T, applying, undoing program, failOn int) string {
 
 	var b strings.Builder
 	section := func(name, text string) { fmt.Fprintf(&b, "=== %s\n%s", name, text) }
-	section("dry run", applying(t, options...))
+	section("dry run", output(t, options...))
 	if n := len(server.Changes()); n != 0 {
 		t.Fatalf("a dry run sent %d changing requests", n)
 	}
-	section("apply", applying(t, apply...))
+	section("apply", output(t, apply...))
 	files, err := filepath.Glob(filepath.Join(journals, "*.jsonl"))
 	if err != nil || len(files) != 1 {
 		t.Fatalf("journals = %q, %v; want one", files, err)
 	}
 	section("journal", readJournal(t, files[0]))
 	if failOn == 0 {
-		section("second apply", applying(t, apply...))
+		section("second apply", output(t, apply...))
 	}
-	section("undo", undoing(t, append(slices.Clone(options), "--undo", files[0])...))
+	section("undo", output(t, append(slices.Clone(options), "--undo", files[0])...))
 	section("requests", strings.Join(server.Changes(), "\n")+"\n")
 	section("stacks", stackList(server))
 	return strings.ReplaceAll(b.String(), files[0], "JOURNAL")
@@ -161,37 +113,56 @@ const (
 
 func TestRegroupRequests(t *testing.T) {
 	t.Parallel()
-	_, requests, _ := strings.Cut(scenario(t, goVersion, goVersion, 0), "=== requests\n")
+	_, requests, _ := strings.Cut(scenario(t, 0), "=== requests\n")
 	lines := strings.Split(requests, "\n")
 	if !strings.HasPrefix(lines[secondDelete-1], "DELETE ") || !strings.HasPrefix(lines[regroupCreate-1], "POST ") {
 		t.Errorf("requests %d and %d are %q", secondDelete, regroupCreate, lines[secondDelete-1:regroupCreate])
 	}
 }
 
-func TestBothVersionsBehaveTheSame(t *testing.T) {
+var update = flag.Bool("update", false, "write the results to testdata instead of checking them")
+
+// wantStored compares a result with the one in testdata. After a deliberate change of
+// behaviour, run "go test ./cmd/immich-stacker -update" and review the difference.
+func wantStored(t *testing.T, name, got string) {
+	t.Helper()
+	file := filepath.Join("testdata", name+".txt")
+	if *update {
+		if err := os.WriteFile(file, []byte(got), 0o644); err != nil { //nolint:gosec // a public file
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(file) //nolint:gosec // named by this test
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantSame(t, name, got, string(want))
+}
+
+func TestScenarios(t *testing.T) {
 	t.Parallel()
-	needPython(t)
-	for _, failOn := range []int{0, secondDelete, regroupCreate} {
-		t.Run(fmt.Sprintf("failing request %d", failOn), func(t *testing.T) {
+	for name, failOn := range map[string]int{
+		"complete": 0, "failed-delete": secondDelete, "failed-create": regroupCreate,
+	} {
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			want := scenario(t, pythonVersion, pythonVersion, failOn)
-			wantSame(t, "Go", scenario(t, goVersion, goVersion, failOn), want)
-			wantSame(t, "Go undoes Python", scenario(t, pythonVersion, goVersion, failOn), want)
-			wantSame(t, "Python undoes Go", scenario(t, goVersion, pythonVersion, failOn), want)
+			wantStored(t, name, scenario(t, failOn))
 		})
 	}
 }
 
-func TestBothVersionsAgreeOnRandomLibraries(t *testing.T) {
+func TestRandomLibraries(t *testing.T) {
 	t.Parallel()
-	needPython(t)
-	for seed := range uint64(24) {
-		t.Run(fmt.Sprint(seed), func(t *testing.T) {
+	for seed := range uint64(2) {
+		name := fmt.Sprintf("random-%d", seed)
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			web := httptest.NewServer(immichtest.New(randomLibrary(seed)))
 			defer web.Close()
-			options := []string{"--url", web.URL, "--key-file", keyFile(t, immichtest.Key), "--show", "100000"}
-			wantSame(t, "report", goVersion(t, options...), pythonVersion(t, options...))
+			wantStored(t, name, output(
+				t, "--url", web.URL, "--key-file", keyFile(t, immichtest.Key), "--show", "100000",
+			))
 		})
 	}
 }

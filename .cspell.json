@@ -4,7 +4,7 @@
   "dictionaryDefinitions": [
     { "name": "project", "path": "./.cspell/project.txt", "addWords": true }
   ],
-  "dictionaries": ["project", "golang", "python", "softwareTerms"],
+  "dictionaries": ["project", "golang", "softwareTerms"],
   "useGitignore": true,
-  "ignorePaths": [".git", ".cspell", "go.sum", "LICENSE"]
+  "ignorePaths": [".git", ".cspell", "go.sum", "testdata", "LICENSE"]
 }

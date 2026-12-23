@@ -27,7 +27,7 @@ Use [go-exiftool-wasm](https://github.com/lbe/go-exiftool-wasm). It holds ExifTo
 interpreter translated to Go, so nothing has to be installed. Keep it behind an interface in
 `internal/ports`.
 
-This does not affect the port. The library is added with the first feature that reads
+The library is added with the first feature that reads
 original files.
 
 ## Consequences

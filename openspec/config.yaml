@@ -5,10 +5,9 @@ context: |
   processed DNG, exports, exposure brackets, bursts) into Immich stacks through
   the Immich HTTP API, and picks each stack's cover.
 
-  It is a command-line tool that runs once and exits, shipped as a container
-  image. The working version is Python (immich-stack.py, standard library only).
-  A Go port is in progress under cmd/ and internal/; the Python tests are its
-  regression baseline.
+  It is a command-line tool written in Go that runs once and exits, shipped as a
+  distroless container image. docs/grouping.md describes the rules. Expected
+  results of whole runs are in cmd/immich-stacker/testdata/.
 
   It changes stacks only and never deletes, moves or edits a photo. Runs are dry
   by default, and every --apply writes a journal that --undo can reverse.

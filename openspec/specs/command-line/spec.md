@@ -1,11 +1,11 @@
-# Spec Delta
+# command-line Specification
 
 ## Purpose
 
 Defines how the tool is run: its options, which files are in scope, how it reaches Immich,
 what it prints and how it reports success or failure.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Options and defaults
 The system SHALL accept `--url`, `--key-file`, `--root`, `--path-prefix`, `--library-id`,

@@ -1,11 +1,11 @@
-# Spec Delta
+# cover-selection Specification
 
 ## Purpose
 
 Chooses which file of a group is shown as the cover of its stack, so that the timeline
 shows the most finished picture of a shot.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Covers follow a fixed order of file kinds
 The system SHALL choose the cover from the best kind present, in this order: export marked

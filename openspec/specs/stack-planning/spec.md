@@ -1,11 +1,11 @@
-# Spec Delta
+# stack-planning Specification
 
 ## Purpose
 
 Compares the intended groups with the stacks Immich already has and decides one action per
 group, so that stacks made by the owner are never broken up.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Membership comes from the stack list
 The system SHALL take the current stack of each file from the Immich stack list, because

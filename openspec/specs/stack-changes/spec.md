@@ -1,11 +1,11 @@
-# Spec Delta
+# stack-changes Specification
 
 ## Purpose
 
 Carries out a plan in Immich, records every change in a journal, and reverses a recorded
 run, so that no change to the library is a one-way step.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Runs are dry by default
 The system SHALL change nothing in Immich and write no journal unless `--apply` or

@@ -1,11 +1,11 @@
-# Spec Delta
+# shot-grouping Specification
 
 ## Purpose
 
 Decides which files belong to the same photo shot or shooting sequence, so that each
 group can become one Immich stack. When in doubt it groups too little.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Shot names are recognised
 The system SHALL recognise a file as part of a shot when its name starts with

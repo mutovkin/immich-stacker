@@ -52,10 +52,9 @@ tasks:
       - openspec validate --all --strict --no-interactive
 
   test:
-    desc: Run the Go and Python tests
+    desc: Run the tests
     cmds:
       - go test -race ./...
-      - python3 test-immich-stack.py
 
   cover:
     desc: Report Go test coverage
