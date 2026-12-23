@@ -4,6 +4,7 @@ package postgrestest
 import (
 	"context"
 	"crypto/rand"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -26,17 +27,27 @@ func Database(t *testing.T) string {
 		}
 		t.Skipf("%s is not set; use \"task test\"", serverVariable)
 	}
-	config, err := pgx.ParseConfig(server)
+	name := "test_" + strings.ToLower(rand.Text())
+	address, err := withDatabase(server, name)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := "test_" + strings.ToLower(rand.Text())
 	execute(t, server, "CREATE DATABASE "+name)
 	t.Cleanup(func() { execute(t, server, "DROP DATABASE "+name+" WITH (FORCE)") })
-	if strings.Contains(server, "://") {
-		return strings.Replace(server, "/"+config.Database, "/"+name, 1)
+	return address
+}
+
+// withDatabase returns the connection string with another database.
+func withDatabase(server, name string) (string, error) {
+	if !strings.Contains(server, "://") {
+		return server + " dbname=" + name, nil // the last value counts
 	}
-	return server + " dbname=" + name // the last value counts
+	address, err := url.Parse(server)
+	if err != nil {
+		return "", err
+	}
+	address.Path = "/" + name
+	return address.String(), nil
 }
 
 func execute(t *testing.T, server, statement string) {
