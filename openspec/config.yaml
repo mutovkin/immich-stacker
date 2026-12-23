@@ -16,6 +16,7 @@ context: |
 
 rules:
   proposal:
+    - Start the change name with the next four-digit number, in order of implementation
     - Say what stays out of scope
     - State the effect on stacks that already exist
   specs:
