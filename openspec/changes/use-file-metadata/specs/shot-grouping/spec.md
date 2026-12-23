@@ -1,0 +1,62 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Camera tags decide sequences
+When the stored tags say that a frame belongs to a bracket or burst, the system SHALL build the
+sequence from these tags, in any exposure order. It SHALL use exposures and times only for
+frames without such tags.
+
+#### Scenario: Any exposure order
+- **WHEN** five consecutive frames have positions 1 to 5 of one bracket and exposures of -2, +1, 0, -1 and +2
+- **THEN** they form one group
+
+#### Scenario: Two brackets in a row
+- **WHEN** ten consecutive frames have the positions 1 to 5 twice
+- **THEN** they form two groups of five
+
+#### Scenario: Canon bracket
+- **WHEN** three frames of one automatic bracket have the offsets -2, 0 and +2 and are taken within the gap
+- **THEN** they form one group, and a repeated offset starts the next one
+
+### Requirement: Quick single shots can be kept apart
+The system SHALL group frames that the camera marked as single shots by the time and exposure
+rules only while `grouping.quick-shots` is on.
+
+#### Scenario: Option is off
+- **WHEN** two single shots are one second apart and the option is off
+- **THEN** they are not joined
+
+### Requirement: A merged panorama is one stack
+The system SHALL group a file marked as a merged panorama with its source frames and all their
+versions, also when every position is a bracket. The source frames are the frames around the
+linked one with equal camera, focal length and orientation, and pauses within
+`grouping.panorama-gap`.
+
+#### Scenario: Panorama of brackets
+- **WHEN** a merged panorama links to a frame in a run of three positions with five bracketed frames each
+- **THEN** the fifteen frames, their versions and the panorama form one group
+
+#### Scenario: Possible panorama without a merged file
+- **WHEN** a run looks like a panorama and no merged file exists
+- **THEN** the frames are not grouped as a panorama, and the report counts the run
+
+## MODIFIED Requirements
+
+### Requirement: Shot names are recognised
+The system SHALL recognise a file as part of a shot when its name matches one of the configured
+patterns. The built-in patterns accept `YYYYMMDD-HHMMSS-`, optional letters or underscores and a
+counter of at least three digits, and `YYYYMMDD-HHMMSS` with up to nine more digits and no
+counter. It SHALL leave every other file out of all groups and count it as unmatched.
+
+#### Scenario: Name with a suffix
+- **WHEN** a file is named `20210906-120000-P1000001-DxO_DeepPRIME.dng`
+- **THEN** it belongs to shot `20210906-120000-P1000001`
+
+#### Scenario: Name without a counter
+- **WHEN** the files are named `20100123-153505000.CR2` and `20100123-153505000-CR2_DxO_DeepPRIME.dng`
+- **THEN** both belong to one shot
+
+#### Scenario: Other naming schemes
+- **WHEN** a file is named `DSCF1799.jpg`
+- **THEN** it is counted as unmatched and appears in no group

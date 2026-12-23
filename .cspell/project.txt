@@ -18,14 +18,17 @@ immich
 immichtest
 ineffassign
 jsontext
+Lightroom
 Mountpoint
 mutovkin
 noctx
 nolint
 openspec
 pano
+PGPASSFILE
 plantuml
 rhysd
+sqlc
 startuml
 synctest
 Taskfile
