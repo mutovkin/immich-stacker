@@ -8,6 +8,7 @@ tasks:
   default:
     desc: Format, check, test and build
     cmds:
+      - task: generate
       - task: fmt
       - task: lint
       - task: lint-actions
@@ -20,6 +21,11 @@ tasks:
     desc: Sync go.mod and go.sum
     cmds:
       - go mod tidy
+
+  generate:
+    desc: Generate the Go code for the SQL queries
+    cmds:
+      - go tool sqlc generate
 
   fmt:
     desc: Format the Go code
@@ -52,14 +58,14 @@ tasks:
       - openspec validate --all --strict --no-interactive
 
   test:
-    desc: Run the tests
+    desc: Run the tests with a temporary PostgreSQL server
     cmds:
-      - go test -race ./...
+      - scripts/with-postgres.sh go test -race ./...
 
   cover:
     desc: Report Go test coverage
     cmds:
-      - go test -coverprofile=coverage.out ./...
+      - scripts/with-postgres.sh go test -coverprofile=coverage.out ./...
       - go tool cover -func=coverage.out
 
   build:

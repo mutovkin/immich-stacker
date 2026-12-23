@@ -10,9 +10,9 @@ Each group is one pull request and leaves the tool working.
 
 ## 2. Database
 
-- [ ] 2.1 Add the first goose migration, `sqlc` configuration and `task generate`; verify CI fails when generated code is out of date
-- [ ] 2.2 Implement the store with pgx; verify against a PostgreSQL service in CI, which must not skip, and that two starts at once migrate once
-- [ ] 2.3 Keep earlier tags and show the difference between two; verify with a changed rating and a touched file
+- [x] 2.1 Add the first goose migration, `sqlc` configuration and `task generate`; verify CI fails when generated code is out of date
+- [x] 2.2 Implement the store with pgx; verify against a PostgreSQL service in CI, which must not skip, and that two starts at once migrate once
+- [x] 2.3 Keep earlier tags and show the difference between two; verify with a changed rating and a touched file
 
 ## 3. Scan
 

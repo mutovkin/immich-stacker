@@ -17,6 +17,21 @@ jobs:
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services: # the oldest version the tool supports, and the newest
+      postgres14:
+        image: postgres:14-alpine@sha256:e7d9e6aac7fe3232f7661da103aebc0ce38b04105b46af5e9edd5ef6bc343f20
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5414:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+      postgres18:
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5418:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5418/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,6 +43,13 @@ jobs:
         with:
           version: v2.16.0
       - run: go test -race ./...
+      - run: go test -race ./internal/adapters/postgres
+        env:
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5414/postgres
+      - name: Check that the generated code is up to date
+        run: |
+          go tool sqlc generate
+          test -z "$(git status --porcelain)" || { git status --short; git diff; exit 1; }
       - run: go build ./...
       - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
