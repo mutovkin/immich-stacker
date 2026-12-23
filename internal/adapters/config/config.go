@@ -82,7 +82,8 @@ type Scan struct {
 
 // Grouping holds the choices for the grouping rules.
 type Grouping struct {
-	Gap time.Duration `mapstructure:"gap"`
+	Gap          time.Duration `mapstructure:"gap"`
+	NamePatterns []string      `mapstructure:"name-patterns"`
 }
 
 // Output says what is printed.
@@ -102,6 +103,7 @@ var defaults = map[string]any{
 	"database.url":           "",
 	"database.password-file": "",
 	"scan.workers":           2,
+	"grouping.name-patterns": []string{},
 	"grouping.gap":           2 * time.Second,
 	"output.log-format":      FormatText,
 	"output.show":            8,
@@ -317,6 +319,13 @@ func checkValue(key string, value, example any) error {
 			valid = true
 		}
 		want = "a duration, such as 2s or 500ms"
+	case []string:
+		list, isList := value.([]any)
+		valid = isList && !slices.ContainsFunc(list, func(entry any) bool {
+			text, isText := entry.(string)
+			return !isText || text == ""
+		})
+		want = "a list of texts"
 	}
 	if !valid {
 		return fmt.Errorf("%s must be %s", key, want)

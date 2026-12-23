@@ -35,7 +35,8 @@ type Options struct {
 	PathPrefix string  // only assets whose path starts with this
 	LibraryID  string  // only assets of this library
 	Gap        float64 // longest pause between sequence frames, in seconds
-	Show       int     // number of stacks to list
+	Names      domain.Names
+	Show       int // number of stacks to list
 	Apply      bool
 	FixCovers  bool
 }
@@ -98,7 +99,7 @@ func (s Service) load(ctx context.Context, options Options) ([]*domain.Asset, er
 			continue
 		}
 		seen[src.ID] = true
-		assets = append(assets, domain.NewAsset(src, options.Root))
+		assets = append(assets, domain.NewAsset(src, options.Root, options.Names))
 	}
 	return assets, nil
 }

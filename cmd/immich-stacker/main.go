@@ -22,6 +22,7 @@ import (
 	"github.com/mutovkin/immich-stacker/internal/adapters/photos"
 	"github.com/mutovkin/immich-stacker/internal/adapters/postgres"
 	"github.com/mutovkin/immich-stacker/internal/app"
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
@@ -95,6 +96,10 @@ func (p *program) runCommand() *cobra.Command {
 		"also reset the cover of stacks whose files match but whose cover differs")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			names, err := domain.NewNames(s.Grouping.NamePatterns)
+			if err != nil {
+				return fmt.Errorf("%w: grouping.name-patterns: %w", errUsage, err)
+			}
 			service, err := connect(s, report)
 			if err != nil {
 				return err
@@ -104,6 +109,7 @@ func (p *program) runCommand() *cobra.Command {
 				PathPrefix: s.Library.PathPrefix,
 				LibraryID:  s.Library.ID,
 				Gap:        s.Grouping.Gap.Seconds(),
+				Names:      names,
 				Show:       s.Output.Show,
 				Apply:      apply,
 				FixCovers:  fixCovers,

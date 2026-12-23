@@ -18,7 +18,7 @@ type CrossAlbum struct {
 // Grouping is the result of BuildGroups.
 type Grouping struct {
 	Groups     []Group      // intended stacks of two files or more, in order of appearance
-	Unmatched  []*Asset     // files whose names do not follow the shot naming scheme
+	Unmatched  []*Asset     // files whose names do not identify a shot
 	CrossAlbum []CrossAlbum // reported only, sorted by shot
 }
 
@@ -50,12 +50,34 @@ func BuildGroups(assets []*Asset, gap float64) Grouping {
 		}
 		shots.files[key] = append(shots.files[key], a)
 	}
+	result.Unmatched = append(result.Unmatched, shots.removeAmbiguous()...)
 	for _, files := range shots.files {
 		markCameraJPEGs(files)
 	}
 	result.CrossAlbum = shots.crossAlbum()
 	result.Groups = shots.merge(shots.sequences(gap))
 	return result
+}
+
+// removeAmbiguous takes out the files of names without a counter that have several RAW files.
+// These are different pictures with the same time, and nothing tells whose versions the other
+// files are.
+func (v *versions) removeAmbiguous() (removed []*Asset) {
+	v.keys = slices.DeleteFunc(v.keys, func(key versionKey) bool {
+		raws := 0
+		for _, a := range v.files[key] {
+			if a.Kind == KindRaw {
+				raws++
+			}
+		}
+		if key.shot.Counted || raws < 2 {
+			return false
+		}
+		removed = append(removed, v.files[key]...)
+		delete(v.files, key)
+		return true
+	})
+	return removed
 }
 
 // markCameraJPEGs finds JPEGs written by the camera beside its RAW file. They are not
@@ -68,7 +90,7 @@ func markCameraJPEGs(files Group) {
 		return
 	}
 	for _, a := range files {
-		if a.Kind == KindExport && isBareShotName(a.Name) {
+		if a.Kind == KindExport && a.BareName {
 			a.Kind = KindCameraJPEG
 		}
 	}
@@ -110,6 +132,9 @@ type stream struct {
 func (v versions) sequences(gap float64) map[versionKey]versionKey {
 	streams := map[stream][]frame{}
 	for _, key := range v.keys {
+		if !key.shot.Counted {
+			continue // nothing in the name says that two shots follow each other
+		}
 		files := v.files[key]
 		best := representative(files)
 		f := frame{key: key, clock: key.shot.clock(), exposure: best.Exposure, ev: best.EV}

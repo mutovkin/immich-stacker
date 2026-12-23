@@ -31,8 +31,8 @@ func TestSingleFilesAndOtherNames(t *testing.T) {
 		photo{name: "DSCF1799.jpg"},
 	), defaultGap)
 	wantSizes(t, got.Groups)
-	if len(got.Unmatched) != 2 {
-		t.Errorf("unmatched = %d, want 2", len(got.Unmatched))
+	if len(got.Unmatched) != 1 {
+		t.Errorf("unmatched = %d, want 1", len(got.Unmatched))
 	}
 }
 

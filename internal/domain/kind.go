@@ -95,9 +95,3 @@ func kindOf(name string) Kind {
 		return KindOther
 	}
 }
-
-// isBareShotName reports whether nothing but the extension follows the counter.
-func isBareShotName(name string) bool {
-	_, rest, ok := splitShot(name)
-	return ok && strings.HasPrefix(rest, ".") && strings.Count(rest, ".") == 1
-}

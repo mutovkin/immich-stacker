@@ -62,7 +62,7 @@ func (p photo) source() Source {
 	return src
 }
 
-func (p photo) asset() *Asset { return NewAsset(p.source(), testRoot) }
+func (p photo) asset() *Asset { return NewAsset(p.source(), testRoot, Names{}) }
 
 func assets(photos ...photo) []*Asset {
 	list := make([]*Asset, 0, len(photos))

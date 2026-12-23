@@ -66,6 +66,22 @@ counter. It SHALL leave every other file out of all groups and count it as unmat
 - **WHEN** the files are named `20100123-153505000.CR2` and `20100123-153505000-CR2_DxO_DeepPRIME.dng`
 - **THEN** both belong to one shot
 
+#### Scenario: Two pictures of the same second
+- **WHEN** the files are named `20100123-153505.CR2`, `20100123-153505_2.CR2` and `20100123-153505_2-CR2_DxO_DeepPRIME.dng`
+- **THEN** the last two form one group, and the first stays single
+
+#### Scenario: Several RAW files with one name
+- **WHEN** a name without a counter has two RAW files
+- **THEN** its files are counted as unmatched and appear in no group
+
+#### Scenario: Configured pattern
+- **WHEN** `grouping.name-patterns` holds only `(?P<prefix>DSCF)(?P<counter>\d{4})`
+- **THEN** `DSCF1799.raf` and `DSCF1799-Edit.jpg` form one group, and the built-in patterns do not apply
+
+#### Scenario: Invalid pattern
+- **WHEN** a pattern marks neither a time nor a counter
+- **THEN** the command names the pattern and exits with code 2
+
 #### Scenario: Other naming schemes
 - **WHEN** a file is named `DSCF1799.jpg`
 - **THEN** it is counted as unmatched and appears in no group

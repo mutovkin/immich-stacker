@@ -25,6 +25,13 @@ scan:
 
 grouping:
   gap: 2s # longest pause between the frames of a sequence
+  # Regular expressions for file names, tried in this order. Files of one album whose marked parts
+  # are equal are versions of one shot. The parts are date, time, prefix, counter, copy (a number
+  # for a further shot with the same time) and rest (what differs between versions). A pattern
+  # needs a time or a counter. Your own list replaces the built-in patterns. Empty: the built-in
+  # ones, for 20210906-120000-P1000001.rw2 and 20210906-120000.rw2.
+  # Example: ['(?P<prefix>DSCF)(?P<counter>\d{4})']
+  name-patterns: []
 
 output:
   log-format: text # text for a report, json for one log event per line

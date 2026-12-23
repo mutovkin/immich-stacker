@@ -4,9 +4,17 @@ How `immich-stacker` decides which files form a stack and which file is the cove
 
 ## File names
 
-Only files named `YYYYMMDD-HHMMSS-<prefix><counter>` are grouped. The prefix is optional and
-holds letters or underscores, such as `P` or `IMG_`. The counter has at least three digits.
-Anything may follow it. Files with other names are counted as unmatched and left alone.
+Two forms of names are recognised. Anything may follow them. Files with other names are counted
+as unmatched and left alone.
+
+- `YYYYMMDD-HHMMSS-<prefix><counter>`. The prefix is optional and holds letters or underscores,
+  such as `P` or `IMG_`. The counter has at least three digits.
+- `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. A short number
+  after it, as in `20100123-153505_2.CR2`, belongs to the shot, because programs add it to
+  pictures of the same second. Two RAW files with the same name in this form are different
+  pictures, so the files of that name are left alone. These shots never join a sequence.
+
+`grouping.name-patterns` replaces these forms with your own.
 
 An album is the first two folders below the library root: `<year>/<album>`.
 

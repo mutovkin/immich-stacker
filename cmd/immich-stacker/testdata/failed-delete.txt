@@ -1,10 +1,10 @@
 === dry run
 assets in scope      178
-intended stacks      45  covering 171 assets; 5 singles
+intended stacks      45  covering 171 assets; 6 singles
 stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
 cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
 plan                 create: 41, ok: 1, cover-differs: 1, conflict: 1, regroup: 1
-unmatched file names 2 (left alone)
+unmatched file names 1 (left alone)
 shots in >1 album    1 (reported, not merged)
     20210906-084500-P1004500: 2021/2021-09-06 - Größe, 2021/Zweites Album
   [create] 6 files, cover: 20210906-083400-P1003400.rw2
@@ -231,11 +231,11 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- exit code 0
 === apply
 assets in scope      178
-intended stacks      45  covering 171 assets; 5 singles
+intended stacks      45  covering 171 assets; 6 singles
 stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
 cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
 plan                 create: 41, ok: 1, recover: 1, conflict: 1, regroup: 1
-unmatched file names 2 (left alone)
+unmatched file names 1 (left alone)
 shots in >1 album    1 (reported, not merged)
     20210906-084500-P1004500: 2021/2021-09-06 - Größe, 2021/Zweites Album
   [create] 6 files, cover: 20210906-083400-P1003400.rw2
