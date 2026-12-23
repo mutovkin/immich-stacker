@@ -65,8 +65,9 @@ or `IMMICH_STACKER_CONFIG`. A setting comes from the first of these that has it:
 3. the config file, such as `gap: 3s` under `grouping:`
 4. the default
 
-Unknown settings and variables stop the command, so a misspelled `path-prefix` cannot widen a run
-to the whole library. `--apply` and `--fix-covers` are flags only. The image sets
+Unknown settings, empty variables and settings without a value stop the command, so a mistake in
+`path-prefix` cannot widen a run to the whole library. To choose the whole library, leave the
+setting out or write `path-prefix: ""` in the config file. `--apply` and `--fix-covers` are flags only. The image sets
 `IMMICH_STACKER_OUTPUT_LOG_FORMAT=json`, which wins over the config file.
 
 ## Test

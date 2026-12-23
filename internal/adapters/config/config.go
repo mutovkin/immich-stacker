@@ -3,13 +3,17 @@
 package config
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,6 +22,7 @@ import (
 	"github.com/go-viper/mapstructure/v2"
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
+	"go.yaml.in/yaml/v3"
 )
 
 const (
@@ -79,7 +84,7 @@ var defaults = map[string]any{
 	"library.root":        "/mnt/photos",
 	"library.id":          "",
 	"library.path-prefix": "",
-	"grouping.gap":        "2s",
+	"grouping.gap":        2 * time.Second,
 	"output.log-format":   FormatText,
 	"output.show":         8,
 	"journal-dir":         "~/.local/state/immich-stack",
@@ -126,10 +131,10 @@ func Load(flags *pflag.FlagSet) (Settings, error) {
 	for key, value := range defaults {
 		v.SetDefault(key, value)
 	}
-	if err := readFile(v, flags); err != nil {
+	if err := checkSources(flags); err != nil {
 		return Settings{}, err
 	}
-	if err := checkVariables(); err != nil {
+	if err := readFile(v, flags); err != nil {
 		return Settings{}, err
 	}
 	v.SetEnvPrefix(envPrefix)
@@ -146,8 +151,12 @@ func Load(flags *pflag.FlagSet) (Settings, error) {
 	if err := v.Unmarshal(&s, viper.DecodeHook(mapstructure.DecodeHookFuncType(decodeDuration))); err != nil {
 		return Settings{}, err
 	}
-	s.Immich.KeyFile = ExpandHome(s.Immich.KeyFile)
-	s.JournalDir = ExpandHome(s.JournalDir)
+	for key, path := range map[string]*string{"immich.key-file": &s.Immich.KeyFile, "journal-dir": &s.JournalDir} {
+		var err error
+		if *path, err = ExpandHome(*path); err != nil {
+			return Settings{}, fmt.Errorf("%s: %w", key, err)
+		}
+	}
 	return s, s.check()
 }
 
@@ -165,40 +174,131 @@ func readFile(v *viper.Viper, flags *pflag.FlagSet) error {
 	if !named {
 		name = defaultFile
 	}
-	name = ExpandHome(name)
-	file := viper.New()
-	file.SetConfigFile(name)
-	file.SetConfigType("yaml")
-	if err := file.ReadInConfig(); err != nil {
-		if !named && errors.Is(err, fs.ErrNotExist) {
-			return nil
-		}
+	if name, err = ExpandHome(name); err != nil {
+		return fmt.Errorf("config file: %w", err)
+	}
+	text, err := os.ReadFile(name) //nolint:gosec // the user names the file
+	if !named && errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("config file: %w", err)
+	}
+	settings, err := parseFile(text)
+	if err != nil {
 		return fmt.Errorf("config file %s: %w", name, err)
 	}
-	keys := file.AllKeys()
-	slices.Sort(keys)
-	for _, key := range keys {
-		if _, known := defaults[key]; !known && (file.Get(key) != nil || !isSection(key)) {
-			return fmt.Errorf("config file %s: unknown key %s", name, key)
-		}
-	}
-	return v.MergeConfigMap(file.AllSettings())
+	return v.MergeConfigMap(settings)
 }
 
-// checkVariables finds misspelled environment variables. Ignoring one could widen the scope
-// of a run.
-func checkVariables() error {
+// parseFile reads the settings of a config file. viper alone would skip or convert much of
+// what is wrong in a file, and a lost path prefix widens a run to the whole library.
+func parseFile(text []byte) (map[string]any, error) {
+	decoder := yaml.NewDecoder(bytes.NewReader(text))
+	var content any
+	if err := decoder.Decode(&content); err != nil && !errors.Is(err, io.EOF) {
+		return nil, describe(err)
+	}
+	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
+		return nil, errors.New("more than one document, or an error after the first")
+	}
+	if content == nil {
+		return nil, nil
+	}
+	settings, ok := content.(map[string]any)
+	if !ok {
+		return nil, errors.New("no settings found")
+	}
+	return settings, checkSection("", settings)
+}
+
+var yamlLine = regexp.MustCompile(`line \d+`)
+
+// describe keeps only the line of a YAML error. Its text can quote the file, which may be the
+// one with the API key if somebody mixed up the names.
+func describe(err error) error {
+	if line := yamlLine.FindString(err.Error()); line != "" {
+		return fmt.Errorf("not valid YAML, or a repeated key, at %s", line)
+	}
+	return errors.New("not valid YAML")
+}
+
+// checkSection reports the first key, in order of name, that is unknown or has a wrong value.
+func checkSection(prefix string, section map[string]any) error {
+	for _, name := range slices.Sorted(maps.Keys(section)) {
+		key, value := prefix+name, section[name]
+		example, isSetting := defaults[key]
+		var err error
+		switch content, isMap := value.(map[string]any); {
+		case strings.Contains(name, "."):
+			err = fmt.Errorf("unknown key %s: write it as sections", key)
+		case isSetting:
+			err = checkValue(key, value, example)
+		case !isSection(key):
+			err = fmt.Errorf("unknown key %s", key)
+		case isMap:
+			err = checkSection(key+".", content)
+		case value != nil:
+			// A map with a key that is not text also ends here.
+			err = fmt.Errorf("%s must hold settings, such as %s", key, firstSetting(key))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// checkValue compares the type of a value with that of the default.
+func checkValue(key string, value, example any) error {
+	if value == nil {
+		return fmt.Errorf("%s has no value", key)
+	}
+	valid, want := false, ""
+	switch example.(type) {
+	case string:
+		_, valid = value.(string)
+		want = "text, in quotes if it looks like a number"
+	case int:
+		_, valid = value.(int)
+		want = "a whole number"
+	case time.Duration:
+		switch value.(type) {
+		case string, int, float64:
+			valid = true
+		}
+		want = "a duration, such as 2s or 500ms"
+	}
+	if !valid {
+		return fmt.Errorf("%s must be %s", key, want)
+	}
+	return nil
+}
+
+// checkSources finds misspelled and empty environment variables and empty flags. Ignoring one
+// could widen a run.
+func checkSources(flags *pflag.FlagSet) error {
 	known := map[string]bool{envFile: true}
 	for key := range defaults {
 		known[variable(key)] = true
 	}
 	for _, entry := range os.Environ() {
-		name, _, _ := strings.Cut(entry, "=")
-		if strings.HasPrefix(name, envPrefix+"_") && !known[name] {
+		name, value, _ := strings.Cut(entry, "=")
+		switch {
+		case !strings.HasPrefix(name, envPrefix+"_"):
+		case !known[name]:
 			return fmt.Errorf("unknown environment variable %s", name)
+		case value == "":
+			return fmt.Errorf("environment variable %s is empty", name)
 		}
 	}
-	return nil
+	var err error
+	flags.Visit(func(flag *pflag.Flag) {
+		if flag.Value.String() == "" && err == nil {
+			err = fmt.Errorf("--%s is empty", flag.Name)
+		}
+	})
+	return err
 }
 
 // variable returns the environment variable of a setting.
@@ -206,14 +306,16 @@ func variable(key string) string {
 	return envPrefix + "_" + strings.ToUpper(envKeys.Replace(key))
 }
 
-// isSection reports whether settings exist below the key.
-func isSection(key string) bool {
-	for name := range defaults {
-		if strings.HasPrefix(name, key+".") {
-			return true
+func isSection(key string) bool { return firstSetting(key) != "" }
+
+// firstSetting returns the first setting of a section, in order of name.
+func firstSetting(section string) string {
+	for _, name := range slices.Sorted(maps.Keys(defaults)) {
+		if strings.HasPrefix(name, section+".") {
+			return name
 		}
 	}
-	return false
+	return ""
 }
 
 // decodeDuration reads a number without a unit as seconds. The usual conversion would take
@@ -235,6 +337,10 @@ func (s Settings) check() error {
 		return missing("immich.url", "url")
 	case s.Immich.KeyFile == "":
 		return missing("immich.key-file", "key-file")
+	case s.Library.Root == "": // the albums could not be told apart
+		return missing("library.root", "root")
+	case s.JournalDir == "":
+		return missing("journal-dir", "journal-dir")
 	case s.Grouping.Gap < 0:
 		return errors.New("grouping.gap must not be negative")
 	case s.Output.Show < 0:
@@ -251,13 +357,13 @@ func missing(key, flag string) error {
 
 // ExpandHome replaces a leading ~ with the home folder. A shell does not do this for
 // default values, quoted text or config files.
-func ExpandHome(name string) string {
+func ExpandHome(name string) (string, error) {
 	if name != "~" && !strings.HasPrefix(name, "~/") {
-		return name
+		return name, nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return name
+		return "", fmt.Errorf("cannot replace ~ in %s: %w", name, err)
 	}
-	return filepath.Join(home, name[1:])
+	return filepath.Join(home, name[1:]), nil
 }

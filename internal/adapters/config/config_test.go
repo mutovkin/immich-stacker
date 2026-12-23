@@ -169,10 +169,34 @@ func TestMistakes(t *testing.T) {
 		{"negative gap", required + "grouping: {gap: -1s}\n", nil, "grouping.gap"},
 		{"no number", required + "output: {show: many}\n", nil, "output.show"},
 		{"negative number", required, []string{"--show", "-1"}, "output.show"},
+		{"fraction in a flag", required, []string{"--gap", "1,5"}, "grouping.gap"},
 		{"log format", required, []string{"--log-format", "xml"}, "output.log-format"},
 		{"no address", "immich: {key-file: /key}\n", nil, "immich.url is not set"},
 		{"no key file", "immich: {url: http://a}\n", nil, "immich.key-file is not set"},
 		{"not YAML", "immich: [\n", nil, "config.yaml"},
+		{"list instead of settings", "- immich\n", nil, "config.yaml"},
+		{"second document", required + "---\nlibrary: {path-prefix: /a}\n", nil, "more than one document"},
+		{"broken second document", required + "---\nlibrary: [\n", nil, "more than one document"},
+		{"repeated section", required + "library: {root: /a}\nlibrary: {id: a}\n", nil, "a repeated key, at line 3"},
+		{"section in another case", required + "library: {path-prefix: /a}\nLibrary: {root: /b}\n", nil, "Library"},
+		{"key in another case", required + "library: {Path-Prefix: /a}\n", nil, "library.Path-Prefix"},
+		{"key with dots", required + "library.path-prefix: /a\n", nil, "library.path-prefix"},
+		{"number as key", required + "library: {1: /a}\n", nil, "library must hold settings"},
+		{"unknown empty section", required + "cover: {}\n", nil, "unknown key cover"},
+		{"unknown empty key", required + "library: {pathprefix: {}}\n", nil, "library.pathprefix"},
+		{"apply without value", required + "apply:\n", nil, "apply"},
+		{"map instead of a value", required + "library: {path-prefix: {}}\n", nil, "library.path-prefix"},
+		{"list instead of a value", required + "library: {path-prefix: [/a]}\n", nil, "library.path-prefix"},
+		{"missing value", required + "library: {path-prefix: }\n", nil, "library.path-prefix has no value"},
+		{"number instead of text", required + "library: {path-prefix: 2021}\n", nil, "library.path-prefix"},
+		{"fraction instead of a number", required + "output: {show: 1.9}\n", nil, "output.show"},
+		{"switch instead of a number", required + "output: {show: true}\n", nil, "output.show"},
+		{"text instead of a number", required + "output: {show: ''}\n", nil, "output.show"},
+		{"switch instead of a pause", required + "grouping: {gap: true}\n", nil, "grouping.gap"},
+		{"no root", required + "library: {root: ''}\n", nil, "library.root is not set"},
+		{"no journal folder", required + "journal-dir: ''\n", nil, "journal-dir is not set"},
+		{"empty prefix flag", required, []string{"--path-prefix", ""}, "--path-prefix is empty"},
+		{"empty config flag", "", []string{"--config", ""}, "--config is empty"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			_, err := load(t, tt.file, nil, tt.args...)
@@ -195,10 +219,64 @@ func TestUnknownVariable(t *testing.T) {
 	}
 }
 
-func TestEmptySectionIsAllowed(t *testing.T) {
-	// A section stays behind when all its lines are commented out.
-	if _, err := load(t, required+"grouping:\n", nil); err != nil {
-		t.Error(err)
+func TestEmptyVariable(t *testing.T) {
+	// This happens when a variable is filled from another one that is not set.
+	for _, name := range []string{"IMMICH_STACKER_LIBRARY_PATH_PREFIX", "IMMICH_STACKER_CONFIG"} {
+		t.Run(name, func(t *testing.T) {
+			_, err := load(t, "", map[string]string{name: ""}, "--url", "http://a", "--key-file", "/key")
+			if err == nil || !strings.Contains(err.Error(), name+" is empty") {
+				t.Errorf("error = %v, want it to name %s", err, name)
+			}
+		})
+	}
+}
+
+func TestAllowedFiles(t *testing.T) {
+	for name, file := range map[string]string{
+		// A section stays behind when all its lines are commented out.
+		"empty section":        required + "grouping:\n",
+		"explicitly no prefix": required + "library: {path-prefix: ''}\n",
+		"start and end marks":  "---\n" + required + "...\n",
+	} {
+		if _, err := load(t, file, nil); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := load(t, "# only a comment\n", nil, "--url", "http://a", "--key-file", "/key"); err != nil {
+		t.Errorf("only a comment: %v", err)
+	}
+}
+
+func TestErrorsHideTheContent(t *testing.T) {
+	// The file named by mistake can be the one with the API key.
+	const secret = "s3cr3tk3y"
+	for _, file := range []string{secret, secret + "\n", secret + ": 1\n" + secret + ": 2\n", "[" + secret} {
+		if _, err := load(t, file, nil); err == nil || strings.Contains(err.Error(), secret[:4]) {
+			t.Errorf("file %q: error = %v", file, err)
+		}
+	}
+}
+
+func TestWithoutHomeFolder(t *testing.T) {
+	flags := func() *pflag.FlagSet {
+		set := pflag.NewFlagSet("test", pflag.ContinueOnError)
+		AddCommonFlags(set)
+		return set
+	}
+	t.Setenv("HOME", "")
+	t.Setenv("IMMICH_STACKER_IMMICH_URL", "http://a")
+	t.Setenv("IMMICH_STACKER_IMMICH_KEY_FILE", "/key")
+	t.Setenv("IMMICH_STACKER_JOURNAL_DIR", "/journals")
+	if _, err := Load(flags()); err == nil {
+		t.Error("the default config file was skipped without an error")
+	}
+	name := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(name, []byte("output: {show: 1}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("IMMICH_STACKER_CONFIG", name)
+	if _, err := Load(flags()); err != nil {
+		t.Errorf("no path needs the home folder: %v", err)
 	}
 }
 
@@ -232,8 +310,8 @@ func TestExpandHome(t *testing.T) {
 	for name, want := range map[string]string{
 		"~/x": "/home/me/x", "~": "/home/me", "/a/~/b": "/a/~/b", "~other/x": "~other/x", "x": "x",
 	} {
-		if got := ExpandHome(name); got != want {
-			t.Errorf("ExpandHome(%q) = %q, want %q", name, got, want)
+		if got, err := ExpandHome(name); err != nil || got != want {
+			t.Errorf("ExpandHome(%q) = %q, %v, want %q", name, got, err, want)
 		}
 	}
 }

@@ -105,7 +105,11 @@ func (p *program) undoCommand() *cobra.Command {
 	config.AddCommonFlags(cmd.Flags())
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		return p.start(cmd, func(ctx context.Context, _ config.Settings, service app.Service) error {
-			entries, err := journal.Read(config.ExpandHome(args[0]))
+			name, err := config.ExpandHome(args[0])
+			if err != nil {
+				return err
+			}
+			entries, err := journal.Read(name)
 			if err != nil {
 				return err
 			}
@@ -157,11 +161,15 @@ func (p *program) explain(err error) {
 func connect(s config.Settings, report app.Reporter) (app.Service, error) {
 	text, err := os.ReadFile(s.Immich.KeyFile)
 	if err != nil {
-		return app.Service{}, fmt.Errorf("read API key: %w", err)
+		// Without the path, because somebody may have given the key itself.
+		if cause := errors.Unwrap(err); cause != nil {
+			err = cause
+		}
+		return app.Service{}, fmt.Errorf("immich.key-file cannot be read: %w", err)
 	}
 	key := strings.TrimSpace(string(text))
 	if key == "" {
-		return app.Service{}, fmt.Errorf("%s is empty", s.Immich.KeyFile)
+		return app.Service{}, errors.New("immich.key-file is an empty file")
 	}
 	client, err := immich.New(s.Immich.URL, key)
 	if err != nil {
