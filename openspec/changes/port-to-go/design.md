@@ -26,10 +26,11 @@ stub and empty `internal/domain`, `internal/ports` and `internal/adapters` packa
 | Package | Holds | May import |
 |---|---|---|
 | `internal/domain` | assets, file kinds, grouping, cover choice, planning | nothing internal |
-| `internal/ports` | interfaces for the stack store and the journal | `domain` |
+| `internal/ports` | interfaces for reading assets, the stack store and the journal | `domain` |
 | `internal/adapters/immich` | HTTP client | `domain`, `ports` |
 | `internal/adapters/journal` | JSON Lines reader and writer | `domain`, `ports` |
 | `internal/app` | dry run, apply, undo, report | `domain`, `ports` |
+| `internal/immichtest` | simulated Immich server and library, for tests and the image check | nothing internal |
 | `cmd/immich-stacker` | options and wiring | all |
 
 `internal/app` is new. Without it, apply and undo would sit in `domain`, which must not do
@@ -41,24 +42,44 @@ input or output, or in `cmd`, where they are hard to test.
 considered; eleven options do not justify a dependency. `flag` ignores nothing silently but
 accepts extra arguments, so the command rejects those itself.
 
-### Identical report text
+### Report text
 
-The Go version prints the exact text of the Python version, including counts that look like
-Python dictionaries (`{'create': 3}`). With a large `--show` value the report lists every
-stack, file and cover, so a plain `diff` compares complete plans. A nicer or
-machine-readable report was considered; it would need a second comparison tool, and it can
-follow once the Python version is gone.
+The report keeps the lines and order of the Python version, so both can be compared. Two
+things differ. Counts and lists are plain, such as `create: 3, ok: 138`, instead of printed
+dictionaries and lists. A `cover-differs` line says "this tool" instead of "the script". The
+comparison applies both to the Python text first. Printing dictionaries from Go was
+considered, but the format would outlive the script it came from.
 
 This makes order part of the behaviour. Go maps have no stable order, so groups and counts
 are kept in slices in the order they first appear, and sorting is stable.
+
+### JSON logs
+
+The container's output goes to a central log store, where a report of many lines is hard to
+search. `--log-format json` logs events with `log/slog` instead. This is the one addition to
+the port, made at the owner's request. Text stays the default, so the comparison with the
+Python version still holds. The image sets the option in its entry point, and a later
+`--log-format text` overrides it. A run logs a few lines, because log shippers limit the rate.
 
 ### Comparison test
 
 A Go test starts a simulated Immich server with an invented library and runs both versions
 against it: dry run, `--apply`, a second `--apply`, and `--undo`, including each version
-undoing the other's journal. It compares standard output, exit codes, the requests that
-change data and the parsed journals. Journal names contain the time, so the test replaces
-them before comparing. The test may skip when `python3` is missing locally, but fails in CI.
+undoing the other's journal. It compares reports, exit codes, the requests that change data
+and the parsed journals. Journal names contain the time, so the test replaces them before
+comparing. The test may skip when `python3` is missing locally, but fails in CI.
+
+### Removing Python
+
+Before the script is deleted, the test stores the results that both versions agreed on in
+`testdata/`: reports, requests and a journal. The comparison then becomes a test against
+these files, so the behaviour stays covered without Python.
+
+The script goes only after the trial album gives the same result with both versions, because
+that comparison cannot be repeated later without going back in the Git history.
+
+This change folder describes the script, so archiving it would keep the references. After the
+specs are merged into `openspec/specs/`, the archived folder is deleted. Git keeps it.
 
 ### Translation details
 
@@ -112,6 +133,9 @@ tool versions, and the ones written in CI commands, are updated by hand.
 - [A crash between deleting a stack and writing its journal line loses that record] → The
   Python version has the same weakness. This change keeps the behaviour. Writing the intent
   before the change is a follow-up to do before scheduled mode.
+- [Go makes its first real `--apply` after the script is gone] → The comparison covers `--apply`
+  and `--undo` on the simulated server, and the first live run is one small scope with its
+  journal kept.
 - [Two versions exist for a while] → No new behaviour goes into either until the port is done.
 
 ## Migration Plan
@@ -119,4 +143,6 @@ tool versions, and the ones written in CI commands, are updated by hand.
 1. Merge the Go version. The image still runs Python.
 2. Compare both versions on the trial album with a dry run.
 3. Switch the image and check it in CI.
-4. To go back, revert the image commit. Journals and stacks work with both versions.
+4. Remove the script and every mention of Python.
+5. To go back, use an image published before the switch. Journals and stacks work with both
+   versions.

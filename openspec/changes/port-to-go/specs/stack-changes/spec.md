@@ -71,10 +71,11 @@ covers, and restore replaced covers. It SHALL exit with code 1 if a step failed.
 - **WHEN** a stack created by the run no longer exists
 - **THEN** the undo skips it without an error
 
-### Requirement: Journals of the Python version can be undone
-The system SHALL undo journals written by `immich-stack.py` and SHALL write journals in
-the same format.
+### Requirement: Older journals can be undone
+The system SHALL undo any journal with one JSON object per line that uses the fields
+`action`, `cover`, `created`, `removed`, `stack`, `old_primary` and `error`. This covers
+journals written before version 1.0.
 
 #### Scenario: Undo an older journal
-- **WHEN** `--undo` is given a journal written by the Python version
-- **THEN** the requests sent are the same as those the Python version would send
+- **WHEN** `--undo` is given a journal from an earlier release
+- **THEN** the changes recorded in it are reversed

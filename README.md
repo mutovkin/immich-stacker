@@ -32,14 +32,20 @@ docker run --rm \
   -v immich-stacker-state:/state \
   ghcr.io/mutovkin/immich-stacker:edge \
   --url http://immich-server:2283 --key-file /run/secrets/immich-key \
-  --path-prefix "/mnt/photos/2021"
+  --path-prefix "/mnt/photos/2021" --log-format text
 ```
 
-Or without Docker (Python 3.10+, standard library only):
+The image logs one JSON event per line by default, for log collectors. `--log-format text`
+prints the report with the planned stacks instead. Use it to review a dry run.
+
+Or without Docker, with Go 1.27 or later:
 
 ```sh
-./immich-stack.py --url https://immich.example.com --key-file ~/.config/immich/api-key
+go build -o bin/immich-stacker ./cmd/immich-stacker
+bin/immich-stacker --url https://immich.example.com --key-file ~/.config/immich/api-key
 ```
+
+`--help` lists all options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
 image); `--undo <journal>` reverses that run.
@@ -65,5 +71,5 @@ Tested against Immich v4.0.0. Planned: read bracket, burst and focus-stack metad
 the original files instead of inferring it, use XMP ratings for cover choice, and a scheduled
 mode for running beside Immich.
 
-A port to Go is in progress under `cmd/`. Until it matches the Python version, use
-`immich-stack.py`; the container image still runs it.
+The tool was ported from Python to Go. `immich-stack.py` stays until both versions give the
+same result on a real library.

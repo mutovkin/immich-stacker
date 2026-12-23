@@ -19,8 +19,10 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
 
 - The Go port must match `immich-stack.py` before it gains new behaviour.
 - `internal/domain` holds the grouping rules and imports nothing from the other
-  packages; `internal/ports` holds the interfaces it needs; `internal/adapters` holds
-  the Immich API client and the journal.
+  packages; `internal/ports` holds the interfaces to the outside; `internal/adapters`
+  holds the Immich API client and the journal; `internal/app` carries out a run.
+- `internal/immichtest` simulates an Immich server. Add a case to its library for every
+  new rule.
 - Write the test first. Prefer the standard library.
 - Pin GitHub Actions by commit SHA.
 - Run `task` before committing. Add unknown but correct words to `.cspell/project.txt`.

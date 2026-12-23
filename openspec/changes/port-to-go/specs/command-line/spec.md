@@ -7,14 +7,14 @@ what it prints and how it reports success or failure.
 
 ## ADDED Requirements
 
-### Requirement: Options match the Python version
+### Requirement: Options and defaults
 The system SHALL accept `--url`, `--key-file`, `--root`, `--path-prefix`, `--library-id`,
-`--gap`, `--apply`, `--fix-covers`, `--journal-dir`, `--undo` and `--show`, with the
-defaults of `immich-stack.py`. `--url` and `--key-file` are required.
+`--gap`, `--apply`, `--fix-covers`, `--journal-dir`, `--undo`, `--show`, `--log-format` and
+`--version`. `--url` and `--key-file` are required.
 
 #### Scenario: Defaults
 - **WHEN** only `--url` and `--key-file` are given
-- **THEN** the root is `/mnt/photos`, the gap 2 seconds and the number of printed stacks 8
+- **THEN** the root is `/mnt/photos`, the gap 2 seconds, the number of printed stacks 8, the log format `text` and the journal directory `~/.local/state/immich-stack`
 
 #### Scenario: Wrong usage
 - **WHEN** a required option is missing, or an option or argument is unknown
@@ -45,13 +45,45 @@ these are given.
 - **WHEN** no asset is in scope
 - **THEN** the command suggests checking the scope options and key permissions, and exits with code 1
 
-### Requirement: The report matches the Python version
-For the same library and options, the system SHALL print the same plan report as
-`immich-stack.py`, character for character.
+### Requirement: The report summarises the plan
+The system SHALL print the number of assets in scope, intended stacks, single files,
+unmatched names and shots in several albums, and the counts by stack size, cover kind and
+planned action.
 
-#### Scenario: Same library, both versions
-- **WHEN** both versions make a dry run against the same server with the same options
-- **THEN** their standard output is identical
+#### Scenario: Counts
+- **WHEN** a plan has 3 stacks to create and 138 that are already right
+- **THEN** the plan line reads `create: 3, ok: 138`
+
+### Requirement: The report lists the largest stacks
+The system SHALL print the largest planned stacks, up to the `--show` number, with every
+file, its exposure value and kind, and a mark on the cover. It SHALL name every `conflict`
+and `cover-differs` stack.
+
+#### Scenario: Large stacks first
+- **WHEN** the plan has 20 stacks and `--show` is 8
+- **THEN** the 8 stacks with the most files are listed, largest first
+
+### Requirement: Output can be a JSON log
+With `--log-format json`, the system SHALL replace the report with JSON events on standard
+output, one per line, each with `time`, `level` and `msg`. It SHALL log the start, the plan
+counts, every failed action and the result with its duration. It SHALL name at most `--show`
+`conflict` stacks and SHALL NOT log successful actions one by one. The container image uses this format by
+default. Wrong usage is still explained as text on standard error.
+
+#### Scenario: Apply with a failed action
+- **WHEN** a run with `--apply --log-format json` has one failed action
+- **THEN** that action and the final event have the level `ERROR`, and the final event counts the failure
+
+#### Scenario: Run cannot continue
+- **WHEN** Immich cannot be reached and the format is `json`
+- **THEN** the last event has the level `ERROR` and holds the error
+
+### Requirement: Equal input gives an equal report
+In text format, the system SHALL print the same report for the same library and options on every run.
+
+#### Scenario: Repeated dry run
+- **WHEN** a dry run is repeated and the library has not changed
+- **THEN** both reports are identical
 
 ### Requirement: Exit codes tell success from failure
 The system SHALL exit with 0 on success, 1 when the run or any action failed, and 2 for
