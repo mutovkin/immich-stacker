@@ -44,6 +44,7 @@ relname
 relnamespace
 rhysd
 sqlc
+sslmode
 startuml
 stdlib
 synctest

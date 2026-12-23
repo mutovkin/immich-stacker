@@ -14,7 +14,7 @@ const files = `-- name: Files :many
 SELECT path, size, modified_at, sha256
 FROM file
 WHERE starts_with(path, $1) AND missing_since IS NULL
-ORDER BY path
+ORDER BY path COLLATE "C"
 `
 
 type FilesRow struct {

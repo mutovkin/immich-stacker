@@ -109,7 +109,7 @@ func TestFilesInScope(t *testing.T) {
 	for _, f := range []ports.File{c, b, a} {
 		save(t, store, f, `{}`)
 	}
-	wantFiles(t, store, "", a, b, c)
+	wantFiles(t, store, "", c, a, b)       // by byte, whatever the language of the server
 	wantFiles(t, store, "2021/A_1/", a, b) // the underscore is no wildcard
 	wantFiles(t, store, "2022/")
 }

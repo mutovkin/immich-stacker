@@ -2,7 +2,7 @@
 SELECT path, size, modified_at, sha256
 FROM file
 WHERE starts_with(path, sqlc.arg(prefix)) AND missing_since IS NULL
-ORDER BY path;
+ORDER BY path COLLATE "C";
 
 -- name: SaveFile :one
 INSERT INTO file (path, size, modified_at, sha256)
