@@ -35,6 +35,10 @@ with code 2.
 - **WHEN** the config file has the key `grouping.panorama`
 - **THEN** the command names the unknown key and exits with code 2
 
+#### Scenario: Misspelled environment variable
+- **WHEN** `IMMICH_STACKER_LIBRARY_PATHPREFIX` is set
+- **THEN** the command names the unknown variable and exits with code 2, instead of running on the whole library
+
 ### Requirement: The configuration cannot apply changes by itself
 The system SHALL accept `--apply` and `--fix-covers` as flags only.
 

@@ -9,6 +9,7 @@ enduml
 errorlint
 exiftool
 FFFD
+forcetypeassert
 gofumpt
 gomod
 govet
@@ -19,12 +20,15 @@ immichtest
 ineffassign
 jsontext
 Lightroom
+mapstructure
 Mountpoint
 mutovkin
 noctx
 nolint
 openspec
 pano
+pathprefix
+pflag
 PGPASSFILE
 plantuml
 rhysd
@@ -34,8 +38,8 @@ synctest
 Taskfile
 trimpath
 tsvg
+Übersicht
 unconvert
 unparam
 webp
 Zweites
-Übersicht

@@ -6,8 +6,8 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
 ## Rules
 
 - Change stacks only. Never delete, move or edit a photo.
-- Runs are dry unless `--apply` is given. Every `--apply` writes a journal, and `--undo`
-  must keep working.
+- Runs are dry unless `--apply` is given. Every `--apply` writes a journal, and the `undo`
+  command must keep working.
 - Prefer grouping too little: a stack that is too small heals on the next run, one that
   is too large does not.
 - Dry-run any new scope before applying it.

@@ -457,7 +457,7 @@ shots in >1 album    1 (reported, not merged)
   [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
 
 applied: create: 41, recover: 1, regroup: 1; 0 failed
-journal: JOURNAL   (undo with --undo JOURNAL)
+journal: JOURNAL   (undo with: immich-stacker undo JOURNAL)
 --- errors
 --- exit code 0
 === journal

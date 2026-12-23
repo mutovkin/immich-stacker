@@ -1,0 +1,24 @@
+# Settings for immich-stacker, with their default values. Copy this file to
+# ~/.config/immich-stacker/config.yaml or name it with --config.
+#
+# Each setting can also come from an environment variable, such as
+# IMMICH_STACKER_GROUPING_GAP, or a flag, such as --gap. Flags win over environment
+# variables, which win over this file.
+
+immich:
+  url: https://immich.example.com # without /api
+  key-file: /run/secrets/immich-key # file that holds the API key
+
+library:
+  root: /mnt/photos # library folder as Immich sees it
+  id: "" # only assets of the library with this ID
+  path-prefix: "" # only assets whose path starts with this
+
+grouping:
+  gap: 2s # longest pause between the frames of a sequence
+
+output:
+  log-format: text # text for a report, json for one log event per line
+  show: 8 # number of stacks to print
+
+journal-dir: ~/.local/state/immich-stack # journals of runs with --apply

@@ -24,13 +24,13 @@ left alone. [docs/grouping.md](docs/grouping.md) has the exact rules and known l
 ## Run
 
 Create an Immich API key with `asset.read` and `stack.read/create/update/delete`, and
-store it in a file. The run is a dry run unless `--apply` is given.
+store it in a file. A run is a dry run unless `--apply` is given.
 
 ```sh
 docker run --rm \
   -v /path/to/api-key:/run/secrets/immich-key:ro \
   -v immich-stacker-state:/state \
-  ghcr.io/mutovkin/immich-stacker:edge \
+  ghcr.io/mutovkin/immich-stacker:edge run \
   --url http://immich-server:2283 --key-file /run/secrets/immich-key \
   --path-prefix "/mnt/photos/2021" --log-format text
 ```
@@ -42,17 +42,32 @@ Or without Docker, with Go 1.27 or later:
 
 ```sh
 go build -o bin/immich-stacker ./cmd/immich-stacker
-bin/immich-stacker --url https://immich.example.com --key-file ~/.config/immich/api-key
+bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/immich/api-key
 ```
 
-`--help` lists all options.
+The commands are `run` and `undo`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
-image); `--undo <journal>` reverses that run.
+image); `immich-stacker undo <journal>` reverses that run.
 
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
 that came out too small heals on the next run; one that came out too large is treated as
 foreign from then on, so the journal is the way back.
+
+## Settings
+
+Copy [config.example.yaml](config.example.yaml) to `~/.config/immich-stacker/config.yaml`
+(`/state/.config/immich-stacker/config.yaml` in the image), or name another file with `--config`
+or `IMMICH_STACKER_CONFIG`. A setting comes from the first of these that has it:
+
+1. a flag, such as `--gap 3s`
+2. an environment variable, such as `IMMICH_STACKER_GROUPING_GAP=3s`
+3. the config file, such as `gap: 3s` under `grouping:`
+4. the default
+
+Unknown settings and variables stop the command, so a misspelled `path-prefix` cannot widen a run
+to the whole library. `--apply` and `--fix-covers` are flags only. The image sets
+`IMMICH_STACKER_OUTPUT_LOG_FORMAT=json`, which wins over the config file.
 
 ## Test
 

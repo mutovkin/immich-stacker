@@ -197,7 +197,7 @@ func TestApply(t *testing.T) {
 		t.Errorf("journal = %+v, want %+v", got.journal.entries, wantJournal)
 	}
 	if !strings.Contains(got.out, "applied: create: 1, regroup: 1, recover: 1; 0 failed") ||
-		!strings.Contains(got.out, "undo with --undo journal.jsonl") {
+		!strings.Contains(got.out, "undo with: immich-stacker undo journal.jsonl") {
 		t.Errorf("output = %s", got.out)
 	}
 }

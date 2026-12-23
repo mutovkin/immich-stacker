@@ -36,12 +36,13 @@ func scenario(t *testing.T, failOn int) string {
 	web := httptest.NewServer(server)
 	defer web.Close()
 	journals := t.TempDir()
-	options := []string{"--url", web.URL, "--key-file", keyFile(t, immichtest.Key), "--library-id", "photos", "--show", "1000"}
-	apply := append(slices.Clone(options), "--apply", "--fix-covers", "--journal-dir", journals)
+	access := []string{"--url", web.URL, "--key-file", keyFile(t, immichtest.Key)}
+	options := append(slices.Clone(access), "--library-id", "photos", "--show", "1000")
+	apply := append([]string{"run"}, append(slices.Clone(options), "--apply", "--fix-covers", "--journal-dir", journals)...)
 
 	var b strings.Builder
 	section := func(name, text string) { fmt.Fprintf(&b, "=== %s\n%s", name, text) }
-	section("dry run", output(t, options...))
+	section("dry run", output(t, append([]string{"run"}, options...)...))
 	if n := len(server.Changes()); n != 0 {
 		t.Fatalf("a dry run sent %d changing requests", n)
 	}
@@ -54,7 +55,7 @@ func scenario(t *testing.T, failOn int) string {
 	if failOn == 0 {
 		section("second apply", output(t, apply...))
 	}
-	section("undo", output(t, append(slices.Clone(options), "--undo", files[0])...))
+	section("undo", output(t, append([]string{"undo", files[0]}, access...)...))
 	section("requests", strings.Join(server.Changes(), "\n")+"\n")
 	section("stacks", stackList(server))
 	return strings.ReplaceAll(b.String(), files[0], "JOURNAL")
@@ -161,7 +162,7 @@ func TestRandomLibraries(t *testing.T) {
 			web := httptest.NewServer(immichtest.New(randomLibrary(seed)))
 			defer web.Close()
 			wantStored(t, name, output(
-				t, "--url", web.URL, "--key-file", keyFile(t, immichtest.Key), "--show", "100000",
+				t, "run", "--url", web.URL, "--key-file", keyFile(t, immichtest.Key), "--show", "100000",
 			))
 		})
 	}
