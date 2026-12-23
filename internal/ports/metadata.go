@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json/jsontext"
+	"errors"
 	"time"
 )
 
@@ -13,6 +14,7 @@ type File struct {
 	Size     int64
 	Modified time.Time // kept in microseconds
 	SHA256   [sha256.Size]byte
+	Missing  bool // a scan did not find it any more
 }
 
 // Tags are all tags of one content of a file.
@@ -29,17 +31,44 @@ type Version struct {
 	Current   bool
 }
 
+// ErrRejected means that the store cannot hold the data of one file. Other files may work.
+var ErrRejected = errors.New("rejected by the database")
+
 // MetadataStore keeps the files and their tags between scans.
 type MetadataStore interface {
-	// Files returns the files whose path starts with the prefix, in order of path. It leaves
-	// out missing files.
+	// Files returns the files whose path starts with the prefix, in order of path and with
+	// missing ones.
 	Files(ctx context.Context, prefix string) ([]File, error)
-	// Save stores a new or changed file. The tags of its earlier contents are kept.
+	// Save stores a new or changed file. The tags of its earlier contents are kept. The error
+	// is ErrRejected if only this file is the problem.
 	Save(ctx context.Context, file File, tags Tags) error
-	// Touch stores a new modification time for a file whose content is the same.
+	// Touch stores a new modification time for a file whose content is the same. The file is
+	// not missing any more.
 	Touch(ctx context.Context, file File) error
 	// MarkMissing notes that files are gone. Their tags are kept.
 	MarkMissing(ctx context.Context, paths []string) error
 	// History returns the contents of a file, oldest first.
 	History(ctx context.Context, path string) ([]Version, error)
+}
+
+// PhotoFolder reads the photo folder. It never changes it.
+type PhotoFolder interface {
+	// List returns the images and sidecars whose path starts with the prefix, in order of path
+	// and without checksums. If a part of the folder cannot be read, it returns the rest
+	// together with an error.
+	List(ctx context.Context, prefix string) ([]File, error)
+	// Stat returns the state of a file without its checksum.
+	Stat(path string) (File, error)
+	// Hash reads a file and returns its state with the checksum. It fails if the file changes
+	// meanwhile.
+	Hash(ctx context.Context, path string) (File, error)
+	// Path returns the absolute path of a file.
+	Path(path string) string
+}
+
+// TagReader reads the tags of a photo file or sidecar. It never changes the file.
+type TagReader interface {
+	// Read returns an error for a file that is damaged or not an image.
+	Read(ctx context.Context, path string) (Tags, error)
+	Close() error
 }

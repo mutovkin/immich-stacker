@@ -16,9 +16,9 @@ Each group is one pull request and leaves the tool working.
 
 ## 3. Scan
 
-- [ ] 3.1 Read tags with go-exiftool-wasm; verify against stored ExifTool output of one small file per camera and program, without private data
-- [ ] 3.2 Walk the folder, detect new, changed and missing files, and pair sidecars; verify nothing is read twice and nothing is written to the photo folder
-- [ ] 3.3 Add `scan`, `--verify`, workers and progress; verify an interrupted scan continues and a damaged file does not stop it
+- [x] 3.1 Read tags with go-exiftool-wasm; verify the output equals that of ExifTool for files of every camera and program in the survey, and keep small files without private data as tests
+- [x] 3.2 Walk the folder, detect new, changed and missing files, and pair sidecars; verify nothing is read twice and nothing is written to the photo folder
+- [x] 3.3 Add `scan`, `--verify`, workers and progress; verify an interrupted scan continues and a damaged file does not stop it
 - [ ] 3.4 Measure a scan of one large album from the network share; record files per second in `docs/`
 
 ## 4. Grouping

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
@@ -107,7 +108,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	return nil
 }
 
-// Files returns the files whose path starts with the prefix, without missing ones.
+// Files returns the files whose path starts with the prefix, with missing ones.
 func (s *Store) Files(ctx context.Context, prefix string) ([]ports.File, error) {
 	rows, err := s.queries.Files(ctx, prefix)
 	if err != nil {
@@ -115,16 +116,22 @@ func (s *Store) Files(ctx context.Context, prefix string) ([]ports.File, error) 
 	}
 	files := make([]ports.File, len(rows))
 	for i, row := range rows {
-		files[i] = ports.File{Path: row.Path, Size: row.Size, Modified: row.ModifiedAt, SHA256: [32]byte(row.Sha256)}
+		files[i] = ports.File{
+			Path: row.Path, Size: row.Size, Modified: row.ModifiedAt, SHA256: [32]byte(row.Sha256), Missing: row.Missing,
+		}
 	}
 	return files, nil
 }
+
+// rejected are the classes of errors that come from the data of one file: data exception,
+// broken constraint and exceeded limit.
+var rejected = map[string]bool{"22": true, "23": true, "54": true}
 
 // Save stores a new or changed file with its tags.
 func (s *Store) Save(ctx context.Context, file ports.File, tags ports.Tags) error {
 	text, err := storable(tags.JSON)
 	if err != nil {
-		return fmt.Errorf("save tags of %s: %w", file.Path, err)
+		return fmt.Errorf("save tags of %s: %w: %w", file.Path, ports.ErrRejected, err)
 	}
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		queries := s.queries.WithTx(tx)
@@ -138,6 +145,9 @@ func (s *Store) Save(ctx context.Context, file ports.File, tags ports.Tags) erro
 			FileID: id, Sha256: file.SHA256[:], Reader: tags.Reader, Tags: text,
 		})
 	})
+	if problem, ok := errors.AsType[*pgconn.PgError](err); ok && rejected[problem.Code[:2]] {
+		return fmt.Errorf("save %s: %w: %w", file.Path, ports.ErrRejected, err)
+	}
 	if err != nil {
 		return fmt.Errorf("save %s: %w", file.Path, err)
 	}

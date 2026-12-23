@@ -11,9 +11,9 @@ import (
 )
 
 const files = `-- name: Files :many
-SELECT path, size, modified_at, sha256
+SELECT path, size, modified_at, sha256, (missing_since IS NOT NULL)::bool AS missing
 FROM file
-WHERE starts_with(path, $1) AND missing_since IS NULL
+WHERE starts_with(path, $1)
 ORDER BY path COLLATE "C"
 `
 
@@ -22,6 +22,7 @@ type FilesRow struct {
 	Size       int64
 	ModifiedAt time.Time
 	Sha256     []byte
+	Missing    bool
 }
 
 func (q *Queries) Files(ctx context.Context, prefix string) ([]FilesRow, error) {
@@ -38,6 +39,7 @@ func (q *Queries) Files(ctx context.Context, prefix string) ([]FilesRow, error) 
 			&i.Size,
 			&i.ModifiedAt,
 			&i.Sha256,
+			&i.Missing,
 		); err != nil {
 			return nil, err
 		}

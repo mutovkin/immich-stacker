@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -26,7 +27,10 @@ func load(t *testing.T, file string, env map[string]string, args ...string) (Set
 	}
 	flags := pflag.NewFlagSet("test", pflag.ContinueOnError)
 	AddCommonFlags(flags)
-	AddRunFlags(flags)
+	AddImmichFlags(flags)
+	AddScopeFlags(flags)
+	AddScanFlags(flags)
+	addText(flags, "gap", "")
 	if err := flags.Parse(args); err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +46,8 @@ func TestDefaults(t *testing.T) {
 	}
 	want := Settings{
 		Immich:     Immich{URL: "http://immich.example.com", KeyFile: "/key"},
-		Library:    Library{Root: "/mnt/photos"},
+		Library:    Library{Root: "/mnt/photos", Mount: "/mnt/photos"},
+		Scan:       Scan{Workers: 2},
 		Grouping:   Grouping{Gap: 2 * time.Second},
 		Output:     Output{LogFormat: "text", Show: 8},
 		JournalDir: filepath.Join(os.Getenv("HOME"), ".local/state/immich-stack"),
@@ -76,22 +81,28 @@ func TestOrderOfSources(t *testing.T) {
 
 func TestEverySettingFromTheEnvironment(t *testing.T) {
 	got, err := load(t, "", map[string]string{
-		"IMMICH_STACKER_IMMICH_URL":          "http://a",
-		"IMMICH_STACKER_IMMICH_KEY_FILE":     "~/key",
-		"IMMICH_STACKER_LIBRARY_ROOT":        "/photos",
-		"IMMICH_STACKER_LIBRARY_ID":          "lib",
-		"IMMICH_STACKER_LIBRARY_PATH_PREFIX": "/photos/2021",
-		"IMMICH_STACKER_GROUPING_GAP":        "500ms",
-		"IMMICH_STACKER_OUTPUT_LOG_FORMAT":   "json",
-		"IMMICH_STACKER_OUTPUT_SHOW":         "3",
-		"IMMICH_STACKER_JOURNAL_DIR":         "/journals",
+		"IMMICH_STACKER_IMMICH_URL":             "http://a",
+		"IMMICH_STACKER_IMMICH_KEY_FILE":        "~/key",
+		"IMMICH_STACKER_LIBRARY_ROOT":           "/photos",
+		"IMMICH_STACKER_LIBRARY_ID":             "lib",
+		"IMMICH_STACKER_LIBRARY_MOUNT":          "~/photos",
+		"IMMICH_STACKER_DATABASE_URL":           "postgres://me@db/tags",
+		"IMMICH_STACKER_DATABASE_PASSWORD_FILE": "/password",
+		"IMMICH_STACKER_SCAN_WORKERS":           "5",
+		"IMMICH_STACKER_LIBRARY_PATH_PREFIX":    "/photos/2021",
+		"IMMICH_STACKER_GROUPING_GAP":           "500ms",
+		"IMMICH_STACKER_OUTPUT_LOG_FORMAT":      "json",
+		"IMMICH_STACKER_OUTPUT_SHOW":            "3",
+		"IMMICH_STACKER_JOURNAL_DIR":            "/journals",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := Settings{
 		Immich:     Immich{URL: "http://a", KeyFile: filepath.Join(os.Getenv("HOME"), "key")},
-		Library:    Library{Root: "/photos", ID: "lib", PathPrefix: "/photos/2021"},
+		Library:    Library{Root: "/photos", ID: "lib", PathPrefix: "/photos/2021", Mount: filepath.Join(os.Getenv("HOME"), "photos")},
+		Database:   Database{URL: "postgres://me@db/tags", PasswordFile: "/password"},
+		Scan:       Scan{Workers: 5},
 		Grouping:   Grouping{Gap: 500 * time.Millisecond},
 		Output:     Output{LogFormat: "json", Show: 3},
 		JournalDir: "/journals",
@@ -171,8 +182,9 @@ func TestMistakes(t *testing.T) {
 		{"negative number", required, []string{"--show", "-1"}, "output.show"},
 		{"fraction in a flag", required, []string{"--gap", "1,5"}, "grouping.gap"},
 		{"log format", required, []string{"--log-format", "xml"}, "output.log-format"},
-		{"no address", "immich: {key-file: /key}\n", nil, "immich.url is not set"},
-		{"no key file", "immich: {url: http://a}\n", nil, "immich.key-file is not set"},
+		{"password in the address", "database: {url: 'postgres://me:secret@db/tags'}\n", nil, "database.password-file"},
+		{"password as a word", "database: {url: 'host=db password=secret'}\n", nil, "database.password-file"},
+		{"no workers", "scan: {workers: 0}\n", nil, "scan.workers"},
 		{"not YAML", "immich: [\n", nil, "config.yaml"},
 		{"list instead of settings", "- immich\n", nil, "config.yaml"},
 		{"second document", required + "---\nlibrary: {path-prefix: /a}\n", nil, "more than one document"},
@@ -182,7 +194,7 @@ func TestMistakes(t *testing.T) {
 		{"key in another case", required + "library: {Path-Prefix: /a}\n", nil, "library.Path-Prefix"},
 		{"key with dots", required + "library.path-prefix: /a\n", nil, "library.path-prefix"},
 		{"number as key", required + "library: {1: /a}\n", nil, "library must hold settings"},
-		{"unknown empty section", required + "cover: {}\n", nil, "unknown key cover"},
+		{"unknown empty section", required + "covers: {}\n", nil, "unknown key covers"},
 		{"unknown empty key", required + "library: {pathprefix: {}}\n", nil, "library.pathprefix"},
 		{"apply without value", required + "apply:\n", nil, "apply"},
 		{"map instead of a value", required + "library: {path-prefix: {}}\n", nil, "library.path-prefix"},
@@ -204,6 +216,45 @@ func TestMistakes(t *testing.T) {
 				t.Errorf("error = %v, want it to contain %q", err, tt.want)
 			}
 		})
+	}
+}
+
+func TestNeededSettings(t *testing.T) {
+	t.Parallel()
+	full := Settings{Immich: Immich{URL: "http://a", KeyFile: "/key"}, Database: Database{URL: "postgres://db"}}
+	if err := errors.Join(full.NeedImmich(), full.NeedDatabase()); err != nil {
+		t.Error(err)
+	}
+	for want, err := range map[string]error{
+		"immich.url is not set":      Settings{Immich: Immich{KeyFile: "/key"}}.NeedImmich(),
+		"immich.key-file is not set": Settings{Immich: Immich{URL: "http://a"}}.NeedImmich(),
+		"database.url is not set":    Settings{}.NeedDatabase(),
+	} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("error = %v, want it to contain %q", err, want)
+		}
+	}
+}
+
+func TestScope(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ root, prefix, want string }{
+		{"/mnt/photos", "", ""},
+		{"/mnt/photos", "/mnt/photos", ""},
+		{"/mnt/photos/", "/mnt/photos/", ""},
+		{"/mnt/photos", "/mnt/", ""},
+		{"/mnt/photos", "/mnt/photos/2021", "2021"},
+		{"/mnt/photos/", "/mnt/photos/2021/A/", "2021/A/"},
+		{"/", "/2021", "2021"},
+	} {
+		if got, err := (Library{Root: tt.root, PathPrefix: tt.prefix}).Scope(); err != nil || got != tt.want {
+			t.Errorf("%+v: scope = %q, %v", tt, got, err)
+		}
+	}
+	for _, prefix := range []string{"2021", "/other", "/mnt/photos2/x"} {
+		if got, err := (Library{Root: "/mnt/photos", PathPrefix: prefix}).Scope(); err == nil {
+			t.Errorf("%s: scope = %q, want an error", prefix, got)
+		}
 	}
 }
 

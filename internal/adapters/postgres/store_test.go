@@ -3,6 +3,7 @@ package postgres
 import (
 	"crypto/sha256"
 	"encoding/json/jsontext"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -86,7 +87,8 @@ func wantFiles(t *testing.T, store *Store, prefix string, want ...ports.File) {
 		t.Fatal(err)
 	}
 	same := func(a, b ports.File) bool {
-		return a.Path == b.Path && a.Size == b.Size && a.SHA256 == b.SHA256 && a.Modified.Equal(b.Modified)
+		return a.Path == b.Path && a.Size == b.Size && a.SHA256 == b.SHA256 && a.Modified.Equal(b.Modified) &&
+			a.Missing == b.Missing
 	}
 	if !slices.EqualFunc(got, want, same) {
 		t.Errorf("files = %v, want %v", got, want)
@@ -190,12 +192,21 @@ func TestMissingFile(t *testing.T) {
 	if err := store.MarkMissing(t.Context(), []string{"a", "unknown"}); err != nil {
 		t.Fatal(err)
 	}
-	wantFiles(t, store, "", b)
+	gone := a
+	gone.Missing = true
+	wantFiles(t, store, "", gone, b)
 	if n := len(history(t, store, "a")); n != 1 {
 		t.Errorf("%d versions of the missing file, want 1", n)
 	}
 	if n := count(t, url, "SELECT count(*) FROM file WHERE missing_since IS NOT NULL"); n != 1 {
 		t.Errorf("%d missing files, want 1", n)
+	}
+	if err := store.Touch(t.Context(), a); err != nil {
+		t.Fatal(err)
+	}
+	wantFiles(t, store, "", a, b)
+	if err := store.MarkMissing(t.Context(), []string{"a"}); err != nil {
+		t.Fatal(err)
 	}
 	save(t, store, a, `{}`)
 	wantFiles(t, store, "", a, b)
@@ -231,12 +242,16 @@ func TestRefusedFiles(t *testing.T) {
 		"list":                   {file("x", "a"), `[]`},
 		"path that is not UTF-8": {file("x\xff", "a"), `{}`},
 	} {
-		if err := store.Save(t.Context(), tt.file, tags(tt.tags)); err == nil {
-			t.Errorf("%s: no error", name)
+		if err := store.Save(t.Context(), tt.file, tags(tt.tags)); !errors.Is(err, ports.ErrRejected) {
+			t.Errorf("%s: error = %v", name, err)
 		}
 	}
 	wantFiles(t, store, "") // nothing is half stored
 	save(t, store, file("x", "a"), `{}`)
+	store.Close()
+	if err := store.Save(t.Context(), file("x", "b"), tags(`{}`)); err == nil || errors.Is(err, ports.ErrRejected) {
+		t.Errorf("closed store: error = %v", err)
+	}
 }
 
 func TestFirstStartsAtTheSameTime(t *testing.T) {

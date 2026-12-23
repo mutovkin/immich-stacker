@@ -59,6 +59,18 @@ func formatRank(name string) int {
 	return otherFormat
 }
 
+// otherImages are formats without a role of their own in a shot, but with tags.
+var otherImages = map[string]bool{
+	"dng": true, "xmp": true, "psd": true, "psb": true, "webp": true, "avif": true, "heif": true, "gif": true,
+}
+
+// HasTags reports whether a scan reads files with this name: images and XMP sidecars.
+func HasTags(name string) bool {
+	ext := format(name)
+	_, isExport := exportFormats[ext]
+	return isExport || rawFormats[ext] || otherImages[ext]
+}
+
 func kindOf(name string) Kind {
 	stem := strings.TrimSuffix(name, path.Ext(name))
 	ext := format(name)

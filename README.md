@@ -45,7 +45,7 @@ go build -o bin/immich-stacker ./cmd/immich-stacker
 bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/immich/api-key
 ```
 
-The commands are `run` and `undo`; `immich-stacker run --help` lists the options.
+The commands are `run`, `undo` and `scan`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
 image); `immich-stacker undo <journal>` reverses that run.
@@ -53,6 +53,24 @@ image); `immich-stacker undo <journal>` reverses that run.
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
 that came out too small heals on the next run; one that came out too large is treated as
 foreign from then on, so the journal is the way back.
+
+## Scan the photo files
+
+`scan` stores the tags of every photo and XMP sidecar in a PostgreSQL database, together with a
+checksum. The grouping does not use them yet. [docs/metadata.md](docs/metadata.md) explains what is
+stored and how to look at it.
+
+```sh
+docker run --rm \
+  -v /path/to/photos:/mnt/photos:ro \
+  -v /path/to/db-password:/run/secrets/db-password:ro \
+  ghcr.io/mutovkin/immich-stacker:edge scan \
+  --database-url postgres://stacker@database/stacker \
+  --database-password-file /run/secrets/db-password
+```
+
+The scan only reads the photo folder. The database must be one of its own, never the one of
+Immich.
 
 ## Settings
 

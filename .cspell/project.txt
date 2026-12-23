@@ -1,4 +1,5 @@
 adduser
+argjson
 bodyclose
 buildx
 camjpeg
@@ -27,12 +28,14 @@ mapstructure
 Mountpoint
 mutovkin
 noctx
+noext
 nolint
 nspname
 openspec
 pano
 pathprefix
 pflag
+pgconn
 PGPASSFILE
 pgxpool
 plantuml
@@ -55,4 +58,5 @@ tsvg
 unconvert
 unparam
 webp
+xmpmeta
 Zweites

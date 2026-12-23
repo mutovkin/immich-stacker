@@ -11,8 +11,17 @@ immich:
 
 library:
   root: /mnt/photos # library folder as Immich sees it
+  mount: "" # the same folder as this program sees it; empty: the same path as root
   id: "" # only assets of the library with this ID
   path-prefix: "" # only assets whose path starts with this
+
+# Only for the command scan.
+database:
+  url: "" # PostgreSQL database of its own, such as postgres://stacker@database/stacker
+  password-file: "" # file that holds its password
+
+scan:
+  workers: 2 # files to read at the same time, with about 100 MB of memory each
 
 grouping:
   gap: 2s # longest pause between the frames of a sequence

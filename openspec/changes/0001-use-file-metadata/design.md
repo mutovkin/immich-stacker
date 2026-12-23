@@ -66,7 +66,23 @@ the photos.
 Hashing a whole archive takes hours over a network: 3.5 TB at 1 Gbit/s is about 9 hours. A scan
 therefore compares path, size and modification time, and reads and hashes only files that are
 new or differ. `scan --verify` hashes everything, for an occasional full check. A file that
-was only touched gets the same checksum, and no new tag row.
+was only touched gets the same checksum, and no new tag row. If `--verify` finds other content
+behind the same size and date, the scan warns, because no program changes a photo that way.
+
+A network drive that is not mounted looks like an empty folder. The scan therefore stops if it
+finds nothing where the last one found files, and marks nothing as missing if a part of the
+folder cannot be read. A file that was missing and comes back unchanged is not read again.
+
+A checksum and tags must belong together. A file that changes between the two is reported and read
+by the next scan.
+
+### Files with much edit data
+
+Lightroom stores the pixels of its generative tools in the XMP data of a DNG. Of 30,461 DNG files,
+37 have more than 2 MB of it and the largest has 48 MB. The ExifTool interpreter needs about 40
+times as much memory and keeps it. Such a file is read by a second process of the same program,
+one at a time. If the system ends that process for lack of memory, only this file fails, and
+the scan continues.
 
 ### Order of evidence for sequences
 
@@ -108,14 +124,14 @@ immich:
   key-file: /run/secrets/immich-key
 library:
   root: /mnt/photos        # as Immich sees it
-  mount: /mnt/photos       # as this program sees it
+  mount: ""                # as this program sees it; empty: the same as root
   id: ""
   path-prefix: ""
 database:
   url: ""                  # empty: no scan, guess from Immich data
   password-file: ""
 scan:
-  workers: 4
+  workers: 2
 grouping:
   gap: 2s
   camera-tags: true
@@ -139,7 +155,7 @@ unnoticed.
 
 ## Risks / Trade-offs
 
-- [The first scan is long: reading takes about 17 ms per file, plus the hash] → Several workers,
+- [The first scan is long, because it reads every byte] → Several workers,
   progress events, and a scan that continues where it stopped.
 - [go-exiftool-wasm is young] → It stays behind an interface, and a test compares it with stored
   output of ExifTool for one file per camera and program.
