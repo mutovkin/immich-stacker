@@ -23,13 +23,13 @@ their numeric values. Statements without a number were seen in a few files only.
 
 DC-G9, DC-G9M2 and DC-FZ80.
 
-| Tag | Meaning |
-|---|---|
-| `Panasonic:BurstMode` | 0 single, 1 burst, 2 exposure bracket, 3 focus bracket, 18 aperture bracket |
-| `Panasonic:SequenceNumber` | position in the series, from 1 |
-| `Panasonic:BracketSettings` | 1 and 2: 3 frames, 3 and 4: 5 frames, 5 and 6: 7 frames; odd: 0/-/+, even: -/0/+; 0 none |
-| `Panasonic:FocusBracket` | steps from the first focus, negative is closer |
-| `Panasonic:InternalSerialNumber` | tells two cameras of one model apart |
+| Tag                              | Meaning                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Panasonic:BurstMode`            | 0 single, 1 burst, 2 exposure bracket, 3 focus bracket, 18 aperture bracket              |
+| `Panasonic:SequenceNumber`       | position in the series, from 1                                                           |
+| `Panasonic:BracketSettings`      | 1 and 2: 3 frames, 3 and 4: 5 frames, 5 and 6: 7 frames; odd: 0/-/+, even: -/0/+; 0 none |
+| `Panasonic:FocusBracket`         | steps from the first focus, negative is closer                                           |
+| `Panasonic:InternalSerialNumber` | tells two cameras of one model apart                                                     |
 
 Traps:
 
@@ -42,27 +42,27 @@ Traps:
 
 Offsets of complete brackets, counted from the first frame:
 
-| Camera | Offsets | Brackets |
-|---|---|---|
-| DC-G9 | 0 -1 +1 -2 +2 | 3,687 |
-| DC-G9M2 | 0 -1 +1 | 1,643 |
-| DC-G9M2 | 0 -⅓ +⅓ | 250 |
-| DC-FZ80 | 0 -1 +1 -2 +2 | 80 |
-| DC-FZ80 | rising, 5 or 7 frames | 16 |
+| Camera  | Offsets               | Brackets |
+| ------- | --------------------- | -------- |
+| DC-G9   | 0 -1 +1 -2 +2         | 3,687    |
+| DC-G9M2 | 0 -1 +1               | 1,643    |
+| DC-G9M2 | 0 -⅓ +⅓               | 250      |
+| DC-FZ80 | 0 -1 +1 -2 +2         | 80       |
+| DC-FZ80 | rising, 5 or 7 frames | 16       |
 
 With these tags, 5,679 of 5,680 complete brackets became one group each. Times and exposures alone
 gave 3,775.
 
 ## Canon
 
-| Tag | EOS 7D, 40D | Rebel XT |
-|---|---|---|
-| `Canon:BracketMode` | 1 on every frame of a bracket | always 0 |
-| `Canon:AutoExposureBracketing` | always 0 on the 7D | -1 on every frame of a bracket |
-| `Canon:AEBBracketValue` | offset of the frame | offset of the frame |
-| `Composite:FileNumber` | folder and file, such as 1000606 | missing in some files |
-| `ExifIFD:SubSecTimeOriginal` | present on the 7D | never |
-| `Canon:SequenceNumber`, `Canon:BracketShotNumber` | always 0 | always 0 |
+| Tag                                               | EOS 7D, 40D                      | Rebel XT                       |
+| ------------------------------------------------- | -------------------------------- | ------------------------------ |
+| `Canon:BracketMode`                               | 1 on every frame of a bracket    | always 0                       |
+| `Canon:AutoExposureBracketing`                    | always 0 on the 7D               | -1 on every frame of a bracket |
+| `Canon:AEBBracketValue`                           | offset of the frame              | offset of the frame            |
+| `Composite:FileNumber`                            | folder and file, such as 1000606 | missing in some files          |
+| `ExifIFD:SubSecTimeOriginal`                      | present on the 7D                | never                          |
+| `Canon:SequenceNumber`, `Canon:BracketShotNumber` | always 0                         | always 0                       |
 
 There is no position and no number of frames. The frames of one bracket are the ones with
 consecutive file numbers and different offsets, close in time. Canon bursts cannot be recognised as
@@ -86,16 +86,16 @@ frame is gone.
 
 ## Merged files from Lightroom
 
-| Tag | Meaning |
-|---|---|
-| `XMP-aux:IsMergedHDR` | merged from a bracket |
-| `XMP-aux:IsMergedPanorama` | merged from a panorama; an HDR panorama has both |
-| `XMP-xmpMM:OriginalDocumentID` | document ID of the first frame |
-| `XMP-xmpMM:PreservedFileName` | file name of the first frame at that time |
+| Tag                            | Meaning                                          |
+| ------------------------------ | ------------------------------------------------ |
+| `XMP-aux:IsMergedHDR`          | merged from a bracket                            |
+| `XMP-aux:IsMergedPanorama`     | merged from a panorama; an HDR panorama has both |
+| `XMP-xmpMM:OriginalDocumentID` | document ID of the first frame                   |
+| `XMP-xmpMM:PreservedFileName`  | file name of the first frame at that time        |
 
 - Exports of a merged file can have these tags too.
-- A merged panorama is named after one of its frames. Its capture time is that of the last frame, with
-  one more digit in the fraction of the second.
+- A merged panorama is named after one of its frames. Its capture time is that of the last frame,
+  with one more digit in the fraction of the second.
 - The document ID of a RAW file is in its sidecar, not in the RAW file. 54 of 75 panoramas led to a
   sidecar this way.
 - The merged file lists no other frames. The rest must be found between the first and the last one.
@@ -105,42 +105,46 @@ frame is gone.
 
 - Tags do not show them. 4,233 series have equal exposure, focal length and orientation, and only 60
   belong to a known panorama. Portrait orientation does not help.
-- The pictures do. Each frame shows the scene moved by a similar distance. The thumbnail of 160 pixels
-  inside the file is enough: it gave the same result as a preview of 320 pixels for 47 of 49 series.
-- `IFD1:ThumbnailOffset` and `IFD1:ThumbnailLength` name its place in all RAW files and camera JPEGs.
-  Converted DNG files have only a preview, in `SubIFD1`, `IFD0` or `SubIFD`. Not one of about 25,000
-  pictures was unreadable.
-- Thumbnails of wide photos have black bars. Canon and Sony write 160 x 120 pixels for a photo of 3:2.
+- The pictures do. Each frame shows the scene moved by a similar distance. The thumbnail of 160
+  pixels inside the file is enough: it gave the same result as a preview of 320 pixels for 47 of 49
+  series.
+- `IFD1:ThumbnailOffset` and `IFD1:ThumbnailLength` name its place in all RAW files and camera
+  JPEGs. Converted DNG files have only a preview, in `SubIFD1`, `IFD0` or `SubIFD`. Not one of about
+  25,000 pictures was unreadable.
+- HEIC photos of phones and most edited files name no thumbnail. The rule does not see them.
+- Thumbnails of wide photos have black bars. Canon and Sony write 160 x 120 pixels for a photo of
+  3:2.
 - The camera moves by 10 to 50 % of the picture from one position to the next.
-- Some panoramas are taken in bursts while the camera turns. Compare the last frame of one burst with
-  the first of the next. In a bracket, compare the frames with the middle exposure.
+- Some panoramas are taken in bursts while the camera turns. Compare the last frame of one burst
+  with the first of the next. In a bracket, compare the frames with the middle exposure.
 
-The limits were set with six years. The rules then ran, unchanged, over 29,162 files from 2014 to 2017.
-A person looked at every result:
+The limits were set with six years. The rules then ran, unchanged, over 29,162 files from 2014
+to 2017. A person looked at every result:
 
 | Found | Panoramas | Doubtful | Wrong |
-|---|---|---|---|
-| 36 | 32 | 2 | 2 |
+| ----- | --------- | -------- | ----- |
+| 36    | 32        | 2        | 2     |
 
-The wrong ones were a row of glasses and a swimmer. Other years had birds, air shows and a toy filmed
-frame by frame. Of 5 panoramas with at least four frames that had been stacked by hand, 4 were found.
-Those that are missed have fewer than four positions, move less than half a picture, or drift up or
-down.
+The wrong ones were a row of glasses and a swimmer. Other years had birds, air shows and a toy
+filmed frame by frame. Of 5 panoramas with at least four frames that had been stacked by hand, 4
+were found. In a library of five years, the rule found 52 panoramas among 12,000 stacks. 6 of them
+were wrong: planes, a person on a board and people at a waterfall, all followed by the camera. Those
+that are missed have fewer than four positions, move less than half a picture, or drift up or down.
 
 ## Exports and edited files
 
 A sample of 12 DC-G9 and DC-G9M2 files of each format:
 
-| Format | Bracket tags | Serial number | Original document | Rating |
-|---|---|---|---|---|
-| DNG | 11 | 12 | 12 | 0 |
-| JPEG | 5, those straight from the camera | 11 | 9 | 10 |
-| TIFF | 0 | 12 | 12 | 2 |
-| JPEG XL | 0 | 12 | 12 | 7 |
+| Format  | Bracket tags                      | Serial number | Original document | Rating |
+| ------- | --------------------------------- | ------------- | ----------------- | ------ |
+| DNG     | 11                                | 12            | 12                | 0      |
+| JPEG    | 5, those straight from the camera | 11            | 9                 | 10     |
+| TIFF    | 0                                 | 12            | 12                | 2      |
+| JPEG XL | 0                                 | 12            | 12                | 7      |
 
 - `IFD0:Software` names the last program, such as Lightroom, Topaz Photo AI, Luminar or Pixelmator.
-- Among all files of these cameras, 3 % of the DNG files, 18 % of the TIFF, 55 % of the JPEG and 61 %
-  of the JPEG XL files have a rating.
+- Among all files of these cameras, 3 % of the DNG files, 18 % of the TIFF, 55 % of the JPEG and 61
+  % of the JPEG XL files have a rating.
 
 ## Ratings, flags and sidecars
 
@@ -152,8 +156,8 @@ A sample of 12 DC-G9 and DC-G9M2 files of each format:
 - A sidecar has several possible names. Lightroom writes `A.xmp` for `A.rw2`, other programs write
   `A.rw2.xmp`.
 - Lightroom writes edits, ratings and flags to sidecars only if it is told to, so its catalog knows
-  more. The catalog is an SQLite file with stacks made by hand and ratings of all formats. Its format
-  is not documented and changes between versions.
+  more. The catalog is an SQLite file with stacks made by hand and ratings of all formats. Its
+  format is not documented and changes between versions.
 
 ## File names
 
@@ -164,9 +168,9 @@ A sample of 12 DC-G9 and DC-G9M2 files of each format:
 
 ## Camera JPEG or export
 
-A sample of 200 JPEG files with plain names, each beside a RAW file or a DNG with the same name, had 195
-from cameras and phones. `IFD0:Software` holds the firmware of those, such as `Ver.1.5`, or is absent.
-The other five name an editing program there, such as `Bibble` or `Aperture`.
+A sample of 200 JPEG files with plain names, each beside a RAW file or a DNG with the same name, had
+195 from cameras and phones. `IFD0:Software` holds the firmware of those, such as `Ver.1.5`, or is
+absent. The other five name an editing program there, such as `Bibble` or `Aperture`.
 
 ## Times
 
@@ -174,14 +178,15 @@ The other five name an editing program there, such as `Bibble` or `Aperture`.
   because a program has corrected the time zone of one of them. The time in the file name was right.
 - The pause after a long exposure can be 2.3 times as long as the exposure, for the dark frame that
   the camera takes. A full buffer delayed one frame by 13 seconds.
-- Between single shots, 170 pauses were up to 500 ms long, and 599 were 500 ms to one second. Pressing
-  the button again by hand starts at about 500 ms.
-- The time is the start of an exposure. In 1 of 291 pairs with a long exposure the next photo starts seconds
-  before the exposure ends, so a time can be wrong.
-- The high resolution mode of the G9 and G9M2 writes two files, 10368 x 7776 and 5184 x 3888 on the G9, with the
-  same time down to the millisecond. There were 59 pairs. The G9 sets `IFD0:Multishot` to 65536, the G9M2 has no such tag.
-- A clock that was never set gives every file the same time with `000` as fraction. `Panasonic:TimeSincePowerOn`
-  still tells how far such photos are apart.
+- Between single shots, 170 pauses were up to 500 ms long, and 599 were 500 ms to one second.
+  Pressing the button again by hand starts at about 500 ms.
+- The time is the start of an exposure. In 1 of 291 pairs with a long exposure the next photo starts
+  seconds before the exposure ends, so a time can be wrong.
+- The high resolution mode of the G9 and G9M2 writes two files, 10368 x 7776 and 5184 x 3888 on the
+  G9, with the same time down to the millisecond. There were 59 pairs. The G9 sets `IFD0:Multishot`
+  to 65536, the G9M2 has no such tag.
+- A clock that was never set gives every file the same time with `000` as fraction.
+  `Panasonic:TimeSincePowerOn` still tells how far such photos are apart.
 
 ## Immich
 
@@ -192,8 +197,8 @@ The other five name an editing program there, such as `Bibble` or `Aperture`.
 
 ## Size
 
-A RAW file has about 290 tags. They take 11 KB as JSON and 3.5 KB compressed. Lightroom sidecars with
-generative edits can have many megabytes.
+A RAW file has about 290 tags. They take 11 KB as JSON and 3.5 KB compressed. Lightroom sidecars
+with generative edits can have many megabytes.
 
 ## Look at tags yourself
 

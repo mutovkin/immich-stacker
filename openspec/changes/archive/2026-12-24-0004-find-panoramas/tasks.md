@@ -23,5 +23,5 @@
 - [x] 3.1 Measure with years that did not set the limits; record the result in
       `docs/tag-findings.md`
 - [x] 3.2 Describe the rule in `docs/grouping.md` and `README.md`
-- [ ] 3.3 Dry-run the test library, look at every panorama, then apply
-- [ ] 3.4 Run `task`; verify every check passes
+- [x] 3.3 Dry-run the test library, look at every panorama, then apply
+- [x] 3.4 Run `task`; verify every check passes
