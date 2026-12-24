@@ -17,6 +17,12 @@ type Reporter interface {
 	progress(done, total int)
 	failed(action, cover string, err error)
 	finished(result result)
+
+	scanStarted(options ScanOptions)
+	scanProgress(counts scanCounts)
+	unreadable(path string, err error)
+	altered(path string)
+	scanned(counts scanCounts, duration time.Duration)
 }
 
 // plan is what a run intends to do.
@@ -87,6 +93,32 @@ func (r textReporter) finished(end result) {
 	}
 }
 
+func (textReporter) scanStarted(ScanOptions) {}
+
+func (r textReporter) scanProgress(counts scanCounts) {
+	r.printf("  ... %d/%d files\n", counts.done(), counts.found)
+}
+
+func (r textReporter) unreadable(path string, err error) {
+	_, _ = fmt.Fprintf(r.err, "  FAILED %s: %v\n", path, err)
+}
+
+func (r textReporter) altered(path string) {
+	_, _ = fmt.Fprintf(r.err, "  CONTENT CHANGED without a new date, check the file: %s\n", path)
+}
+
+func (r textReporter) scanned(counts scanCounts, duration time.Duration) {
+	r.printf("files found          %d\n", counts.found)
+	r.printf("unchanged            %d\n", counts.unchanged)
+	r.printf("new                  %d\n", counts.added)
+	r.printf("changed              %d\n", counts.changed)
+	r.printf("only a new date      %d\n", counts.touched)
+	r.printf("missing since now    %d\n", counts.missing)
+	r.printf("changed, same date   %d\n", counts.altered)
+	r.printf("not readable         %d\n", counts.failed)
+	r.printf("duration             %v\n", duration.Round(time.Millisecond))
+}
+
 func (r textReporter) printf(format string, args ...any) {
 	_, _ = fmt.Fprintf(r.out, format, args...)
 }
@@ -142,6 +174,32 @@ func (r logReporter) finished(end result) {
 	case endUndone:
 		log("undo finished", end.done.group("changes"), "failed", end.failed, duration)
 	}
+}
+
+func (r logReporter) scanStarted(options ScanOptions) {
+	r.log.Info("scan started", "prefix", options.Prefix, "verify", options.Verify, "workers", options.Workers)
+}
+
+func (r logReporter) scanProgress(counts scanCounts) {
+	r.log.Info("scanning", "done", counts.done(), "total", counts.found, "failed", counts.failed)
+}
+
+func (r logReporter) unreadable(path string, err error) {
+	r.log.Error("file not readable", "path", path, "error", err)
+}
+
+func (r logReporter) altered(path string) {
+	r.log.Warn("content changed without a new date", "path", path)
+}
+
+func (r logReporter) scanned(counts scanCounts, duration time.Duration) {
+	log := r.log.Info
+	if counts.failed > 0 {
+		log = r.log.Error
+	}
+	log("scan finished", "found", counts.found, "unchanged", counts.unchanged, "new", counts.added,
+		"changed", counts.changed, "touched", counts.touched, "missing", counts.missing,
+		"altered", counts.altered, "failed", counts.failed, "duration_ms", duration.Milliseconds())
 }
 
 // group returns the counts as log fields. Names get underscores, which are easier to query.

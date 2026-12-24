@@ -9,14 +9,20 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"github.com/spf13/cobra"
 
 	"github.com/mutovkin/immich-stacker/internal/adapters/config"
+	"github.com/mutovkin/immich-stacker/internal/adapters/exif"
 	"github.com/mutovkin/immich-stacker/internal/adapters/immich"
 	"github.com/mutovkin/immich-stacker/internal/adapters/journal"
+	"github.com/mutovkin/immich-stacker/internal/adapters/photos"
+	"github.com/mutovkin/immich-stacker/internal/adapters/postgres"
 	"github.com/mutovkin/immich-stacker/internal/app"
+	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -28,7 +34,12 @@ const (
 	exitUsage = 2
 )
 
+// scanFolder is the working folder during a scan. Perl looks there for modules that it does not
+// have, so it must not be a photo folder. Tests keep their own.
+var scanFolder = "."
+
 func main() {
+	scanFolder = "/"
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
@@ -56,7 +67,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	root.AddCommand(p.runCommand(), p.undoCommand())
+	root.AddCommand(p.runCommand(), p.undoCommand(), p.scanCommand(), childCommand())
 	// A command keeps its own errors in p.code, so this one comes from the options, the
 	// arguments or the settings.
 	if err := root.ExecuteContext(context.Background()); err != nil {
@@ -76,12 +87,18 @@ func (p *program) runCommand() *cobra.Command {
 		Args:  cobra.NoArgs,
 	}
 	config.AddCommonFlags(cmd.Flags())
+	config.AddImmichFlags(cmd.Flags())
+	config.AddScopeFlags(cmd.Flags())
 	config.AddRunFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: dry run)")
 	cmd.Flags().BoolVar(&fixCovers, "fix-covers", false,
 		"also reset the cover of stacks whose files match but whose cover differs")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		return p.start(cmd, func(ctx context.Context, s config.Settings, service app.Service) error {
+		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			service, err := connect(s, report)
+			if err != nil {
+				return err
+			}
 			return service.Run(ctx, app.Options{
 				Root:       s.Library.Root,
 				PathPrefix: s.Library.PathPrefix,
@@ -103,8 +120,13 @@ func (p *program) undoCommand() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 	}
 	config.AddCommonFlags(cmd.Flags())
+	config.AddImmichFlags(cmd.Flags())
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
-		return p.start(cmd, func(ctx context.Context, _ config.Settings, service app.Service) error {
+		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			service, err := connect(s, report)
+			if err != nil {
+				return err
+			}
 			name, err := config.ExpandHome(args[0])
 			if err != nil {
 				return err
@@ -119,10 +141,69 @@ func (p *program) undoCommand() *cobra.Command {
 	return cmd
 }
 
-// start loads the settings, connects the parts and does the work. It returns only wrong
+// scanCommand fills the database with the tags of the photo files.
+func (p *program) scanCommand() *cobra.Command {
+	var verify bool
+	cmd := &cobra.Command{
+		Use:   "scan",
+		Short: "Store the tags of new and changed photo files in the database",
+		Args:  cobra.NoArgs,
+	}
+	config.AddCommonFlags(cmd.Flags())
+	config.AddScopeFlags(cmd.Flags())
+	config.AddScanFlags(cmd.Flags())
+	cmd.Flags().BoolVar(&verify, "verify", false, "read every file, to find changes that kept the size and date")
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			scope, err := s.Library.Scope()
+			if err != nil {
+				return fmt.Errorf("%w: %w", errUsage, err)
+			}
+			store, err := openStore(ctx, s)
+			if err != nil {
+				return err
+			}
+			defer store.Close()
+			folder, err := photos.Open(s.Library.Mount)
+			if err != nil {
+				return err
+			}
+			defer func() { _ = folder.Close() }()
+			if err := os.Chdir(scanFolder); err != nil {
+				return err
+			}
+			// A signal ends the scan in order. A second one ends the program at once.
+			ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+			defer stop()
+			context.AfterFunc(ctx, stop)
+			return app.Scanner{
+				Folder:    folder,
+				Store:     store,
+				NewReader: func() ports.TagReader { return exif.NewReader() },
+				Report:    report,
+			}.Run(ctx, app.ScanOptions{Prefix: scope, Verify: verify, Workers: s.Scan.Workers, Show: s.Output.Show})
+		})
+	}
+	return cmd
+}
+
+// childCommand reads a single file for a scan, in a process of its own.
+func childCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:                exif.ChildCommand + " <file>",
+		Hidden:             true,
+		DisableFlagParsing: true,
+		Args:               cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return exif.Child(cmd.Context(), args[0], cmd.OutOrStdout())
+		},
+	}
+}
+
+// start loads the settings, chooses the format of the output and does the work. It returns only wrong
 // usage. Other errors are reported in the chosen format and set the exit code.
 func (p *program) start(
-	cmd *cobra.Command, work func(context.Context, config.Settings, app.Service) error,
+	cmd *cobra.Command, work func(context.Context, config.Settings, app.Reporter) error,
 ) error {
 	settings, err := config.Load(cmd.Flags())
 	if err != nil {
@@ -133,16 +214,13 @@ func (p *program) start(
 	if settings.Output.LogFormat == config.FormatJSON {
 		report = app.NewLogReporter(log)
 	}
-	service, err := connect(settings, report)
-	if err == nil {
-		err = work(cmd.Context(), settings, service)
-	}
+	err = work(cmd.Context(), settings, report)
 	switch {
 	case err == nil:
 		return nil
 	case errors.Is(err, errUsage):
 		return err
-	case errors.Is(err, app.ErrFailedActions): // they have been reported
+	case errors.Is(err, app.ErrFailedActions), errors.Is(err, app.ErrFailedFiles): // they have been reported
 	case settings.Output.LogFormat == config.FormatJSON:
 		log.Error("run failed", "error", err)
 	default:
@@ -159,17 +237,12 @@ func (p *program) explain(err error) {
 
 // connect builds the service from the settings.
 func connect(s config.Settings, report app.Reporter) (app.Service, error) {
-	text, err := os.ReadFile(s.Immich.KeyFile)
-	if err != nil {
-		// Without the path, because somebody may have given the key itself.
-		if cause := errors.Unwrap(err); cause != nil {
-			err = cause
-		}
-		return app.Service{}, fmt.Errorf("immich.key-file cannot be read: %w", err)
+	if err := s.NeedImmich(); err != nil {
+		return app.Service{}, fmt.Errorf("%w: %w", errUsage, err)
 	}
-	key := strings.TrimSpace(string(text))
-	if key == "" {
-		return app.Service{}, errors.New("immich.key-file is an empty file")
+	key, err := secret("immich.key-file", s.Immich.KeyFile)
+	if err != nil {
+		return app.Service{}, err
 	}
 	client, err := immich.New(s.Immich.URL, key)
 	if err != nil {
@@ -181,4 +254,36 @@ func connect(s config.Settings, report app.Reporter) (app.Service, error) {
 		Journals: journal.Dir(s.JournalDir),
 		Report:   report,
 	}, nil
+}
+
+// openStore connects to the database for tags.
+func openStore(ctx context.Context, s config.Settings) (*postgres.Store, error) {
+	if err := s.NeedDatabase(); err != nil {
+		return nil, fmt.Errorf("%w: %w", errUsage, err)
+	}
+	password := ""
+	if s.Database.PasswordFile != "" {
+		var err error
+		if password, err = secret("database.password-file", s.Database.PasswordFile); err != nil {
+			return nil, err
+		}
+	}
+	return postgres.Open(ctx, s.Database.URL, password)
+}
+
+// secret reads a file that holds nothing but a secret.
+func secret(setting, name string) (string, error) {
+	text, err := os.ReadFile(name) //nolint:gosec // the user names the file
+	if err != nil {
+		// Without the path, because somebody may have given the secret itself.
+		if cause := errors.Unwrap(err); cause != nil {
+			err = cause
+		}
+		return "", fmt.Errorf("%s cannot be read: %w", setting, err)
+	}
+	value := strings.TrimSpace(string(text))
+	if value == "" {
+		return "", fmt.Errorf("%s is an empty file", setting)
+	}
+	return value, nil
 }

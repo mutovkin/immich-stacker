@@ -59,6 +59,21 @@ func formatRank(name string) int {
 	return otherFormat
 }
 
+// otherImages are formats without a role of their own in a shot, but with tags. Together with
+// the others, these are all image formats of Immich.
+var otherImages = map[string]bool{
+	"dng": true, "xmp": true, "psd": true, "psb": true, "webp": true, "avif": true, "heif": true, "gif": true,
+	"ari": true, "bmp": true, "cap": true, "cin": true, "fff": true, "hif": true, "insp": true, "jfif": true,
+	"jp2": true, "jpe": true, "k25": true, "mpo": true, "ori": true, "svg": true,
+}
+
+// HasTags reports whether a scan reads files with this name: images and XMP sidecars.
+func HasTags(name string) bool {
+	ext := format(name)
+	_, isExport := exportFormats[ext]
+	return isExport || rawFormats[ext] || otherImages[ext]
+}
+
 func kindOf(name string) Kind {
 	stem := strings.TrimSuffix(name, path.Ext(name))
 	ext := format(name)

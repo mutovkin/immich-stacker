@@ -1,7 +1,7 @@
 -- name: Files :many
-SELECT path, size, modified_at, sha256
+SELECT path, size, modified_at, sha256, (missing_since IS NOT NULL)::bool AS missing
 FROM file
-WHERE starts_with(path, sqlc.arg(prefix)) AND missing_since IS NULL
+WHERE starts_with(path, sqlc.arg(prefix))
 ORDER BY path COLLATE "C";
 
 -- name: SaveFile :one

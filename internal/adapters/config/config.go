@@ -48,6 +48,8 @@ const (
 type Settings struct {
 	Immich     Immich   `mapstructure:"immich"`
 	Library    Library  `mapstructure:"library"`
+	Database   Database `mapstructure:"database"`
+	Scan       Scan     `mapstructure:"scan"`
 	Grouping   Grouping `mapstructure:"grouping"`
 	Output     Output   `mapstructure:"output"`
 	JournalDir string   `mapstructure:"journal-dir"`
@@ -62,8 +64,20 @@ type Immich struct {
 // Library limits the assets to consider.
 type Library struct {
 	Root       string `mapstructure:"root"`
+	Mount      string `mapstructure:"mount"`
 	ID         string `mapstructure:"id"`
 	PathPrefix string `mapstructure:"path-prefix"`
+}
+
+// Database says where the tags of the photo files are kept.
+type Database struct {
+	URL          string `mapstructure:"url"`
+	PasswordFile string `mapstructure:"password-file"`
+}
+
+// Scan holds the choices for reading the photo folder.
+type Scan struct {
+	Workers int `mapstructure:"workers"`
 }
 
 // Grouping holds the choices for the grouping rules.
@@ -79,46 +93,75 @@ type Output struct {
 
 // defaults has every setting. A key that is not in here is unknown.
 var defaults = map[string]any{
-	"immich.url":          "",
-	"immich.key-file":     "",
-	"library.root":        "/mnt/photos",
-	"library.id":          "",
-	"library.path-prefix": "",
-	"grouping.gap":        2 * time.Second,
-	"output.log-format":   FormatText,
-	"output.show":         8,
-	"journal-dir":         "~/.local/state/immich-stack",
+	"immich.url":             "",
+	"immich.key-file":        "",
+	"library.root":           "/mnt/photos",
+	"library.mount":          "",
+	"library.id":             "",
+	"library.path-prefix":    "",
+	"database.url":           "",
+	"database.password-file": "",
+	"scan.workers":           2,
+	"grouping.gap":           2 * time.Second,
+	"output.log-format":      FormatText,
+	"output.show":            8,
+	"journal-dir":            "~/.local/state/immich-stack",
 }
 
 // flagKeys maps the flags to the settings they change.
 var flagKeys = map[string]string{
-	"url":         "immich.url",
-	"key-file":    "immich.key-file",
-	"root":        "library.root",
-	"library-id":  "library.id",
-	"path-prefix": "library.path-prefix",
-	"gap":         "grouping.gap",
-	"log-format":  "output.log-format",
-	"show":        "output.show",
-	"journal-dir": "journal-dir",
+	"url":                    "immich.url",
+	"key-file":               "immich.key-file",
+	"root":                   "library.root",
+	"mount":                  "library.mount",
+	"library-id":             "library.id",
+	"database-url":           "database.url",
+	"database-password-file": "database.password-file",
+	"workers":                "scan.workers",
+	"path-prefix":            "library.path-prefix",
+	"gap":                    "grouping.gap",
+	"log-format":             "output.log-format",
+	"show":                   "output.show",
+	"journal-dir":            "journal-dir",
 }
 
 // AddCommonFlags adds the flags that every command has.
 func AddCommonFlags(flags *pflag.FlagSet) {
 	flags.String(configFlag, "", "config `file` (default "+defaultFile+")")
-	addText(flags, "url", "Immich `address`, without /api")
-	addText(flags, "key-file", "`file` that holds the API key")
-	addText(flags, "journal-dir", "`folder` for the journals of runs with --apply")
 	addText(flags, "log-format", "`format` of the output: text for a report, json for one log event per line")
 }
 
-// AddRunFlags adds the flags that choose and group assets.
-func AddRunFlags(flags *pflag.FlagSet) {
+// AddImmichFlags adds the flags of the commands that change stacks.
+func AddImmichFlags(flags *pflag.FlagSet) {
+	addText(flags, "url", "Immich `address`, without /api")
+	addText(flags, "key-file", "`file` that holds the API key")
+	addText(flags, "journal-dir", "`folder` for the journals of runs with --apply")
+}
+
+// AddScopeFlags adds the flags that choose files.
+func AddScopeFlags(flags *pflag.FlagSet) {
 	addText(flags, "root", "library `folder` as Immich sees it")
-	addText(flags, "path-prefix", "only consider assets whose `path` starts with this")
+	addText(flags, "path-prefix", "only consider files whose `path` in Immich starts with this")
+}
+
+// AddScanFlags adds the flags for reading the photo folder.
+func AddScanFlags(flags *pflag.FlagSet) {
+	addText(flags, "mount", "library `folder` as this program sees it (default: the same as --root)")
+	addText(flags, "database-url", "`address` of the PostgreSQL database for tags, without a password")
+	addText(flags, "database-password-file", "`file` that holds the password of the database")
+	addNumber(flags, "workers", "`number` of files to read at the same time, with about 100 MB of memory each")
+	addNumber(flags, "show", "`number` of problems to print")
+}
+
+// AddRunFlags adds the flags that group assets.
+func AddRunFlags(flags *pflag.FlagSet) {
 	addText(flags, "library-id", "only consider assets of the library with this `ID`")
 	addText(flags, "gap", "longest `pause` between the frames of a sequence, such as 2s or 500ms")
-	flags.Int("show", defaults[flagKeys["show"]].(int), "`number` of planned stacks to print") //nolint:forcetypeassert // set above
+	addNumber(flags, "show", "`number` of planned stacks to print")
+}
+
+func addNumber(flags *pflag.FlagSet, name, usage string) {
+	flags.Int(name, defaults[flagKeys[name]].(int), usage) //nolint:forcetypeassert // set above
 }
 
 func addText(flags *pflag.FlagSet, name, usage string) {
@@ -151,11 +194,17 @@ func Load(flags *pflag.FlagSet) (Settings, error) {
 	if err := v.Unmarshal(&s, viper.DecodeHook(mapstructure.DecodeHookFuncType(decodeDuration))); err != nil {
 		return Settings{}, err
 	}
-	for key, path := range map[string]*string{"immich.key-file": &s.Immich.KeyFile, "journal-dir": &s.JournalDir} {
+	for key, path := range map[string]*string{
+		"immich.key-file": &s.Immich.KeyFile, "journal-dir": &s.JournalDir,
+		"library.mount": &s.Library.Mount, "database.password-file": &s.Database.PasswordFile,
+	} {
 		var err error
 		if *path, err = ExpandHome(*path); err != nil {
 			return Settings{}, fmt.Errorf("%s: %w", key, err)
 		}
+	}
+	if s.Library.Mount == "" {
+		s.Library.Mount = s.Library.Root
 	}
 	return s, s.check()
 }
@@ -333,14 +382,14 @@ func decodeDuration(_, to reflect.Type, value any) (any, error) {
 
 func (s Settings) check() error {
 	switch {
-	case s.Immich.URL == "":
-		return missing("immich.url", "url")
-	case s.Immich.KeyFile == "":
-		return missing("immich.key-file", "key-file")
 	case s.Library.Root == "": // the albums could not be told apart
 		return missing("library.root", "root")
 	case s.JournalDir == "":
 		return missing("journal-dir", "journal-dir")
+	case passwordPattern.MatchString(s.Database.URL):
+		return errors.New("database.url must not hold a password: use database.password-file")
+	case s.Scan.Workers < 1:
+		return errors.New("scan.workers must be at least 1")
 	case s.Grouping.Gap < 0:
 		return errors.New("grouping.gap must not be negative")
 	case s.Output.Show < 0:
@@ -349,6 +398,42 @@ func (s Settings) check() error {
 		return fmt.Errorf("output.log-format must be %s or %s", FormatText, FormatJSON)
 	}
 	return nil
+}
+
+// passwordPattern finds a password in both forms of a PostgreSQL address.
+var passwordPattern = regexp.MustCompile(`(?i)://[^/@]*:[^/@]*@|\bpassword\s*=`)
+
+// NeedImmich returns an error if a setting for access to Immich is missing.
+func (s Settings) NeedImmich() error {
+	switch {
+	case s.Immich.URL == "":
+		return missing("immich.url", "url")
+	case s.Immich.KeyFile == "":
+		return missing("immich.key-file", "key-file")
+	}
+	return nil
+}
+
+// NeedDatabase returns an error if the address of the database is missing.
+func (s Settings) NeedDatabase() error {
+	if s.Database.URL == "" {
+		return missing("database.url", "database-url")
+	}
+	return nil
+}
+
+// Scope returns the path prefix inside the photo folder, which is the one in Immich without
+// the library root.
+func (l Library) Scope() (string, error) {
+	root := strings.TrimRight(l.Root, "/") + "/"
+	if strings.HasPrefix(root, l.PathPrefix) {
+		return "", nil
+	}
+	scope, ok := strings.CutPrefix(l.PathPrefix, root)
+	if !ok {
+		return "", fmt.Errorf("library.path-prefix is not inside library.root (%s)", l.Root)
+	}
+	return scope, nil
 }
 
 func missing(key, flag string) error {

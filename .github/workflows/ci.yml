@@ -64,6 +64,13 @@ jobs:
     permissions:
       contents: read
       packages: write
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,6 +125,20 @@ jobs:
           journal=$(sudo find "$folder" -name '*.jsonl' -size +0 -uid 1000 -printf '%P\n' | grep .)
           stacker undo "/state/$journal" | tee "$RUNNER_TEMP/undo"
           jq --exit-status --slurp 'last | .msg == "undo finished"' "$RUNNER_TEMP/undo"
+      - name: Scan files with the image
+        shell: bash
+        run: |
+          photos="$PWD/internal/adapters/exif/testdata"
+          stacker() {
+            docker run --rm --network host --read-only -v "$photos:/mnt/photos:ro" immich-stacker:trial "$@"
+          }
+          for unchanged in 0 3; do
+            stacker scan --database-url postgres://postgres@127.0.0.1/postgres | tee "$RUNNER_TEMP/scan"
+            jq --exit-status --slurp --argjson n "$unchanged" \
+              'last | .msg == "scan finished" and .found == 3 and .unchanged == $n and .failed == 0' "$RUNNER_TEMP/scan"
+          done
+          # Files with much edit data are read by a second process of the same program.
+          stacker read-tags /mnt/photos/sidecar.xmp | jq --exit-status '.[0]["XMP-xmp:Rating"] == 4'
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .

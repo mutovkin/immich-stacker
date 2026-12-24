@@ -19,6 +19,30 @@ embedded images, with size, modification time and SHA-256. It SHALL only read th
 - **WHEN** one file is damaged
 - **THEN** the scan reports it, continues with the others and exits with code 1
 
+#### Scenario: Text file with the name of a photo
+- **WHEN** a file is called `x.dng` but holds text
+- **THEN** the scan reports it and stores nothing for it
+
+#### Scenario: File with much edit data
+- **WHEN** reading a file needs more memory than the system allows
+- **THEN** only this file fails, and the scan continues
+
+#### Scenario: File changes while it is read
+- **WHEN** a sidecar changes between its checksum and its tags and keeps its size and date
+- **THEN** the scan reports the file and stores nothing for it, and the next scan reads it
+
+#### Scenario: Perl code in the photo folder
+- **WHEN** a scan is started inside a photo folder that holds a file `.ExifTool_config`
+- **THEN** the code in it does not run
+
+#### Scenario: Scan is stopped
+- **WHEN** the scan receives an interrupt or termination signal
+- **THEN** it stops, leaves no process behind and exits with code 1
+
+#### Scenario: Database fails during a scan
+- **WHEN** the connection to the database is lost
+- **THEN** the scan stops with an error, and the files stored so far stay stored
+
 ### Requirement: Later scans read only what changed
 The system SHALL skip a file whose size and modification time are unchanged. With `--verify` it
 SHALL compare the checksum of every file.
@@ -30,6 +54,23 @@ SHALL compare the checksum of every file.
 #### Scenario: Interrupted scan
 - **WHEN** a scan stops halfway and is started again
 - **THEN** it continues with the files that are still missing
+
+#### Scenario: Content changed behind the same date
+- **WHEN** `--verify` finds a file with the old size and modification time but another checksum
+- **THEN** it warns about this file, however many other problems it reports, and stores the new
+  content
+
+### Requirement: A folder that cannot be read is not empty
+The system SHALL NOT mark files as missing because the photo folder, or a part of it, cannot be
+read.
+
+#### Scenario: Drive is not mounted
+- **WHEN** the photo folder is empty and the last scan found files in the scope
+- **THEN** the scan changes nothing, explains the problem and exits with code 1
+
+#### Scenario: One folder is locked
+- **WHEN** one folder cannot be opened
+- **THEN** the scan reads the others, marks no file as missing and exits with code 1
 
 ### Requirement: Changes are recorded
 The system SHALL keep the earlier tags when the content of a file changes, and SHALL mark files

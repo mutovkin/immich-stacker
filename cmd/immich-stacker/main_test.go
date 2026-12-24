@@ -52,6 +52,9 @@ func TestExitCodes(t *testing.T) {
 		{"empty key file", []string{"run", "--url", server.URL, "--key-file", empty}, exitError, "", "immich.key-file is an empty file"},
 		{"nothing in scope", access, exitError, "", "no assets in scope"},
 		{"no server", []string{"run", "--url", "http://127.0.0.1:1", "--key-file", good}, exitError, "", "Immich API: "},
+		{"scan without database", []string{"scan"}, exitUsage, "", "database.url is not set"},
+		{"scan of another folder", []string{"scan", "--path-prefix", "/other"}, exitUsage, "", "not inside library.root"},
+		{"scan without server", []string{"scan", "--database-url", "postgres://me@127.0.0.1:1/x"}, exitError, "", "127.0.0.1"},
 		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},
 		{"missing journal", []string{"undo", good + "x", "--url", server.URL, "--key-file", good}, exitError, "", "read journal"},
 	}
