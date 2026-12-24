@@ -48,6 +48,18 @@ photos.
 
 [tag-findings.md](tag-findings.md) describes what the tags of several cameras and programs mean.
 
+## Find photos to convert again
+
+DxO PureRAW writes its version into each DNG. This lists the shots whose newest PureRAW file was made
+by a version before 6:
+
+```sh
+immich-stacker outdated 6
+```
+
+It prints the version found and the RAW file, or the file from PureRAW if there is no RAW file. It only reads the
+database, so run `scan` first. `--path-prefix` limits it to a folder.
+
 ## Time and memory
 
 An album with 1,078 files and 28 GB took 23 seconds on a Mac with an external SSD, and 3

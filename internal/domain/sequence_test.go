@@ -361,9 +361,9 @@ func TestOrderOfFilesDoesNotMatter(t *testing.T) {
 		}
 	}
 	copies := assets(photo{name: "20210906-120000-P1000001.jxl", sub: "a"}, photo{name: "20210906-120000-P1000001.jxl", sub: "b"})
-	first := BuildGroups(copies, byTime).Groups[0].Cover()
+	first := BuildGroups(copies, byTime).Groups[0].Cover(CoverRules{})
 	slices.Reverse(copies)
-	if second := BuildGroups(copies, byTime).Groups[0].Cover(); first != second {
+	if second := BuildGroups(copies, byTime).Groups[0].Cover(CoverRules{}); first != second {
 		t.Errorf("cover is %s or %s", first.Path, second.Path)
 	}
 }

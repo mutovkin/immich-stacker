@@ -30,9 +30,9 @@ Each group is one pull request and leaves the tool working.
 
 ## 5. Covers and conversions
 
-- [ ] 5.1 Recognise kinds by tag and prefer newer PureRAW versions; verify every scenario
-- [ ] 5.2 Add ratings, rejected files and `cover.prefer`; verify every scenario
-- [ ] 5.3 Add `outdated`; verify its scenario and the text and JSON output
+- [x] 5.1 Recognise kinds by tag and prefer newer PureRAW versions; verify every scenario
+- [x] 5.2 Add ratings, rejected files and `cover.prefer`; verify every scenario
+- [x] 5.3 Add `outdated`; verify its scenario and the text and JSON output
 
 ## 6. Finish
 

@@ -46,6 +46,13 @@ grouping:
   # Without a time in the names, there are no brackets or bursts unless a database is set.
   name-patterns: []
 
+cover:
+  # The first two settings need a database, because ratings are in the photo files and sidecars.
+  rating: true # in a sequence, the frame with the most stars beats the middle exposure
+  skip-rejected: true # a rejected file is a cover only if there is no other
+  prefer: newest # for several exports of one shot: newest, or format for the order below
+  formats: [jxl, jpg, heic, tif, png] # best first
+
 output:
   log-format: text # text for a report, json for one log event per line
   show: 8 # number of stacks to print

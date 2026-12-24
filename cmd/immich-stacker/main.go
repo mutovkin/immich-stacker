@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -69,7 +70,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	root.AddCommand(p.runCommand(), p.undoCommand(), p.scanCommand(), childCommand())
+	root.AddCommand(p.runCommand(), p.undoCommand(), p.scanCommand(), p.outdatedCommand(), childCommand())
 	// A command keeps its own errors in p.code, so this one comes from the options, the
 	// arguments or the settings.
 	if err := root.ExecuteContext(context.Background()); err != nil {
@@ -92,15 +93,16 @@ func (p *program) runCommand() *cobra.Command {
 	config.AddImmichFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
 	config.AddDatabaseFlags(cmd.Flags())
+	config.AddFolderFlags(cmd.Flags())
 	config.AddRunFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: dry run)")
 	cmd.Flags().BoolVar(&fixCovers, "fix-covers", false,
 		"also reset the cover of stacks whose files match but whose cover differs")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
-			names, err := domain.NewNames(s.Grouping.NamePatterns)
+			names, err := namesOf(s)
 			if err != nil {
-				return fmt.Errorf("%w: grouping.name-patterns: %w", errUsage, err)
+				return err
 			}
 			// The scan changes the working folder.
 			if s.JournalDir, err = filepath.Abs(s.JournalDir); err != nil {
@@ -115,6 +117,7 @@ func (p *program) runCommand() *cobra.Command {
 				PathPrefix: s.Library.PathPrefix,
 				LibraryID:  s.Library.ID,
 				Rules:      domain.Rules{Gap: s.Grouping.Gap.Seconds()},
+				Covers:     coverRules(s.Cover),
 				Names:      names,
 				Show:       s.Output.Show,
 				Apply:      apply,
@@ -177,6 +180,7 @@ func (p *program) scanCommand() *cobra.Command {
 	config.AddCommonFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
 	config.AddDatabaseFlags(cmd.Flags())
+	config.AddFolderFlags(cmd.Flags())
 	config.AddScanFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&verify, "verify", false, "read every file, to find changes that kept the size and date")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -188,6 +192,59 @@ func (p *program) scanCommand() *cobra.Command {
 		})
 	}
 	return cmd
+}
+
+// outdatedCommand lists what a newer version of DxO PureRAW could improve.
+func (p *program) outdatedCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "outdated <version>",
+		Short:   "List the shots whose newest DxO PureRAW file is older than a version",
+		Example: "  immich-stacker outdated 6",
+		Args:    cobra.ExactArgs(1),
+	}
+	config.AddCommonFlags(cmd.Flags())
+	config.AddScopeFlags(cmd.Flags())
+	config.AddDatabaseFlags(cmd.Flags())
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		version, err := strconv.Atoi(args[0])
+		if err != nil || version < 1 {
+			return fmt.Errorf("the version must be a whole number such as 6, not %q", args[0])
+		}
+		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			names, err := namesOf(s)
+			if err != nil {
+				return err
+			}
+			scope, err := s.Library.Scope()
+			if err != nil {
+				return fmt.Errorf("%w: %w", errUsage, err)
+			}
+			store, err := openStore(ctx, s)
+			if err != nil {
+				return err
+			}
+			defer store.Close()
+			return app.Lister{Store: store, Names: names, Report: report}.Outdated(ctx, scope, version)
+		})
+	}
+	return cmd
+}
+
+func coverRules(c config.Cover) domain.CoverRules {
+	return domain.CoverRules{
+		Rating:       c.Rating,
+		SkipRejected: c.SkipRejected,
+		FormatFirst:  c.Prefer == config.PreferFormat,
+		Formats:      c.Formats,
+	}
+}
+
+func namesOf(s config.Settings) (domain.Names, error) {
+	names, err := domain.NewNames(s.Grouping.NamePatterns)
+	if err != nil {
+		return names, fmt.Errorf("%w: grouping.name-patterns: %w", errUsage, err)
+	}
+	return names, nil
 }
 
 // withScanner opens the database and the photo folder for the work, and leaves the working folder.

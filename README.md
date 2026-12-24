@@ -15,11 +15,11 @@ It creates and regroups **stacks only**. It never deletes, moves or edits a phot
   taken moments apart. A bracket repeated back to back becomes one stack per bracket.
 
 Cover, best first: export marked `final`, other export (JXL/JPEG/TIFF/HEIC/PNG), merged
-DNG (HDR/pano), DxO DNG, camera DNG, in-camera JPEG, camera RAW. In a bracket the frame
-nearest the middle exposure wins.
+DNG (HDR/pano), DxO DNG, camera DNG, in-camera JPEG, camera RAW. In a bracket, the frame with the
+best rating wins, or else the one nearest the middle exposure. Rejected photos are avoided. Ratings
+need a [scan](#scan-the-photo-files).
 
-The file-naming scheme is currently fixed in the code; files that do not follow it are
-left alone. [docs/grouping.md](docs/grouping.md) has the exact rules and known limits.
+Files whose names follow none of the patterns are left alone. You can set your own patterns. [docs/grouping.md](docs/grouping.md) has the exact rules and known limits.
 
 ## Run
 
@@ -45,7 +45,7 @@ go build -o bin/immich-stacker ./cmd/immich-stacker
 bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/immich/api-key
 ```
 
-The commands are `run`, `undo` and `scan`; `immich-stacker run --help` lists the options.
+The commands are `run`, `undo`, `scan` and `outdated`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
 image); `immich-stacker undo <journal>` reverses that run. To go back over several runs, undo the
@@ -104,5 +104,4 @@ the spell check) and the PostgreSQL programs, from which it starts a temporary s
 
 ## Status
 
-Tested against Immich v4.0.0. Planned: use ratings for the choice of covers, split stacks that are
-too large, and a scheduled mode for running beside Immich.
+Tested against Immich v4.0.0. Planned: split stacks that are too large, and a scheduled mode for running beside Immich.

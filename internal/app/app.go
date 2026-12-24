@@ -7,6 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -35,6 +36,7 @@ type Options struct {
 	LibraryID  string // only assets of this library
 	Names      domain.Names
 	Rules      domain.Rules
+	Covers     domain.CoverRules
 	Scan       ScanOptions // only with a Scanner
 	Show       int         // number of stacks to list
 	Apply      bool
@@ -53,17 +55,34 @@ type Service struct {
 // tagsByPath are the tags of the files by their path inside the photo folder.
 type tagsByPath map[string]map[string]jsontext.Value
 
-// sidecar returns the tags of the XMP file that belongs to a photo, or nil. Lightroom replaces the
-// extension of the photo, and other programs add one.
+// sidecar returns the tags of the XMP files that belong to a photo. Lightroom replaces the extension
+// of a RAW file, and writes into files of other formats. Other programs add an extension, which says
+// more exactly what the file belongs to.
 func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
-	for _, name := range []string{strings.TrimSuffix(photo, path.Ext(photo)), photo} {
-		for _, extension := range []string{".xmp", ".XMP"} {
-			if tags, ok := t[name+extension]; ok {
-				return tags
-			}
+	names := []string{photo}
+	if domain.IsRaw(photo) {
+		names = []string{strings.TrimSuffix(photo, path.Ext(photo)), photo}
+	}
+	all := map[string]jsontext.Value{}
+	for _, name := range names {
+		maps.Copy(all, t[sidecarKey(name)])
+	}
+	return all
+}
+
+// sidecarKey is the same for all ways to write the name of a sidecar, as in A.RW2.xmp and a.rw2.XMP. A
+// real path has no such prefix.
+func sidecarKey(photo string) string { return "sidecar/" + strings.ToLower(photo) }
+
+// indexSidecars adds the sidecars under their key. If two differ only by letter case, the first one in
+// the order of the paths counts.
+func (t tagsByPath) indexSidecars() {
+	for _, file := range slices.Sorted(maps.Keys(t)) {
+		photo, isSidecar := strings.CutSuffix(strings.ToLower(file), ".xmp")
+		if _, exists := t[sidecarKey(photo)]; isSidecar && !exists {
+			t[sidecarKey(photo)] = t[file]
 		}
 	}
-	return nil
 }
 
 // Run plans the stacks and reports the plan. It changes the library only with Apply. With a
@@ -86,6 +105,7 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	for _, file := range unread {
 		delete(tags, file) // from before the file changed
 	}
+	tagsByPath(tags).indexSidecars()
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}
@@ -109,7 +129,7 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	}
 	domain.AssignStacks(assets, stacks)
 	grouping := domain.BuildGroups(assets, options.Rules)
-	actions := domain.Plan(grouping.Groups, stacks, options.FixCovers)
+	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
 	s.Report.planned(plan{
 		assets: len(assets), grouping: grouping, actions: actions, show: options.Show, tagged: options.Rules.CameraTags,
 	})
@@ -148,7 +168,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 		asset := domain.NewAsset(src, options.Root, options.Names)
 		if file, inside := strings.CutPrefix(src.Path, root); inside {
 			if found, ok := tags[file]; ok {
-				asset.Capture = domain.NewCapture(found, tags.sidecar(file))
+				asset.SetCapture(domain.NewCapture(found, tags.sidecar(file)))
 			}
 		}
 		assets = append(assets, asset)

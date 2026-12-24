@@ -104,6 +104,12 @@ func TestRunWithADatabase(t *testing.T) {
 			writeFile(t, string(plain), mount, immichtest.Album, photo.Name)
 		}
 	}
+	// The third frame has a sidecar with four stars.
+	stars, err := os.ReadFile("../../internal/adapters/exif/testdata/sidecar.xmp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, string(stars), mount, immichtest.Album, "20210906-120002-P1000002.jpg.xmp")
 	web := httptest.NewServer(immichtest.New(assets, nil))
 	defer web.Close()
 	config := filepath.Join(home, "config.yaml")
@@ -116,7 +122,7 @@ func TestRunWithADatabase(t *testing.T) {
 		t.Fatalf("%v\n%s", err, got)
 	}
 	for _, want := range []string{
-		"new                  3\n", "stack sizes          3: 1\n", "files without tags   1 ", "applied: create: 1; 0 failed\n",
+		"new                  4\n", "cover: 20210906-120002-P1000002.jpg", "stack sizes          3: 1\n", "files without tags   1 ", "applied: create: 1; 0 failed\n",
 	} {
 		if !strings.Contains(string(got), want) {
 			t.Errorf("output lacks %q:\n%s", want, got)
@@ -125,6 +131,43 @@ func TestRunWithADatabase(t *testing.T) {
 	// The scan leaves the working folder, but the journal belongs into the one of the call.
 	if journals, err := filepath.Glob(filepath.Join(home, "journals", "*.jsonl")); err != nil || len(journals) != 1 {
 		t.Errorf("journals = %q, %v", journals, err)
+	}
+}
+
+func TestOutdated(t *testing.T) {
+	t.Parallel()
+	url, mount := postgrestest.Database(t), t.TempDir()
+	photo, err := os.ReadFile("../../internal/adapters/exif/testdata/plain.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const album = "2021/2021-06-06 - Lake"
+	for _, name := range []string{"20210906-120000-P1000001-DxO.dng", "20210906-120100-P1000002-DxO.dng"} {
+		writeFile(t, string(photo), mount, album, name)
+	}
+	access := []string{"--database-url", url, "--path-prefix", "/mnt/photos/2021/"}
+	outdated := append([]string{"outdated", "6"}, access...)
+	if got := output(t, outdated...); !strings.Contains(got, "run scan first") || !strings.Contains(got, "exit code 1") {
+		t.Errorf("output before the scan:\n%s", got)
+	}
+	if got := output(t, append([]string{"scan", "--mount", mount}, access...)...); !strings.Contains(got, "exit code 0") {
+		t.Fatalf("scan:\n%s", got)
+	}
+	conn, err := pgx.Connect(t.Context(), url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close(t.Context()) }()
+	if _, err := conn.Exec(t.Context(), `
+		UPDATE file_tags SET tags = tags || jsonb_build_object('IFD0:Software',
+			CASE WHEN path LIKE '%P1000001%' THEN 'DxO PureRAW 3' ELSE 'DxO PureRAW 6' END)
+		FROM file WHERE file.id = file_id`); err != nil {
+		t.Fatal(err)
+	}
+	want := "PureRAW 3  no RAW file for " + album + "/20210906-120000-P1000001-DxO.dng\n" +
+		"older than PureRAW 6  1\n--- errors\n--- exit code 0\n"
+	if got := output(t, outdated...); got != want {
+		t.Errorf("output:\n%s\nwant:\n%s", got, want)
 	}
 }
 
