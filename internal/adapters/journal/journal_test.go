@@ -78,10 +78,32 @@ func TestReadErrors(t *testing.T) {
 		t.Error("no error for a missing file")
 	}
 	file := filepath.Join(t.TempDir(), "bad.jsonl")
-	if err := os.WriteFile(file, []byte("{\"action\":\"create\"}\n{\"act"), 0o600); err != nil {
+	if err := os.WriteFile(file, []byte("{\"action\":\"create\"}\n{\"act\n{\"action\":\"create\"}\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Read(file); err == nil || !strings.Contains(err.Error(), "line 2") {
 		t.Errorf("error = %v, want it to name line 2", err)
+	}
+}
+
+// A power failure or a full disk can cut off the last line.
+func TestReadIncompleteLastLine(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "cut.jsonl")
+	const line = `{"action":"create","created":"new1"}`
+	for length := range len(line) {
+		if err := os.WriteFile(file, []byte(line+"\n"+line[:length]), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := Read(file); err != nil || len(got) != 1 {
+			t.Errorf("%d characters of the last line: %+v, %v", length, got, err)
+		}
+	}
+	// Only the end of the line is missing.
+	if err := os.WriteFile(file, []byte(line), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Read(file); err != nil || len(got) != 1 {
+		t.Errorf("complete line without an end: %+v, %v", got, err)
 	}
 }

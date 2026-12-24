@@ -1,8 +1,8 @@
 assets in scope      794
 intended stacks      229  covering 709 assets; 85 singles
 stack sizes          2: 101, 3: 53, 4: 47, 5: 19, 6: 5, 7: 1, 8: 1, 9: 1, 11: 1
-cover by kind        camera JPEG: 8, export: 116, final export: 45, camera DNG: 21, camera RAW: 19, merged DNG: 12, DxO DNG: 8
-plan                 regroup: 32, create: 119, ok: 30, cover-differs: 48
+cover by kind        export: 116, final export: 45, camera DNG: 21, camera RAW: 19, merged DNG: 12, DxO DNG: 8, camera JPEG: 8
+plan                 create: 119, regroup: 32, ok: 30, cover-differs: 48
 unmatched file names 0 (left alone)
 shots in >1 album    0 (reported, not merged)
   [regroup] 11 files, cover: 20210906-080709-P1346-x.png
@@ -44,13 +44,13 @@ shots in >1 album    0 (reported, not merged)
       * EV   ?    export        20210906-080528-P1267-y.jxl
         EV   ?    camera JPEG   20210906-080528-P1267.jpg
         EV   ?    camera RAW    20210906-080528-P1267.rw2
-  [create] 6 files, cover: 20210906-080101-IMG_1054_final.tif
-        EV  9.61  DxO DNG       20210906-080101-IMG_1054-DxO.dng
-        EV  9.61  export        20210906-080101-IMG_1054-x.png
-        EV  9.61  export        20210906-080101-IMG_1054-é.heic
-        EV  9.61  camera RAW    20210906-080101-IMG_1054.rw2
-        EV  9.61  other         20210906-080101-IMG_1054.webp
-      * EV  9.61  final export  20210906-080101-IMG_1054_final.tif
+  [regroup] 6 files, cover: 20210906-080033-P1028_final.tif
+        EV 10.61  export        20210906-080033-P1028-x.png
+        EV 10.61  camera RAW    20210906-080033-P1028.rw2
+      * EV 10.61  final export  20210906-080033-P1028_final.tif
+        EV  9.61  merged DNG    20210906-080034-P1029-HDR.dng
+        EV  9.61  camera JPEG   20210906-080034-P1029.jpg
+        EV  9.61  camera RAW    20210906-080034-P1029.rw2
   [regroup] 6 files, cover: 20210906-080352-P1197_final.tif
         EV  2.97  export        20210906-080352-P1197-y.jxl
         EV  2.97  camera RAW    20210906-080352-P1197.rw2
@@ -65,13 +65,6 @@ shots in >1 album    0 (reported, not merged)
       * EV  9.61  export        20210906-080525-P1264-y.jxl
         EV  9.61  camera JPEG   20210906-080525-P1264.jpg
         EV  9.61  camera RAW    20210906-080525-P1264.rw2
-  [regroup] 6 files, cover: 20210906-080033-P1028_final.tif
-        EV 10.61  export        20210906-080033-P1028-x.png
-        EV 10.61  camera RAW    20210906-080033-P1028.rw2
-      * EV 10.61  final export  20210906-080033-P1028_final.tif
-        EV  9.61  merged DNG    20210906-080034-P1029-HDR.dng
-        EV  9.61  camera JPEG   20210906-080034-P1029.jpg
-        EV  9.61  camera RAW    20210906-080034-P1029.rw2
   [regroup] 6 files, cover: 20210906-080728-P1363_final.tif
         EV 11.61  camera DNG    20210906-080728-P1363.dng
         EV 11.61  camera JPEG   20210906-080728-P1363.jpg
@@ -79,220 +72,287 @@ shots in >1 album    0 (reported, not merged)
       * EV 11.61  final export  20210906-080728-P1363_final.tif
         EV 10.94  DxO DNG       20210906-080730-P1364-DxO.dng
         EV 10.94  camera RAW    20210906-080730-P1364.rw2
-  [regroup] 5 files, cover: 20210906-080540-P1278-é.heic
-        EV  4.97  merged DNG    20210906-080539-P1277-HDR.dng
-        EV  4.97  export        20210906-080539-P1277-é.heic
-        EV  4.97  camera RAW    20210906-080539-P1277.rw2
-      * EV 10.61  export        20210906-080540-P1278-é.heic
-        EV 10.61  export        20210906-080540-P1278.jpg
-  [regroup] 5 files, cover: 20210906-080923-P1452-x.jxl
-      * EV 11.61  export        20210906-080923-P1452-x.jxl
-        EV 11.61  camera RAW    20210906-080923-P1452.rw2
-        EV 10.29  export        20210906-080923-P1453-é.heic
-        EV 10.29  camera JPEG   20210906-080923-P1453.jpg
-        EV 10.29  camera RAW    20210906-080923-P1453.rw2
-  [create] 5 files, cover: 20210906-080918-IMG_1448_final.tif
-        EV  2.97  merged DNG    20210906-080918-IMG_1448-HDR.dng
-        EV  2.97  export        20210906-080918-IMG_1448-x.jxl
-        EV  2.97  camera JPEG   20210906-080918-IMG_1448.jpg
-        EV  2.97  camera RAW    20210906-080918-IMG_1448.rw2
-      * EV  2.97  final export  20210906-080918-IMG_1448_final.tif
-  [regroup] 5 files, cover: 20210906-080430-P1226-y.jxl
-        EV 12.61  camera JPEG   20210906-080429-P1225.jpg
-        EV 12.61  camera RAW    20210906-080429-P1225.rw2
-        EV 10.61  export        20210906-080430-P1226-x.png
-      * EV 10.61  export        20210906-080430-P1226-y.jxl
-        EV 10.61  camera RAW    20210906-080430-P1226.rw2
+  [create] 6 files, cover: 20210906-080101-IMG_1054_final.tif
+        EV  9.61  DxO DNG       20210906-080101-IMG_1054-DxO.dng
+        EV  9.61  export        20210906-080101-IMG_1054-x.png
+        EV  9.61  export        20210906-080101-IMG_1054-é.heic
+        EV  9.61  camera RAW    20210906-080101-IMG_1054.rw2
+        EV  9.61  other         20210906-080101-IMG_1054.webp
+      * EV  9.61  final export  20210906-080101-IMG_1054_final.tif
   [regroup] 5 files, cover: 20210906-080002-IMG_1003_final.tif
         EV 10.94  DxO DNG       20210906-080002-IMG_1003-DxO.dng
         EV 10.94  camera RAW    20210906-080002-IMG_1003.rw2
       * EV 10.94  final export  20210906-080002-IMG_1003_final.tif
         EV 10.61  camera DNG    20210906-080003-IMG_1004.dng
         EV 10.61  camera RAW    20210906-080003-IMG_1004.rw2
-  [regroup] 5 files, cover: 20210906-080431-P1227-y.jxl
-      * EV 12.61  export        20210906-080431-P1227-y.jxl
-        EV 12.61  camera RAW    20210906-080431-P1227.rw2
-        EV  8.61  export        20210906-080431-P1228-x.jxl
-        EV  8.61  export        20210906-080431-P1228-x.png
-        EV  8.61  camera RAW    20210906-080431-P1228.rw2
-  [regroup] 5 files, cover: 20210906-080657-P1339-x.png
-        EV 10.29  camera JPEG   20210906-080655-P1338.jpg
-        EV 10.29  camera RAW    20210906-080655-P1338.rw2
-        EV   ?    DxO DNG       20210906-080657-P1339-DxO.dng
-      * EV   ?    export        20210906-080657-P1339-x.png
-        EV 11.61  camera RAW    20210906-080659-P1340.rw2
-  [cover-differs] 5 files, cover: 20210906-080926-P1458-y.jxl
-        EV 10.94  merged DNG    20210906-080926-P1458-HDR.dng
-        EV 10.94  export        20210906-080926-P1458-x.jxl
-      * EV 10.94  export        20210906-080926-P1458-y.jxl
-        EV 10.94  camera RAW    20210906-080926-P1458.rw2
-        EV 10.94  other         20210906-080926-P1458.webp
-  [regroup] 5 files, cover: 20210906-080140-P1092-x.png
-      * EV 11.61  export        20210906-080140-P1092-x.png
-        EV 11.61  camera RAW    20210906-080140-P1092.rw2
-        EV 10.94  camera DNG    20210906-080142-P1093.dng
-        EV 10.94  camera JPEG   20210906-080142-P1093.jpg
-        EV 10.94  camera RAW    20210906-080142-P1093.rw2
-  [regroup] 5 files, cover: 20210906-080337-IMG_1184_final.tif
-        EV  9.61  export        20210906-080337-IMG_1184-x.png
-        EV  9.61  camera RAW    20210906-080337-IMG_1184.rw2
-      * EV  9.61  final export  20210906-080337-IMG_1184_final.tif
-        EV 10.29  export        20210906-080338-IMG_1185-y.jxl
-        EV 10.29  camera RAW    20210906-080338-IMG_1185.rw2
-  [regroup] 5 files, cover: 20210906-080743-P1375-x.jxl
-      * EV 10.29  export        20210906-080743-P1375-x.jxl
-        EV 10.29  camera RAW    20210906-080743-P1375.rw2
-        EV 12.61  DxO DNG       20210906-080745-P1376-DxO.dng
-        EV 12.61  camera RAW    20210906-080745-P1376.rw2
-        EV  4.97  camera RAW    20210906-080746-P1377.rw2
-  [cover-differs] 5 files, cover: 20210906-080712-P1350-x.jxl
-        EV 10.94  DxO DNG       20210906-080712-P1350-DxO.dng
-      * EV 10.94  export        20210906-080712-P1350-x.jxl
-        EV 10.94  export        20210906-080712-P1350-y.jxl
-        EV 10.94  camera JPEG   20210906-080712-P1350.jpg
-        EV 10.94  camera RAW    20210906-080712-P1350.rw2
-  [create] 5 files, cover: 20210906-080902-P1436_final.tif
-        EV 12.61  export        20210906-080902-P1436-x.jxl
-        EV 12.61  export        20210906-080902-P1436-x.png
-        EV 12.61  export        20210906-080902-P1436-é.heic
-        EV 12.61  camera RAW    20210906-080902-P1436.rw2
-      * EV 12.61  final export  20210906-080902-P1436_final.tif
   [regroup] 5 files, cover: 20210906-080125-P1078_final.tif
         EV  8.61  export        20210906-080124-P1077-x.jxl
         EV  8.61  camera JPEG   20210906-080124-P1077.jpg
         EV  8.61  camera RAW    20210906-080124-P1077.rw2
         EV  4.97  camera RAW    20210906-080125-P1078.rw2
       * EV  4.97  final export  20210906-080125-P1078_final.tif
+  [regroup] 5 files, cover: 20210906-080140-P1092-x.png
+      * EV 11.61  export        20210906-080140-P1092-x.png
+        EV 11.61  camera RAW    20210906-080140-P1092.rw2
+        EV 10.94  camera DNG    20210906-080142-P1093.dng
+        EV 10.94  camera JPEG   20210906-080142-P1093.jpg
+        EV 10.94  camera RAW    20210906-080142-P1093.rw2
   [create] 5 files, cover: 20210906-080302-P1155_final.tif
         EV  4.97  export        20210906-080301-P1154-x.jxl
         EV  4.97  export        20210906-080301-P1154-x.png
         EV  4.97  camera RAW    20210906-080301-P1154.rw2
         EV  4.97  camera RAW    20210906-080302-P1155.rw2
       * EV  4.97  final export  20210906-080302-P1155_final.tif
-  [regroup] 5 files, cover: 20210906-080701-IMG_1341-y.jxl
-        EV  8.61  merged DNG    20210906-080701-IMG_1341-HDR.dng
-      * EV  8.61  export        20210906-080701-IMG_1341-y.jxl
-        EV  8.61  camera RAW    20210906-080701-IMG_1341.rw2
-        EV   ?    export        20210906-080701-IMG_1342-y.jxl
-        EV   ?    camera RAW    20210906-080701-IMG_1342.rw2
   [create] 5 files, cover: 20210906-080320-P1170-y.jxl
       * EV 10.29  export        20210906-080320-P1170-y.jxl
         EV 10.29  camera RAW    20210906-080320-P1170.rw2
         EV   ?    DxO DNG       20210906-080321-P1171-DxO.dng
         EV   ?    export        20210906-080321-P1171-é.heic
         EV   ?    camera RAW    20210906-080321-P1171.rw2
+  [regroup] 5 files, cover: 20210906-080337-IMG_1184_final.tif
+        EV  9.61  export        20210906-080337-IMG_1184-x.png
+        EV  9.61  camera RAW    20210906-080337-IMG_1184.rw2
+      * EV  9.61  final export  20210906-080337-IMG_1184_final.tif
+        EV 10.29  export        20210906-080338-IMG_1185-y.jxl
+        EV 10.29  camera RAW    20210906-080338-IMG_1185.rw2
   [regroup] 5 files, cover: 20210906-080424-P1220_final.tif
         EV  9.61  camera DNG    20210906-080424-P1219.dng
         EV  9.61  camera RAW    20210906-080424-P1219.rw2
         EV   ?    export        20210906-080424-P1220-y.jxl
         EV   ?    camera RAW    20210906-080424-P1220.rw2
       * EV   ?    final export  20210906-080424-P1220_final.tif
+  [regroup] 5 files, cover: 20210906-080430-P1226-y.jxl
+        EV 12.61  camera JPEG   20210906-080429-P1225.jpg
+        EV 12.61  camera RAW    20210906-080429-P1225.rw2
+        EV 10.61  export        20210906-080430-P1226-x.png
+      * EV 10.61  export        20210906-080430-P1226-y.jxl
+        EV 10.61  camera RAW    20210906-080430-P1226.rw2
+  [regroup] 5 files, cover: 20210906-080431-P1227-y.jxl
+      * EV 12.61  export        20210906-080431-P1227-y.jxl
+        EV 12.61  camera RAW    20210906-080431-P1227.rw2
+        EV  8.61  export        20210906-080431-P1228-x.jxl
+        EV  8.61  export        20210906-080431-P1228-x.png
+        EV  8.61  camera RAW    20210906-080431-P1228.rw2
+  [regroup] 5 files, cover: 20210906-080540-P1278-é.heic
+        EV  4.97  merged DNG    20210906-080539-P1277-HDR.dng
+        EV  4.97  export        20210906-080539-P1277-é.heic
+        EV  4.97  camera RAW    20210906-080539-P1277.rw2
+      * EV 10.61  export        20210906-080540-P1278-é.heic
+        EV 10.61  export        20210906-080540-P1278.jpg
   [create] 5 files, cover: 20210906-080625-P1314_final.tif
         EV  4.97  DxO DNG       20210906-080624-P1313-DxO.dng
         EV  4.97  camera RAW    20210906-080624-P1313.rw2
         EV   ?    camera RAW    20210906-080625-P1314.rw2
       * EV   ?    final export  20210906-080625-P1314_final.tif
         EV 11.61  DxO DNG       20210906-080625-P1315-DxO.dng
-  [regroup] 4 files, cover: 20210906-080325-P1175.jpg
-        EV   ?    camera RAW    20210906-080323-P1173.rw2
-        EV  9.61  camera RAW    20210906-080324-P1174.rw2
-      * EV 12.61  camera JPEG   20210906-080325-P1175.jpg
-        EV 12.61  camera RAW    20210906-080325-P1175.rw2
-  [create] 4 files, cover: 20210906-080843-P1419-x.png
-        EV   ?    camera RAW    20210906-080842-P1418.rw2
-        EV   ?    export        20210906-080843-P1419-x.jxl
-      * EV   ?    export        20210906-080843-P1419-x.png
-        EV   ?    camera RAW    20210906-080843-P1419.rw2
-  [create] 4 files, cover: 20210906-080123-IMG_1076-x.png
-        EV 10.29  DxO DNG       20210906-080123-IMG_1076-DxO.dng
-      * EV 10.29  export        20210906-080123-IMG_1076-x.png
-        EV 10.29  camera JPEG   20210906-080123-IMG_1076.jpg
-        EV 10.29  camera RAW    20210906-080123-IMG_1076.rw2
-  [regroup] 4 files, cover: 20210906-080407-P1208.dng
-        EV 10.61  camera RAW    20210906-080407-P1207.rw2
-        EV 10.61  other         20210906-080407-P1207.webp
-      * EV  8.61  camera DNG    20210906-080407-P1208.dng
-        EV  8.61  camera RAW    20210906-080407-P1208.rw2
-  [create] 4 files, cover: 20210906-080154-IMG_1099_final.tif
-        EV 10.94  DxO DNG       20210906-080154-IMG_1099-DxO.dng
-        EV 10.94  camera DNG    20210906-080154-IMG_1099.dng
-        EV 10.94  camera RAW    20210906-080154-IMG_1099.rw2
-      * EV 10.94  final export  20210906-080154-IMG_1099_final.tif
-  [cover-differs] 4 files, cover: 20210906-080644-P1328-y.jxl
-        EV   ?    DxO DNG       20210906-080644-P1328-DxO.dng
-        EV   ?    export        20210906-080644-P1328-x.jxl
-      * EV   ?    export        20210906-080644-P1328-y.jxl
-        EV   ?    camera RAW    20210906-080644-P1328.rw2
-  [regroup] 4 files, cover: 20210906-080715-P1355-y.jxl
-        EV  4.97  export        20210906-080715-P1354-x.jxl
-        EV  4.97  camera RAW    20210906-080715-P1354.rw2
-      * EV 10.61  export        20210906-080715-P1355-y.jxl
-        EV 10.61  camera RAW    20210906-080715-P1355.rw2
-  [regroup] 4 files, cover: 20210906-080514-P1258-é.heic
-        EV  9.61  camera RAW    20210906-080514-P1257.rw2
-        EV  4.97  export        20210906-080514-P1258-x.png
-      * EV  4.97  export        20210906-080514-P1258-é.heic
-        EV  4.97  camera RAW    20210906-080514-P1258.rw2
-  [create] 4 files, cover: 20210906-080249-P1141-y.jxl
-      * EV 10.61  export        20210906-080249-P1141-y.jxl
-        EV  9.61  DxO DNG       20210906-080250-P1142-DxO.dng
-        EV  9.61  camera JPEG   20210906-080250-P1142.jpg
-        EV  9.61  camera RAW    20210906-080250-P1142.rw2
-  [create] 4 files, cover: 20210906-080422-P1217-x.jxl
-        EV 10.94  merged DNG    20210906-080422-P1217-HDR.dng
-      * EV 10.94  export        20210906-080422-P1217-x.jxl
-        EV 10.94  camera JPEG   20210906-080422-P1217.jpg
-        EV 10.94  camera RAW    20210906-080422-P1217.rw2
-  [ok] 4 files, cover: 20210906-080759-P1386_final.tif
-        EV 10.94  export        20210906-080759-P1386-y.jxl
-        EV 10.94  camera JPEG   20210906-080759-P1386.jpg
-        EV 10.94  camera RAW    20210906-080759-P1386.rw2
-      * EV 10.94  final export  20210906-080759-P1386_final.tif
-  [create] 4 files, cover: 20210906-080258-P1152_final.tif
-        EV  2.97  camera JPEG   20210906-080258-P1152.jpg
-        EV  2.97  camera RAW    20210906-080258-P1152.rw2
-      * EV  2.97  final export  20210906-080258-P1152_final.tif
-        EV   ?    camera RAW    20210906-080259-P1153.rw2
-  [create] 4 files, cover: 20210906-080113-P1068-x.png
-      * EV 11.61  export        20210906-080113-P1068-x.png
-        EV 11.61  camera RAW    20210906-080113-P1068.rw2
-        EV  9.61  merged DNG    20210906-080114-P1069-HDR.dng
-        EV  9.61  camera RAW    20210906-080114-P1069.rw2
-  [create] 4 files, cover: 20210906-080016-P1014-x.png
-        EV  9.61  camera RAW    20210906-080015-P1013.rw2
-        EV 10.94  DxO DNG       20210906-080016-P1014-DxO.dng
-      * EV 10.94  export        20210906-080016-P1014-x.png
-        EV 10.94  camera RAW    20210906-080016-P1014.rw2
-  [create] 4 files, cover: 20210906-080551-P1287_final.tif
-        EV  9.61  camera DNG    20210906-080551-P1287.dng
-        EV  9.61  camera RAW    20210906-080551-P1287.rw2
-        EV  9.61  other         20210906-080551-P1287.webp
-      * EV  9.61  final export  20210906-080551-P1287_final.tif
-  [create] 4 files, cover: 20210906-080751-P1381-y.jxl
-      * EV  9.61  export        20210906-080751-P1381-y.jxl
-        EV  9.61  export        20210906-080751-P1381-é.heic
-        EV  9.61  camera RAW    20210906-080751-P1381.rw2
-        EV  9.61  other         20210906-080751-P1381.webp
+  [regroup] 5 files, cover: 20210906-080657-P1339-x.png
+        EV 10.29  camera JPEG   20210906-080655-P1338.jpg
+        EV 10.29  camera RAW    20210906-080655-P1338.rw2
+        EV   ?    DxO DNG       20210906-080657-P1339-DxO.dng
+      * EV   ?    export        20210906-080657-P1339-x.png
+        EV 11.61  camera RAW    20210906-080659-P1340.rw2
+  [regroup] 5 files, cover: 20210906-080701-IMG_1341-y.jxl
+        EV  8.61  merged DNG    20210906-080701-IMG_1341-HDR.dng
+      * EV  8.61  export        20210906-080701-IMG_1341-y.jxl
+        EV  8.61  camera RAW    20210906-080701-IMG_1341.rw2
+        EV   ?    export        20210906-080701-IMG_1342-y.jxl
+        EV   ?    camera RAW    20210906-080701-IMG_1342.rw2
+  [cover-differs] 5 files, cover: 20210906-080712-P1350-x.jxl
+        EV 10.94  DxO DNG       20210906-080712-P1350-DxO.dng
+      * EV 10.94  export        20210906-080712-P1350-x.jxl
+        EV 10.94  export        20210906-080712-P1350-y.jxl
+        EV 10.94  camera JPEG   20210906-080712-P1350.jpg
+        EV 10.94  camera RAW    20210906-080712-P1350.rw2
+  [regroup] 5 files, cover: 20210906-080743-P1375-x.jxl
+      * EV 10.29  export        20210906-080743-P1375-x.jxl
+        EV 10.29  camera RAW    20210906-080743-P1375.rw2
+        EV 12.61  DxO DNG       20210906-080745-P1376-DxO.dng
+        EV 12.61  camera RAW    20210906-080745-P1376.rw2
+        EV  4.97  camera RAW    20210906-080746-P1377.rw2
+  [create] 5 files, cover: 20210906-080902-P1436_final.tif
+        EV 12.61  export        20210906-080902-P1436-x.jxl
+        EV 12.61  export        20210906-080902-P1436-x.png
+        EV 12.61  export        20210906-080902-P1436-é.heic
+        EV 12.61  camera RAW    20210906-080902-P1436.rw2
+      * EV 12.61  final export  20210906-080902-P1436_final.tif
+  [regroup] 5 files, cover: 20210906-080923-P1452-x.jxl
+      * EV 11.61  export        20210906-080923-P1452-x.jxl
+        EV 11.61  camera RAW    20210906-080923-P1452.rw2
+        EV 10.29  export        20210906-080923-P1453-é.heic
+        EV 10.29  camera JPEG   20210906-080923-P1453.jpg
+        EV 10.29  camera RAW    20210906-080923-P1453.rw2
+  [cover-differs] 5 files, cover: 20210906-080926-P1458-y.jxl
+        EV 10.94  merged DNG    20210906-080926-P1458-HDR.dng
+        EV 10.94  export        20210906-080926-P1458-x.jxl
+      * EV 10.94  export        20210906-080926-P1458-y.jxl
+        EV 10.94  camera RAW    20210906-080926-P1458.rw2
+        EV 10.94  other         20210906-080926-P1458.webp
+  [create] 5 files, cover: 20210906-080918-IMG_1448_final.tif
+        EV  2.97  merged DNG    20210906-080918-IMG_1448-HDR.dng
+        EV  2.97  export        20210906-080918-IMG_1448-x.jxl
+        EV  2.97  camera JPEG   20210906-080918-IMG_1448.jpg
+        EV  2.97  camera RAW    20210906-080918-IMG_1448.rw2
+      * EV  2.97  final export  20210906-080918-IMG_1448_final.tif
   [create] 4 files, cover: 20210906-080015-P1012_final.tif
         EV  2.97  camera RAW    20210906-080014-P1011.rw2
         EV  2.97  other         20210906-080014-P1011.webp
         EV 11.61  camera RAW    20210906-080015-P1012.rw2
       * EV 11.61  final export  20210906-080015-P1012_final.tif
-  [create] 4 files, cover: 20210906-080503-P1253_final.tif
-        EV  9.61  export        20210906-080503-P1253-x.jxl
-        EV  9.61  camera JPEG   20210906-080503-P1253.jpg
-        EV  9.61  camera RAW    20210906-080503-P1253.rw2
-      * EV  9.61  final export  20210906-080503-P1253_final.tif
-  [cover-differs] 4 files, cover: 20210906-080808-P1392-y.jxl
-        EV   ?    merged DNG    20210906-080808-P1392-HDR.dng
-        EV   ?    export        20210906-080808-P1392-x.png
-      * EV   ?    export        20210906-080808-P1392-y.jxl
-        EV   ?    camera RAW    20210906-080808-P1392.rw2
+  [create] 4 files, cover: 20210906-080016-P1014-x.png
+        EV  9.61  camera RAW    20210906-080015-P1013.rw2
+        EV 10.94  DxO DNG       20210906-080016-P1014-DxO.dng
+      * EV 10.94  export        20210906-080016-P1014-x.png
+        EV 10.94  camera RAW    20210906-080016-P1014.rw2
+  [cover-differs] 4 files, cover: 20210906-080104-IMG_1060-é.heic
+        EV   ?    export        20210906-080104-IMG_1060-y.jxl
+      * EV   ?    export        20210906-080104-IMG_1060-é.heic
+        EV   ?    camera DNG    20210906-080104-IMG_1060.dng
+        EV   ?    camera RAW    20210906-080104-IMG_1060.rw2
+  [create] 4 files, cover: 20210906-080113-P1068-x.png
+      * EV 11.61  export        20210906-080113-P1068-x.png
+        EV 11.61  camera RAW    20210906-080113-P1068.rw2
+        EV  9.61  merged DNG    20210906-080114-P1069-HDR.dng
+        EV  9.61  camera RAW    20210906-080114-P1069.rw2
+  [create] 4 files, cover: 20210906-080117-P1072-é.heic
+        EV 10.61  DxO DNG       20210906-080117-P1072-DxO.dng
+        EV 10.61  export        20210906-080117-P1072-x.png
+      * EV 10.61  export        20210906-080117-P1072-é.heic
+        EV 10.61  camera RAW    20210906-080117-P1072.rw2
+  [create] 4 files, cover: 20210906-080123-IMG_1076-x.png
+        EV 10.29  DxO DNG       20210906-080123-IMG_1076-DxO.dng
+      * EV 10.29  export        20210906-080123-IMG_1076-x.png
+        EV 10.29  camera JPEG   20210906-080123-IMG_1076.jpg
+        EV 10.29  camera RAW    20210906-080123-IMG_1076.rw2
+  [create] 4 files, cover: 20210906-080128-P1081-HDR.dng
+        EV 10.29  camera RAW    20210906-080128-P1080.rw2
+      * EV   ?    merged DNG    20210906-080128-P1081-HDR.dng
+        EV   ?    camera RAW    20210906-080128-P1081.rw2
+        EV  9.61  camera RAW    20210906-080128-P1082.rw2
+  [create] 4 files, cover: 20210906-080215-P1117-y.jxl
+        EV  2.97  merged DNG    20210906-080215-P1117-HDR.dng
+      * EV  2.97  export        20210906-080215-P1117-y.jxl
+        EV  2.97  camera RAW    20210906-080215-P1117.rw2
+        EV  9.61  camera RAW    20210906-080216-P1118.rw2
+  [regroup] 4 files, cover: 20210906-080238-P1132-x.png
+      * EV  8.61  export        20210906-080238-P1132-x.png
+        EV  8.61  camera RAW    20210906-080238-P1132.rw2
+        EV 10.29  export        20210906-080240-P1133-x.png
+        EV 10.29  camera RAW    20210906-080240-P1133.rw2
+  [cover-differs] 4 files, cover: 20210906-080255-IMG_1147-é.heic
+        EV 12.61  export        20210906-080255-IMG_1147-x.png
+        EV 12.61  export        20210906-080255-IMG_1147-y.jxl
+      * EV 12.61  export        20210906-080255-IMG_1147-é.heic
+        EV 12.61  camera RAW    20210906-080255-IMG_1147.rw2
+  [create] 4 files, cover: 20210906-080258-P1152_final.tif
+        EV  2.97  camera JPEG   20210906-080258-P1152.jpg
+        EV  2.97  camera RAW    20210906-080258-P1152.rw2
+      * EV  2.97  final export  20210906-080258-P1152_final.tif
+        EV   ?    camera RAW    20210906-080259-P1153.rw2
+  [create] 4 files, cover: 20210906-080316-P1166-é.heic
+        EV  8.61  export        20210906-080316-P1166-x.jxl
+      * EV  8.61  export        20210906-080316-P1166-é.heic
+        EV  8.61  camera JPEG   20210906-080316-P1166.jpg
+        EV  8.61  camera RAW    20210906-080316-P1166.rw2
+  [regroup] 4 files, cover: 20210906-080325-P1175.jpg
+        EV   ?    camera RAW    20210906-080323-P1173.rw2
+        EV  9.61  camera RAW    20210906-080324-P1174.rw2
+      * EV 12.61  camera JPEG   20210906-080325-P1175.jpg
+        EV 12.61  camera RAW    20210906-080325-P1175.rw2
+  [cover-differs] 4 files, cover: 20210906-080331-P1180-é.heic
+        EV 10.61  merged DNG    20210906-080331-P1180-HDR.dng
+      * EV 10.61  export        20210906-080331-P1180-é.heic
+        EV 10.61  camera RAW    20210906-080331-P1180.rw2
+        EV 10.61  other         20210906-080331-P1180.webp
   [create] 4 files, cover: 20210906-080405-P1205-y.jxl
         EV 12.61  DxO DNG       20210906-080403-P1204-DxO.dng
         EV 12.61  camera RAW    20210906-080403-P1204.rw2
       * EV  8.61  export        20210906-080405-P1205-y.jxl
         EV  8.61  camera RAW    20210906-080405-P1205.rw2
+  [regroup] 4 files, cover: 20210906-080407-P1208.dng
+        EV 10.61  camera RAW    20210906-080407-P1207.rw2
+        EV 10.61  other         20210906-080407-P1207.webp
+      * EV  8.61  camera DNG    20210906-080407-P1208.dng
+        EV  8.61  camera RAW    20210906-080407-P1208.rw2
+  [create] 4 files, cover: 20210906-080422-P1217-x.jxl
+        EV 10.94  merged DNG    20210906-080422-P1217-HDR.dng
+      * EV 10.94  export        20210906-080422-P1217-x.jxl
+        EV 10.94  camera JPEG   20210906-080422-P1217.jpg
+        EV 10.94  camera RAW    20210906-080422-P1217.rw2
+  [cover-differs] 4 files, cover: 20210906-080447-IMG_1241-é.heic
+        EV  4.97  DxO DNG       20210906-080447-IMG_1241-DxO.dng
+      * EV  4.97  export        20210906-080447-IMG_1241-é.heic
+        EV  4.97  camera JPEG   20210906-080447-IMG_1241.jpg
+        EV  4.97  camera RAW    20210906-080447-IMG_1241.rw2
+  [create] 4 files, cover: 20210906-080503-P1253_final.tif
+        EV  9.61  export        20210906-080503-P1253-x.jxl
+        EV  9.61  camera JPEG   20210906-080503-P1253.jpg
+        EV  9.61  camera RAW    20210906-080503-P1253.rw2
+      * EV  9.61  final export  20210906-080503-P1253_final.tif
+  [regroup] 4 files, cover: 20210906-080514-P1258-é.heic
+        EV  9.61  camera RAW    20210906-080514-P1257.rw2
+        EV  4.97  export        20210906-080514-P1258-x.png
+      * EV  4.97  export        20210906-080514-P1258-é.heic
+        EV  4.97  camera RAW    20210906-080514-P1258.rw2
+  [create] 4 files, cover: 20210906-080546-IMG_1281-HDR.dng
+      * EV   ?    merged DNG    20210906-080546-IMG_1281-HDR.dng
+        EV   ?    camera DNG    20210906-080546-IMG_1281.dng
+        EV   ?    camera JPEG   20210906-080546-IMG_1281.jpg
+        EV   ?    camera RAW    20210906-080546-IMG_1281.rw2
+  [create] 4 files, cover: 20210906-080551-P1287_final.tif
+        EV  9.61  camera DNG    20210906-080551-P1287.dng
+        EV  9.61  camera RAW    20210906-080551-P1287.rw2
+        EV  9.61  other         20210906-080551-P1287.webp
+      * EV  9.61  final export  20210906-080551-P1287_final.tif
+  [create] 4 files, cover: 20210906-080603-P1301-y.jxl
+        EV  8.61  export        20210906-080603-P1301-x.png
+      * EV  8.61  export        20210906-080603-P1301-y.jxl
+        EV  8.61  export        20210906-080603-P1301-é.heic
+        EV  8.61  camera RAW    20210906-080603-P1301.rw2
+  [cover-differs] 4 files, cover: 20210906-080634-P1320_final.tif
+        EV 10.29  DxO DNG       20210906-080634-P1320-DxO.dng
+        EV 10.29  export        20210906-080634-P1320-x.png
+        EV 10.29  camera RAW    20210906-080634-P1320.rw2
+      * EV 10.29  final export  20210906-080634-P1320_final.tif
+  [regroup] 4 files, cover: 20210906-080715-P1355-y.jxl
+        EV  4.97  export        20210906-080715-P1354-x.jxl
+        EV  4.97  camera RAW    20210906-080715-P1354.rw2
+      * EV 10.61  export        20210906-080715-P1355-y.jxl
+        EV 10.61  camera RAW    20210906-080715-P1355.rw2
+  [create] 4 files, cover: 20210906-080723-P1360_final.tif
+        EV 10.94  export        20210906-080723-P1360-x.jxl
+        EV 10.94  camera RAW    20210906-080723-P1360.rw2
+        EV 10.94  other         20210906-080723-P1360.webp
+      * EV 10.94  final export  20210906-080723-P1360_final.tif
+  [regroup] 4 files, cover: 20210906-080747-P1378_final.tif
+        EV 10.29  camera RAW    20210906-080747-P1378.rw2
+      * EV 10.29  final export  20210906-080747-P1378_final.tif
+        EV  9.61  export        20210906-080749-P1379-x.png
+        EV  9.61  camera RAW    20210906-080749-P1379.rw2
+  [create] 4 files, cover: 20210906-080751-P1381-y.jxl
+      * EV  9.61  export        20210906-080751-P1381-y.jxl
+        EV  9.61  export        20210906-080751-P1381-é.heic
+        EV  9.61  camera RAW    20210906-080751-P1381.rw2
+        EV  9.61  other         20210906-080751-P1381.webp
+  [regroup] 4 files, cover: 20210906-080815-P1398-y.jxl
+        EV  9.61  camera RAW    20210906-080813-P1397.rw2
+        EV  4.97  DxO DNG       20210906-080815-P1398-DxO.dng
+      * EV  4.97  export        20210906-080815-P1398-y.jxl
+        EV  4.97  camera RAW    20210906-080815-P1398.rw2
+  [create] 4 files, cover: 20210906-080838-P1416-é.heic
+        EV 10.94  merged DNG    20210906-080838-P1416-HDR.dng
+      * EV 10.94  export        20210906-080838-P1416-é.heic
+        EV 10.94  camera JPEG   20210906-080838-P1416.jpg
+        EV 10.94  camera RAW    20210906-080838-P1416.rw2
+  [create] 4 files, cover: 20210906-080843-P1419-x.png
+        EV   ?    camera RAW    20210906-080842-P1418.rw2
+        EV   ?    export        20210906-080843-P1419-x.jxl
+      * EV   ?    export        20210906-080843-P1419-x.png
+        EV   ?    camera RAW    20210906-080843-P1419.rw2
+  [ok] 4 files, cover: 20210906-080852-P1429_final.tif
+        EV 10.29  export        20210906-080852-P1429-x.png
+        EV 10.29  camera DNG    20210906-080852-P1429.dng
+        EV 10.29  camera RAW    20210906-080852-P1429.rw2
+      * EV 10.29  final export  20210906-080852-P1429_final.tif
   [regroup] 4 files, cover: 20210906-080912-P1445-HDR.dng
         EV  8.61  camera RAW    20210906-080911-P1443.rw2
         EV  9.61  camera RAW    20210906-080911-P1444.rw2
@@ -303,303 +363,83 @@ shots in >1 album    0 (reported, not merged)
       * EV 11.61  export        20210906-080925-P1457-y.jxl
         EV 11.61  export        20210906-080925-P1457-é.heic
         EV 11.61  camera RAW    20210906-080925-P1457.rw2
-  [cover-differs] 4 files, cover: 20210906-080106-P1064_final.tif
-        EV  8.61  export        20210906-080106-P1064-y.jxl
-        EV  8.61  export        20210906-080106-P1064-é.heic
-        EV  8.61  camera RAW    20210906-080106-P1064.rw2
-      * EV  8.61  final export  20210906-080106-P1064_final.tif
-  [cover-differs] 4 files, cover: 20210906-080038-P1038-x.jxl
-      * EV  9.61  export        20210906-080038-P1038-x.jxl
-        EV  9.61  export        20210906-080038-P1038-é.heic
-        EV  9.61  camera DNG    20210906-080038-P1038.dng
-        EV  9.61  camera RAW    20210906-080038-P1038.rw2
-  [create] 4 files, cover: 20210906-080723-P1360_final.tif
-        EV 10.94  export        20210906-080723-P1360-x.jxl
-        EV 10.94  camera RAW    20210906-080723-P1360.rw2
-        EV 10.94  other         20210906-080723-P1360.webp
-      * EV 10.94  final export  20210906-080723-P1360_final.tif
-  [regroup] 4 files, cover: 20210906-080238-P1132-x.png
-      * EV  8.61  export        20210906-080238-P1132-x.png
-        EV  8.61  camera RAW    20210906-080238-P1132.rw2
-        EV 10.29  export        20210906-080240-P1133-x.png
-        EV 10.29  camera RAW    20210906-080240-P1133.rw2
-  [create] 4 files, cover: 20210906-080304-P1157-HDR.dng
-      * EV   ?    merged DNG    20210906-080304-P1157-HDR.dng
-        EV   ?    camera DNG    20210906-080304-P1157.dng
-        EV   ?    camera JPEG   20210906-080304-P1157.jpg
-        EV   ?    camera RAW    20210906-080304-P1157.rw2
-  [regroup] 4 files, cover: 20210906-080408-P1209-y.jxl
-        EV  4.97  DxO DNG       20210906-080408-P1209-DxO.dng
-      * EV  4.97  export        20210906-080408-P1209-y.jxl
-        EV  4.97  camera RAW    20210906-080408-P1209.rw2
-        EV 12.61  camera RAW    20210906-080408-P1210.rw2
-  [create] 4 files, cover: 20210906-080838-P1416-é.heic
-        EV 10.94  merged DNG    20210906-080838-P1416-HDR.dng
-      * EV 10.94  export        20210906-080838-P1416-é.heic
-        EV 10.94  camera JPEG   20210906-080838-P1416.jpg
-        EV 10.94  camera RAW    20210906-080838-P1416.rw2
-  [create] 4 files, cover: 20210906-080215-P1117-y.jxl
-        EV  2.97  merged DNG    20210906-080215-P1117-HDR.dng
-      * EV  2.97  export        20210906-080215-P1117-y.jxl
-        EV  2.97  camera RAW    20210906-080215-P1117.rw2
-        EV  9.61  camera RAW    20210906-080216-P1118.rw2
-  [create] 4 files, cover: 20210906-080129-P1083_final.tif
-        EV 11.61  DxO DNG       20210906-080129-P1083-DxO.dng
-        EV 11.61  camera RAW    20210906-080129-P1083.rw2
-      * EV 11.61  final export  20210906-080129-P1083_final.tif
-        EV 11.61  camera RAW    20210906-080129-P1084.rw2
-  [regroup] 4 files, cover: 20210906-080815-P1398-y.jxl
-        EV  9.61  camera RAW    20210906-080813-P1397.rw2
-        EV  4.97  DxO DNG       20210906-080815-P1398-DxO.dng
-      * EV  4.97  export        20210906-080815-P1398-y.jxl
-        EV  4.97  camera RAW    20210906-080815-P1398.rw2
-  [cover-differs] 4 files, cover: 20210906-080447-IMG_1241-é.heic
-        EV  4.97  DxO DNG       20210906-080447-IMG_1241-DxO.dng
-      * EV  4.97  export        20210906-080447-IMG_1241-é.heic
-        EV  4.97  camera JPEG   20210906-080447-IMG_1241.jpg
-        EV  4.97  camera RAW    20210906-080447-IMG_1241.rw2
-  [cover-differs] 4 files, cover: 20210906-080634-P1320_final.tif
-        EV 10.29  DxO DNG       20210906-080634-P1320-DxO.dng
-        EV 10.29  export        20210906-080634-P1320-x.png
-        EV 10.29  camera RAW    20210906-080634-P1320.rw2
-      * EV 10.29  final export  20210906-080634-P1320_final.tif
-  [cover-differs] 4 files, cover: 20210906-080331-P1180-é.heic
-        EV 10.61  merged DNG    20210906-080331-P1180-HDR.dng
-      * EV 10.61  export        20210906-080331-P1180-é.heic
-        EV 10.61  camera RAW    20210906-080331-P1180.rw2
-        EV 10.61  other         20210906-080331-P1180.webp
-  [create] 4 files, cover: 20210906-080603-P1301-y.jxl
-        EV  8.61  export        20210906-080603-P1301-x.png
-      * EV  8.61  export        20210906-080603-P1301-y.jxl
-        EV  8.61  export        20210906-080603-P1301-é.heic
-        EV  8.61  camera RAW    20210906-080603-P1301.rw2
-  [cover-differs] 4 files, cover: 20210906-080104-IMG_1060-é.heic
-        EV   ?    export        20210906-080104-IMG_1060-y.jxl
-      * EV   ?    export        20210906-080104-IMG_1060-é.heic
-        EV   ?    camera DNG    20210906-080104-IMG_1060.dng
-        EV   ?    camera RAW    20210906-080104-IMG_1060.rw2
-  [create] 4 files, cover: 20210906-080128-P1081-HDR.dng
-        EV 10.29  camera RAW    20210906-080128-P1080.rw2
-      * EV   ?    merged DNG    20210906-080128-P1081-HDR.dng
-        EV   ?    camera RAW    20210906-080128-P1081.rw2
-        EV  9.61  camera RAW    20210906-080128-P1082.rw2
-  [cover-differs] 4 files, cover: 20210906-080221-P1120_final.tif
-        EV  9.61  camera DNG    20210906-080221-P1120.dng
-        EV  9.61  camera JPEG   20210906-080221-P1120.jpg
-        EV  9.61  camera RAW    20210906-080221-P1120.rw2
-      * EV  9.61  final export  20210906-080221-P1120_final.tif
+  [create] 4 files, cover: 20210906-080154-IMG_1099_final.tif
+        EV 10.94  DxO DNG       20210906-080154-IMG_1099-DxO.dng
+        EV 10.94  camera DNG    20210906-080154-IMG_1099.dng
+        EV 10.94  camera RAW    20210906-080154-IMG_1099.rw2
+      * EV 10.94  final export  20210906-080154-IMG_1099_final.tif
   [create] 4 files, cover: 20210906-080213-P1113-x.jxl
         EV 10.94  DxO DNG       20210906-080213-P1113-DxO.dng
       * EV 10.94  export        20210906-080213-P1113-x.jxl
         EV 10.94  camera RAW    20210906-080213-P1113.rw2
         EV 11.61  DxO DNG       20210906-080214-P1114-DxO.dng
-  [regroup] 4 files, cover: 20210906-080747-P1378_final.tif
-        EV 10.29  camera RAW    20210906-080747-P1378.rw2
-      * EV 10.29  final export  20210906-080747-P1378_final.tif
-        EV  9.61  export        20210906-080749-P1379-x.png
-        EV  9.61  camera RAW    20210906-080749-P1379.rw2
-  [cover-differs] 4 files, cover: 20210906-080255-IMG_1147-é.heic
-        EV 12.61  export        20210906-080255-IMG_1147-x.png
-        EV 12.61  export        20210906-080255-IMG_1147-y.jxl
-      * EV 12.61  export        20210906-080255-IMG_1147-é.heic
-        EV 12.61  camera RAW    20210906-080255-IMG_1147.rw2
-  [create] 4 files, cover: 20210906-080546-IMG_1281-HDR.dng
-      * EV   ?    merged DNG    20210906-080546-IMG_1281-HDR.dng
-        EV   ?    camera DNG    20210906-080546-IMG_1281.dng
-        EV   ?    camera JPEG   20210906-080546-IMG_1281.jpg
-        EV   ?    camera RAW    20210906-080546-IMG_1281.rw2
-  [ok] 4 files, cover: 20210906-080852-P1429_final.tif
-        EV 10.29  export        20210906-080852-P1429-x.png
-        EV 10.29  camera DNG    20210906-080852-P1429.dng
-        EV 10.29  camera RAW    20210906-080852-P1429.rw2
-      * EV 10.29  final export  20210906-080852-P1429_final.tif
-  [create] 4 files, cover: 20210906-080316-P1166-é.heic
-        EV  8.61  export        20210906-080316-P1166-x.jxl
-      * EV  8.61  export        20210906-080316-P1166-é.heic
-        EV  8.61  camera JPEG   20210906-080316-P1166.jpg
-        EV  8.61  camera RAW    20210906-080316-P1166.rw2
+  [create] 4 files, cover: 20210906-080304-P1157-HDR.dng
+      * EV   ?    merged DNG    20210906-080304-P1157-HDR.dng
+        EV   ?    camera DNG    20210906-080304-P1157.dng
+        EV   ?    camera JPEG   20210906-080304-P1157.jpg
+        EV   ?    camera RAW    20210906-080304-P1157.rw2
+  [cover-differs] 4 files, cover: 20210906-080808-P1392-y.jxl
+        EV   ?    merged DNG    20210906-080808-P1392-HDR.dng
+        EV   ?    export        20210906-080808-P1392-x.png
+      * EV   ?    export        20210906-080808-P1392-y.jxl
+        EV   ?    camera RAW    20210906-080808-P1392.rw2
+  [cover-differs] 4 files, cover: 20210906-080038-P1038-x.jxl
+      * EV  9.61  export        20210906-080038-P1038-x.jxl
+        EV  9.61  export        20210906-080038-P1038-é.heic
+        EV  9.61  camera DNG    20210906-080038-P1038.dng
+        EV  9.61  camera RAW    20210906-080038-P1038.rw2
+  [cover-differs] 4 files, cover: 20210906-080106-P1064_final.tif
+        EV  8.61  export        20210906-080106-P1064-y.jxl
+        EV  8.61  export        20210906-080106-P1064-é.heic
+        EV  8.61  camera RAW    20210906-080106-P1064.rw2
+      * EV  8.61  final export  20210906-080106-P1064_final.tif
+  [create] 4 files, cover: 20210906-080129-P1083_final.tif
+        EV 11.61  DxO DNG       20210906-080129-P1083-DxO.dng
+        EV 11.61  camera RAW    20210906-080129-P1083.rw2
+      * EV 11.61  final export  20210906-080129-P1083_final.tif
+        EV 11.61  camera RAW    20210906-080129-P1084.rw2
   [create] 4 files, cover: 20210906-080148-P1096-y.jxl
       * EV 10.94  export        20210906-080148-P1096-y.jxl
         EV 10.94  camera DNG    20210906-080148-P1096.dng
         EV 10.94  camera RAW    20210906-080148-P1096.rw2
         EV 10.94  other         20210906-080148-P1096.webp
-  [create] 4 files, cover: 20210906-080117-P1072-é.heic
-        EV 10.61  DxO DNG       20210906-080117-P1072-DxO.dng
-        EV 10.61  export        20210906-080117-P1072-x.png
-      * EV 10.61  export        20210906-080117-P1072-é.heic
-        EV 10.61  camera RAW    20210906-080117-P1072.rw2
-  [ok] 3 files, cover: 20210906-080051-P1047_final.tif
-        EV 11.61  DxO DNG       20210906-080051-P1047-DxO.dng
-        EV 11.61  camera RAW    20210906-080051-P1047.rw2
-      * EV 11.61  final export  20210906-080051-P1047_final.tif
-  [create] 3 files, cover: 20210906-080925-P1454-y.jxl
-      * EV 10.94  export        20210906-080925-P1454-y.jxl
-        EV 10.94  camera DNG    20210906-080925-P1454.dng
-        EV 10.94  camera RAW    20210906-080925-P1454.rw2
-  [cover-differs] 3 files, cover: 20210906-080312-IMG_1162_final.tif
-        EV 10.94  export        20210906-080312-IMG_1162-é.heic
-        EV 10.94  camera RAW    20210906-080312-IMG_1162.rw2
-      * EV 10.94  final export  20210906-080312-IMG_1162_final.tif
-  [cover-differs] 3 files, cover: 20210906-080754-P1383-x.png
-        EV   ?    merged DNG    20210906-080754-P1383-HDR.dng
-      * EV   ?    export        20210906-080754-P1383-x.png
-        EV   ?    camera RAW    20210906-080754-P1383.rw2
-  [regroup] 3 files, cover: 20210906-080202-P1106_final.tif
-        EV 12.61  camera RAW    20210906-080201-P1105.rw2
-        EV 10.94  export        20210906-080202-P1106-y.jxl
-      * EV 10.94  final export  20210906-080202-P1106_final.tif
-  [ok] 3 files, cover: 20210906-080850-IMG_1428-x.jxl
-      * EV 11.61  export        20210906-080850-IMG_1428-x.jxl
-        EV 11.61  export        20210906-080850-IMG_1428-x.png
-        EV 11.61  camera RAW    20210906-080850-IMG_1428.rw2
-  [cover-differs] 3 files, cover: 20210906-080529-P1269-y.jxl
-      * EV  9.61  export        20210906-080529-P1269-y.jxl
-        EV  9.61  camera RAW    20210906-080529-P1269.rw2
-        EV  9.61  other         20210906-080529-P1269.webp
-  [ok] 3 files, cover: 20210906-080502-P1251_final.tif
-        EV   ?    camera JPEG   20210906-080502-P1251.jpg
-        EV   ?    camera RAW    20210906-080502-P1251.rw2
-      * EV   ?    final export  20210906-080502-P1251_final.tif
-  [regroup] 3 files, cover: 20210906-080821-IMG_1403.dng
-      * EV  9.61  camera DNG    20210906-080821-IMG_1403.dng
-        EV  9.61  camera RAW    20210906-080821-IMG_1403.rw2
-        EV  4.97  camera RAW    20210906-080822-IMG_1404.rw2
-  [regroup] 3 files, cover: 20210906-080855-P1432-x.png
-      * EV  8.61  export        20210906-080855-P1432-x.png
-        EV 12.61  export        20210906-080857-P1433-x.jxl
-        EV 12.61  camera RAW    20210906-080857-P1433.rw2
-  [create] 3 files, cover: 20210906-080543-P1279.dng
-      * EV  4.97  camera DNG    20210906-080543-P1279.dng
-        EV  4.97  camera RAW    20210906-080543-P1279.rw2
-        EV  4.97  other         20210906-080543-P1279.webp
-  [create] 3 files, cover: 20210906-080438-IMG_1234-é.heic
-        EV   ?    export        20210906-080438-IMG_1234-y.jxl
-      * EV   ?    export        20210906-080438-IMG_1234-é.heic
-        EV   ?    camera RAW    20210906-080438-IMG_1234.rw2
-  [create] 3 files, cover: 20210906-080740-P1371-é.heic
-      * EV 11.61  export        20210906-080740-P1371-é.heic
-        EV 11.61  camera JPEG   20210906-080740-P1371.jpg
-        EV 11.61  camera RAW    20210906-080740-P1371.rw2
-  [ok] 3 files, cover: 20210906-080449-IMG_1244-x.png
-      * EV   ?    export        20210906-080449-IMG_1244-x.png
-        EV   ?    camera RAW    20210906-080449-IMG_1244.rw2
-        EV   ?    other         20210906-080449-IMG_1244.webp
-  [create] 3 files, cover: 20210906-080035-P1031-HDR.dng
-      * EV 10.29  merged DNG    20210906-080035-P1031-HDR.dng
-        EV 10.29  camera RAW    20210906-080035-P1031.rw2
-        EV 10.29  camera RAW    20210906-080036-P1032.rw2
-  [create] 3 files, cover: 20210906-080738-P1370-é.heic
-        EV   ?    export        20210906-080738-P1370-x.jxl
-      * EV   ?    export        20210906-080738-P1370-é.heic
-        EV   ?    camera RAW    20210906-080738-P1370.rw2
-  [create] 3 files, cover: 20210906-080820-P1401.rw2
-      * EV  2.97  camera RAW    20210906-080820-P1401.rw2
-        EV  2.97  other         20210906-080820-P1401.webp
-        EV   ?    camera RAW    20210906-080821-P1402.rw2
-  [create] 3 files, cover: 20210906-080845-IMG_1421-x.png
-        EV   ?    DxO DNG       20210906-080845-IMG_1421-DxO.dng
-      * EV   ?    export        20210906-080845-IMG_1421-x.png
-        EV   ?    camera RAW    20210906-080845-IMG_1421.rw2
-  [ok] 3 files, cover: 20210906-080208-P1110_final.tif
-        EV 10.29  camera DNG    20210906-080208-P1110.dng
-        EV 10.29  camera RAW    20210906-080208-P1110.rw2
-      * EV 10.29  final export  20210906-080208-P1110_final.tif
-  [create] 3 files, cover: 20210906-080154-P1100-y.jxl
-      * EV   ?    export        20210906-080154-P1100-y.jxl
-        EV   ?    camera DNG    20210906-080154-P1100.dng
-        EV   ?    camera RAW    20210906-080154-P1100.rw2
-  [cover-differs] 3 files, cover: 20210906-080136-P1090.dng
-      * EV  2.97  camera DNG    20210906-080136-P1090.dng
-        EV  2.97  camera RAW    20210906-080136-P1090.rw2
-        EV  2.97  other         20210906-080136-P1090.webp
-  [cover-differs] 3 files, cover: 20210906-080859-IMG_1434-x.jxl
-      * EV   ?    export        20210906-080859-IMG_1434-x.jxl
-        EV   ?    camera DNG    20210906-080859-IMG_1434.dng
-        EV   ?    camera RAW    20210906-080859-IMG_1434.rw2
-  [create] 3 files, cover: 20210906-080519-P1261-é.heic
-        EV 11.61  other         20210906-080518-P1260.webp
-      * EV  8.61  export        20210906-080519-P1261-é.heic
-        EV  8.61  camera RAW    20210906-080519-P1261.rw2
-  [cover-differs] 3 files, cover: 20210906-080104-P1061-DxO.dng
-      * EV 10.29  DxO DNG       20210906-080104-P1061-DxO.dng
-        EV 10.29  camera RAW    20210906-080104-P1061.rw2
-        EV 10.29  other         20210906-080104-P1061.webp
-  [create] 3 files, cover: 20210906-080712-IMG_1351-x.jxl
-      * EV 10.61  export        20210906-080712-IMG_1351-x.jxl
-        EV 10.61  camera DNG    20210906-080712-IMG_1351.dng
-        EV 10.61  camera RAW    20210906-080712-IMG_1351.rw2
-  [regroup] 3 files, cover: 20210906-080347-P1191-DxO.dng
-        EV  9.61  camera RAW    20210906-080347-P1190.rw2
-      * EV  2.97  DxO DNG       20210906-080347-P1191-DxO.dng
-        EV  2.97  other         20210906-080347-P1191.webp
-  [ok] 3 files, cover: 20210906-080937-IMG_1466-é.heic
-        EV 10.94  DxO DNG       20210906-080937-IMG_1466-DxO.dng
-      * EV 10.94  export        20210906-080937-IMG_1466-é.heic
-        EV 10.94  camera RAW    20210906-080937-IMG_1466.rw2
-  [cover-differs] 3 files, cover: 20210906-080817-P1400_final.tif
-        EV 11.61  export        20210906-080817-P1400-y.jxl
-        EV 11.61  camera RAW    20210906-080817-P1400.rw2
-      * EV 11.61  final export  20210906-080817-P1400_final.tif
-  [cover-differs] 3 files, cover: 20210906-080931-P1461-DxO.dng
-      * EV 12.61  DxO DNG       20210906-080931-P1461-DxO.dng
-        EV 12.61  camera DNG    20210906-080931-P1461.dng
-        EV 12.61  camera RAW    20210906-080931-P1461.rw2
-  [create] 3 files, cover: 20210906-080021-P1020-x.png
-      * EV  8.61  export        20210906-080021-P1020-x.png
-        EV  8.61  camera RAW    20210906-080021-P1020.rw2
-        EV  8.61  other         20210906-080021-P1020.webp
+  [cover-differs] 4 files, cover: 20210906-080221-P1120_final.tif
+        EV  9.61  camera DNG    20210906-080221-P1120.dng
+        EV  9.61  camera JPEG   20210906-080221-P1120.jpg
+        EV  9.61  camera RAW    20210906-080221-P1120.rw2
+      * EV  9.61  final export  20210906-080221-P1120_final.tif
+  [create] 4 files, cover: 20210906-080249-P1141-y.jxl
+      * EV 10.61  export        20210906-080249-P1141-y.jxl
+        EV  9.61  DxO DNG       20210906-080250-P1142-DxO.dng
+        EV  9.61  camera JPEG   20210906-080250-P1142.jpg
+        EV  9.61  camera RAW    20210906-080250-P1142.rw2
+  [regroup] 4 files, cover: 20210906-080408-P1209-y.jxl
+        EV  4.97  DxO DNG       20210906-080408-P1209-DxO.dng
+      * EV  4.97  export        20210906-080408-P1209-y.jxl
+        EV  4.97  camera RAW    20210906-080408-P1209.rw2
+        EV 12.61  camera RAW    20210906-080408-P1210.rw2
+  [cover-differs] 4 files, cover: 20210906-080644-P1328-y.jxl
+        EV   ?    DxO DNG       20210906-080644-P1328-DxO.dng
+        EV   ?    export        20210906-080644-P1328-x.jxl
+      * EV   ?    export        20210906-080644-P1328-y.jxl
+        EV   ?    camera RAW    20210906-080644-P1328.rw2
+  [ok] 4 files, cover: 20210906-080759-P1386_final.tif
+        EV 10.94  export        20210906-080759-P1386-y.jxl
+        EV 10.94  camera JPEG   20210906-080759-P1386.jpg
+        EV 10.94  camera RAW    20210906-080759-P1386.rw2
+      * EV 10.94  final export  20210906-080759-P1386_final.tif
   [create] 3 files, cover: 20210906-080000-P1001-x.jxl
       * EV 10.29  export        20210906-080000-P1001-x.jxl
         EV 10.29  camera RAW    20210906-080000-P1001.rw2
         EV 11.61  export        20210906-080001-P1002-é.heic
-  [create] 3 files, cover: 20210906-080105-P1063-é.heic
-        EV 10.29  merged DNG    20210906-080105-P1063-HDR.dng
-      * EV 10.29  export        20210906-080105-P1063-é.heic
-        EV 10.29  camera RAW    20210906-080105-P1063.rw2
-  [create] 3 files, cover: 20210906-080616-P1308-x.png
-        EV 10.61  DxO DNG       20210906-080616-P1308-DxO.dng
-      * EV 10.61  export        20210906-080616-P1308-x.png
-        EV 10.61  camera RAW    20210906-080616-P1308.rw2
-  [create] 3 files, cover: 20210906-080632-P1319_final.tif
-        EV 11.61  export        20210906-080632-P1319-x.png
-        EV 11.61  camera RAW    20210906-080632-P1319.rw2
-      * EV 11.61  final export  20210906-080632-P1319_final.tif
-  [cover-differs] 3 files, cover: 20210906-080417-IMG_1215-x.png
-      * EV 11.61  export        20210906-080417-IMG_1215-x.png
-        EV 11.61  camera JPEG   20210906-080417-IMG_1215.jpg
-        EV 11.61  camera RAW    20210906-080417-IMG_1215.rw2
-  [ok] 3 files, cover: 20210906-080933-P1462-x.jxl
-      * EV 12.61  export        20210906-080933-P1462-x.jxl
-        EV 12.61  camera DNG    20210906-080933-P1462.dng
-        EV 12.61  camera RAW    20210906-080933-P1462.rw2
-  [create] 3 files, cover: 20210906-080228-P1125-x.jxl
-      * EV 10.29  export        20210906-080228-P1125-x.jxl
-        EV 10.29  camera DNG    20210906-080228-P1125.dng
-        EV 10.29  camera RAW    20210906-080228-P1125.rw2
-  [create] 3 files, cover: 20210906-080450-P1245-DxO.dng
-      * EV   ?    DxO DNG       20210906-080450-P1245-DxO.dng
-        EV   ?    camera DNG    20210906-080450-P1245.dng
-        EV   ?    camera RAW    20210906-080450-P1245.rw2
-  [create] 3 files, cover: 20210906-080830-P1409_final.tif
-        EV 12.61  export        20210906-080830-P1409-x.jxl
-        EV 12.61  camera RAW    20210906-080830-P1409.rw2
-      * EV 12.61  final export  20210906-080830-P1409_final.tif
-  [create] 3 files, cover: 20210906-080619-P1310-HDR.dng
-      * EV 10.94  merged DNG    20210906-080619-P1310-HDR.dng
-        EV 10.94  camera JPEG   20210906-080619-P1310.jpg
-        EV 10.94  camera RAW    20210906-080619-P1310.rw2
-  [cover-differs] 3 files, cover: 20210906-080639-P1324-x.png
-      * EV  9.61  export        20210906-080639-P1324-x.png
-        EV  9.61  camera RAW    20210906-080639-P1324.rw2
-        EV  9.61  other         20210906-080639-P1324.webp
-  [ok] 3 files, cover: 20210906-080704-IMG_1344_final.tif
-        EV 10.94  camera DNG    20210906-080704-IMG_1344.dng
-        EV 10.94  camera RAW    20210906-080704-IMG_1344.rw2
-      * EV 10.94  final export  20210906-080704-IMG_1344_final.tif
-  [create] 3 files, cover: 20210906-080928-P1459-é.heic
-        EV  2.97  merged DNG    20210906-080928-P1459-HDR.dng
-      * EV  2.97  export        20210906-080928-P1459-é.heic
-        EV  2.97  camera RAW    20210906-080928-P1459.rw2
+  [create] 3 files, cover: 20210906-080035-P1031-HDR.dng
+      * EV 10.29  merged DNG    20210906-080035-P1031-HDR.dng
+        EV 10.29  camera RAW    20210906-080035-P1031.rw2
+        EV 10.29  camera RAW    20210906-080036-P1032.rw2
+  [ok] 3 files, cover: 20210906-080051-P1047_final.tif
+        EV 11.61  DxO DNG       20210906-080051-P1047-DxO.dng
+        EV 11.61  camera RAW    20210906-080051-P1047.rw2
+      * EV 11.61  final export  20210906-080051-P1047_final.tif
   [cover-differs] 3 files, cover: 20210906-080056-P1049-x.jxl
         EV  2.97  merged DNG    20210906-080056-P1049-HDR.dng
       * EV  2.97  export        20210906-080056-P1049-x.jxl
@@ -608,389 +448,549 @@ shots in >1 album    0 (reported, not merged)
       * EV 10.61  export        20210906-080101-P1055-é.heic
         EV 10.61  camera RAW    20210906-080101-P1055.rw2
         EV 10.61  other         20210906-080101-P1055.webp
-  [create] 3 files, cover: 20210906-080535-P1273-x.jxl
-        EV  4.97  merged DNG    20210906-080535-P1273-HDR.dng
-      * EV  4.97  export        20210906-080535-P1273-x.jxl
-        EV  4.97  camera RAW    20210906-080535-P1273.rw2
-  [cover-differs] 3 files, cover: 20210906-080402-P1203-DxO.dng
-      * EV 10.61  DxO DNG       20210906-080402-P1203-DxO.dng
-        EV 10.61  camera JPEG   20210906-080402-P1203.jpg
-        EV 10.61  camera RAW    20210906-080402-P1203.rw2
+  [cover-differs] 3 files, cover: 20210906-080104-P1061-DxO.dng
+      * EV 10.29  DxO DNG       20210906-080104-P1061-DxO.dng
+        EV 10.29  camera RAW    20210906-080104-P1061.rw2
+        EV 10.29  other         20210906-080104-P1061.webp
+  [create] 3 files, cover: 20210906-080105-P1063-é.heic
+        EV 10.29  merged DNG    20210906-080105-P1063-HDR.dng
+      * EV 10.29  export        20210906-080105-P1063-é.heic
+        EV 10.29  camera RAW    20210906-080105-P1063.rw2
+  [cover-differs] 3 files, cover: 20210906-080136-P1090.dng
+      * EV  2.97  camera DNG    20210906-080136-P1090.dng
+        EV  2.97  camera RAW    20210906-080136-P1090.rw2
+        EV  2.97  other         20210906-080136-P1090.webp
   [create] 3 files, cover: 20210906-080139-IMG_1091_final.tif
         EV 10.29  export        20210906-080139-IMG_1091-x.jxl
         EV 10.29  camera RAW    20210906-080139-IMG_1091.rw2
       * EV 10.29  final export  20210906-080139-IMG_1091_final.tif
+  [create] 3 files, cover: 20210906-080154-P1100-y.jxl
+      * EV   ?    export        20210906-080154-P1100-y.jxl
+        EV   ?    camera DNG    20210906-080154-P1100.dng
+        EV   ?    camera RAW    20210906-080154-P1100.rw2
   [regroup] 3 files, cover: 20210906-080159-P1102.jpg
         EV 10.29  camera JPEG   20210906-080157-P1101.jpg
         EV 10.29  camera RAW    20210906-080157-P1101.rw2
       * EV 10.29  export        20210906-080159-P1102.jpg
-  [ok] 3 files, cover: 20210906-080555-P1291_final.tif
-        EV   ?    export        20210906-080555-P1291-x.jxl
-        EV   ?    camera RAW    20210906-080555-P1291.rw2
-      * EV   ?    final export  20210906-080555-P1291_final.tif
-  [cover-differs] 3 files, cover: 20210906-080643-P1327-x.png
-      * EV 12.61  export        20210906-080643-P1327-x.png
-        EV 12.61  camera DNG    20210906-080643-P1327.dng
-        EV 12.61  camera RAW    20210906-080643-P1327.rw2
-  [create] 3 files, cover: 20210906-080330-P1179-x.png
-        EV 11.61  merged DNG    20210906-080330-P1179-HDR.dng
-      * EV 11.61  export        20210906-080330-P1179-x.png
-        EV 11.61  camera RAW    20210906-080330-P1179.rw2
+  [regroup] 3 files, cover: 20210906-080202-P1106_final.tif
+        EV 12.61  camera RAW    20210906-080201-P1105.rw2
+        EV 10.94  export        20210906-080202-P1106-y.jxl
+      * EV 10.94  final export  20210906-080202-P1106_final.tif
   [ok] 3 files, cover: 20210906-080306-P1158-y.jxl
         EV 12.61  DxO DNG       20210906-080306-P1158-DxO.dng
       * EV 12.61  export        20210906-080306-P1158-y.jxl
         EV 12.61  camera RAW    20210906-080306-P1158.rw2
-  [create] 2 files, cover: 20210906-080256-P1149-x.png
-      * EV  2.97  export        20210906-080256-P1149-x.png
-        EV  2.97  camera RAW    20210906-080256-P1149.rw2
-  [create] 2 files, cover: 20210906-080356-P1199.rw2
-      * EV  9.61  camera RAW    20210906-080356-P1199.rw2
-        EV  9.61  other         20210906-080356-P1199.webp
-  [create] 2 files, cover: 20210906-080344-P1189-é.heic
-      * EV  8.61  export        20210906-080344-P1189-é.heic
-        EV  8.61  camera RAW    20210906-080344-P1189.rw2
-  [create] 2 files, cover: 20210906-080102-P1057_final.tif
-        EV   ?    camera RAW    20210906-080102-P1057.rw2
-      * EV   ?    final export  20210906-080102-P1057_final.tif
-  [create] 2 files, cover: 20210906-080712-IMG_1349.jpg
-      * EV  4.97  camera JPEG   20210906-080712-IMG_1349.jpg
-        EV  4.97  camera RAW    20210906-080712-IMG_1349.rw2
-  [create] 2 files, cover: 20210906-080900-P1435.rw2
-      * EV 12.61  camera RAW    20210906-080900-P1435.rw2
-        EV 12.61  other         20210906-080900-P1435.webp
-  [create] 2 files, cover: 20210906-080231-P1127-x.jxl
-      * EV  8.61  export        20210906-080231-P1127-x.jxl
-        EV  8.61  camera RAW    20210906-080231-P1127.rw2
-  [cover-differs] 2 files, cover: 20210906-080203-P1107-é.heic
-      * EV 12.61  export        20210906-080203-P1107-é.heic
-        EV 12.61  camera RAW    20210906-080203-P1107.rw2
-  [create] 2 files, cover: 20210906-080456-P1249.rw2
-      * EV  8.61  camera RAW    20210906-080456-P1249.rw2
-        EV  8.61  other         20210906-080456-P1249.webp
-  [create] 2 files, cover: 20210906-080627-P1316_final.tif
-        EV 10.29  camera RAW    20210906-080627-P1316.rw2
-      * EV 10.29  final export  20210906-080627-P1316_final.tif
-  [create] 2 files, cover: 20210906-080717-IMG_1356.dng
-      * EV  8.61  camera DNG    20210906-080717-IMG_1356.dng
-        EV  8.61  camera RAW    20210906-080717-IMG_1356.rw2
-  [create] 2 files, cover: 20210906-080144-P1094-y.jxl
-      * EV  4.97  export        20210906-080144-P1094-y.jxl
-        EV  4.97  camera RAW    20210906-080144-P1094.rw2
-  [cover-differs] 2 files, cover: 20210906-080041-P1041.dng
-      * EV   ?    camera DNG    20210906-080041-P1041.dng
-        EV   ?    camera RAW    20210906-080041-P1041.rw2
-  [cover-differs] 2 files, cover: 20210906-080018-P1015_final.tif
-        EV  2.97  camera RAW    20210906-080018-P1015.rw2
-      * EV  2.97  final export  20210906-080018-P1015_final.tif
-  [create] 2 files, cover: 20210906-080719-P1357-y.jxl
-        EV  9.61  merged DNG    20210906-080719-P1357-HDR.dng
-      * EV  9.61  export        20210906-080719-P1357-y.jxl
-  [cover-differs] 2 files, cover: 20210906-080840-IMG_1417-x.png
-      * EV 12.61  export        20210906-080840-IMG_1417-x.png
-        EV 12.61  camera RAW    20210906-080840-IMG_1417.rw2
-  [ok] 2 files, cover: 20210906-080654-P1336.dng
-      * EV  4.97  camera DNG    20210906-080654-P1336.dng
-        EV  4.97  camera RAW    20210906-080654-P1336.rw2
-  [create] 2 files, cover: 20210906-080557-P1294-é.heic
-      * EV  9.61  export        20210906-080557-P1294-é.heic
-        EV  9.61  camera RAW    20210906-080557-P1294.rw2
-  [create] 2 files, cover: 20210906-080621-IMG_1312.dng
-      * EV 10.29  camera DNG    20210906-080621-IMG_1312.dng
-        EV 10.29  camera RAW    20210906-080621-IMG_1312.rw2
-  [create] 2 files, cover: 20210906-080035-P1030-HDR.dng
-      * EV 11.61  merged DNG    20210906-080035-P1030-HDR.dng
-        EV 11.61  camera RAW    20210906-080035-P1030.rw2
-  [create] 2 files, cover: 20210906-080552-P1288.dng
-      * EV 10.94  camera DNG    20210906-080552-P1288.dng
-        EV 10.94  camera RAW    20210906-080552-P1288.rw2
+  [regroup] 3 files, cover: 20210906-080347-P1191-DxO.dng
+        EV  9.61  camera RAW    20210906-080347-P1190.rw2
+      * EV  2.97  DxO DNG       20210906-080347-P1191-DxO.dng
+        EV  2.97  other         20210906-080347-P1191.webp
+  [cover-differs] 3 files, cover: 20210906-080417-IMG_1215-x.png
+      * EV 11.61  export        20210906-080417-IMG_1215-x.png
+        EV 11.61  camera JPEG   20210906-080417-IMG_1215.jpg
+        EV 11.61  camera RAW    20210906-080417-IMG_1215.rw2
+  [create] 3 files, cover: 20210906-080438-IMG_1234-é.heic
+        EV   ?    export        20210906-080438-IMG_1234-y.jxl
+      * EV   ?    export        20210906-080438-IMG_1234-é.heic
+        EV   ?    camera RAW    20210906-080438-IMG_1234.rw2
+  [ok] 3 files, cover: 20210906-080449-IMG_1244-x.png
+      * EV   ?    export        20210906-080449-IMG_1244-x.png
+        EV   ?    camera RAW    20210906-080449-IMG_1244.rw2
+        EV   ?    other         20210906-080449-IMG_1244.webp
+  [create] 3 files, cover: 20210906-080450-P1245-DxO.dng
+      * EV   ?    DxO DNG       20210906-080450-P1245-DxO.dng
+        EV   ?    camera DNG    20210906-080450-P1245.dng
+        EV   ?    camera RAW    20210906-080450-P1245.rw2
+  [ok] 3 files, cover: 20210906-080502-P1251_final.tif
+        EV   ?    camera JPEG   20210906-080502-P1251.jpg
+        EV   ?    camera RAW    20210906-080502-P1251.rw2
+      * EV   ?    final export  20210906-080502-P1251_final.tif
+  [create] 3 files, cover: 20210906-080519-P1261-é.heic
+        EV 11.61  other         20210906-080518-P1260.webp
+      * EV  8.61  export        20210906-080519-P1261-é.heic
+        EV  8.61  camera RAW    20210906-080519-P1261.rw2
+  [cover-differs] 3 files, cover: 20210906-080529-P1269-y.jxl
+      * EV  9.61  export        20210906-080529-P1269-y.jxl
+        EV  9.61  camera RAW    20210906-080529-P1269.rw2
+        EV  9.61  other         20210906-080529-P1269.webp
+  [create] 3 files, cover: 20210906-080543-P1279.dng
+      * EV  4.97  camera DNG    20210906-080543-P1279.dng
+        EV  4.97  camera RAW    20210906-080543-P1279.rw2
+        EV  4.97  other         20210906-080543-P1279.webp
+  [ok] 3 files, cover: 20210906-080555-P1291_final.tif
+        EV   ?    export        20210906-080555-P1291-x.jxl
+        EV   ?    camera RAW    20210906-080555-P1291.rw2
+      * EV   ?    final export  20210906-080555-P1291_final.tif
+  [create] 3 files, cover: 20210906-080616-P1308-x.png
+        EV 10.61  DxO DNG       20210906-080616-P1308-DxO.dng
+      * EV 10.61  export        20210906-080616-P1308-x.png
+        EV 10.61  camera RAW    20210906-080616-P1308.rw2
+  [create] 3 files, cover: 20210906-080619-P1310-HDR.dng
+      * EV 10.94  merged DNG    20210906-080619-P1310-HDR.dng
+        EV 10.94  camera JPEG   20210906-080619-P1310.jpg
+        EV 10.94  camera RAW    20210906-080619-P1310.rw2
+  [create] 3 files, cover: 20210906-080632-P1319_final.tif
+        EV 11.61  export        20210906-080632-P1319-x.png
+        EV 11.61  camera RAW    20210906-080632-P1319.rw2
+      * EV 11.61  final export  20210906-080632-P1319_final.tif
+  [cover-differs] 3 files, cover: 20210906-080639-P1324-x.png
+      * EV  9.61  export        20210906-080639-P1324-x.png
+        EV  9.61  camera RAW    20210906-080639-P1324.rw2
+        EV  9.61  other         20210906-080639-P1324.webp
+  [ok] 3 files, cover: 20210906-080704-IMG_1344_final.tif
+        EV 10.94  camera DNG    20210906-080704-IMG_1344.dng
+        EV 10.94  camera RAW    20210906-080704-IMG_1344.rw2
+      * EV 10.94  final export  20210906-080704-IMG_1344_final.tif
+  [create] 3 files, cover: 20210906-080740-P1371-é.heic
+      * EV 11.61  export        20210906-080740-P1371-é.heic
+        EV 11.61  camera JPEG   20210906-080740-P1371.jpg
+        EV 11.61  camera RAW    20210906-080740-P1371.rw2
+  [cover-differs] 3 files, cover: 20210906-080754-P1383-x.png
+        EV   ?    merged DNG    20210906-080754-P1383-HDR.dng
+      * EV   ?    export        20210906-080754-P1383-x.png
+        EV   ?    camera RAW    20210906-080754-P1383.rw2
+  [cover-differs] 3 files, cover: 20210906-080817-P1400_final.tif
+        EV 11.61  export        20210906-080817-P1400-y.jxl
+        EV 11.61  camera RAW    20210906-080817-P1400.rw2
+      * EV 11.61  final export  20210906-080817-P1400_final.tif
+  [create] 3 files, cover: 20210906-080845-IMG_1421-x.png
+        EV   ?    DxO DNG       20210906-080845-IMG_1421-DxO.dng
+      * EV   ?    export        20210906-080845-IMG_1421-x.png
+        EV   ?    camera RAW    20210906-080845-IMG_1421.rw2
+  [regroup] 3 files, cover: 20210906-080855-P1432-x.png
+      * EV  8.61  export        20210906-080855-P1432-x.png
+        EV 12.61  export        20210906-080857-P1433-x.jxl
+        EV 12.61  camera RAW    20210906-080857-P1433.rw2
+  [ok] 3 files, cover: 20210906-080933-P1462-x.jxl
+      * EV 12.61  export        20210906-080933-P1462-x.jxl
+        EV 12.61  camera DNG    20210906-080933-P1462.dng
+        EV 12.61  camera RAW    20210906-080933-P1462.rw2
+  [ok] 3 files, cover: 20210906-080937-IMG_1466-é.heic
+        EV 10.94  DxO DNG       20210906-080937-IMG_1466-DxO.dng
+      * EV 10.94  export        20210906-080937-IMG_1466-é.heic
+        EV 10.94  camera RAW    20210906-080937-IMG_1466.rw2
+  [ok] 3 files, cover: 20210906-080208-P1110_final.tif
+        EV 10.29  camera DNG    20210906-080208-P1110.dng
+        EV 10.29  camera RAW    20210906-080208-P1110.rw2
+      * EV 10.29  final export  20210906-080208-P1110_final.tif
+  [cover-differs] 3 files, cover: 20210906-080643-P1327-x.png
+      * EV 12.61  export        20210906-080643-P1327-x.png
+        EV 12.61  camera DNG    20210906-080643-P1327.dng
+        EV 12.61  camera RAW    20210906-080643-P1327.rw2
+  [create] 3 files, cover: 20210906-080738-P1370-é.heic
+        EV   ?    export        20210906-080738-P1370-x.jxl
+      * EV   ?    export        20210906-080738-P1370-é.heic
+        EV   ?    camera RAW    20210906-080738-P1370.rw2
+  [create] 3 files, cover: 20210906-080830-P1409_final.tif
+        EV 12.61  export        20210906-080830-P1409-x.jxl
+        EV 12.61  camera RAW    20210906-080830-P1409.rw2
+      * EV 12.61  final export  20210906-080830-P1409_final.tif
+  [ok] 3 files, cover: 20210906-080850-IMG_1428-x.jxl
+      * EV 11.61  export        20210906-080850-IMG_1428-x.jxl
+        EV 11.61  export        20210906-080850-IMG_1428-x.png
+        EV 11.61  camera RAW    20210906-080850-IMG_1428.rw2
+  [cover-differs] 3 files, cover: 20210906-080859-IMG_1434-x.jxl
+      * EV   ?    export        20210906-080859-IMG_1434-x.jxl
+        EV   ?    camera DNG    20210906-080859-IMG_1434.dng
+        EV   ?    camera RAW    20210906-080859-IMG_1434.rw2
+  [cover-differs] 3 files, cover: 20210906-080931-P1461-DxO.dng
+      * EV 12.61  DxO DNG       20210906-080931-P1461-DxO.dng
+        EV 12.61  camera DNG    20210906-080931-P1461.dng
+        EV 12.61  camera RAW    20210906-080931-P1461.rw2
+  [create] 3 files, cover: 20210906-080021-P1020-x.png
+      * EV  8.61  export        20210906-080021-P1020-x.png
+        EV  8.61  camera RAW    20210906-080021-P1020.rw2
+        EV  8.61  other         20210906-080021-P1020.webp
+  [create] 3 files, cover: 20210906-080228-P1125-x.jxl
+      * EV 10.29  export        20210906-080228-P1125-x.jxl
+        EV 10.29  camera DNG    20210906-080228-P1125.dng
+        EV 10.29  camera RAW    20210906-080228-P1125.rw2
+  [cover-differs] 3 files, cover: 20210906-080312-IMG_1162_final.tif
+        EV 10.94  export        20210906-080312-IMG_1162-é.heic
+        EV 10.94  camera RAW    20210906-080312-IMG_1162.rw2
+      * EV 10.94  final export  20210906-080312-IMG_1162_final.tif
+  [create] 3 files, cover: 20210906-080330-P1179-x.png
+        EV 11.61  merged DNG    20210906-080330-P1179-HDR.dng
+      * EV 11.61  export        20210906-080330-P1179-x.png
+        EV 11.61  camera RAW    20210906-080330-P1179.rw2
+  [cover-differs] 3 files, cover: 20210906-080402-P1203-DxO.dng
+      * EV 10.61  DxO DNG       20210906-080402-P1203-DxO.dng
+        EV 10.61  camera JPEG   20210906-080402-P1203.jpg
+        EV 10.61  camera RAW    20210906-080402-P1203.rw2
+  [create] 3 files, cover: 20210906-080535-P1273-x.jxl
+        EV  4.97  merged DNG    20210906-080535-P1273-HDR.dng
+      * EV  4.97  export        20210906-080535-P1273-x.jxl
+        EV  4.97  camera RAW    20210906-080535-P1273.rw2
+  [create] 3 files, cover: 20210906-080712-IMG_1351-x.jxl
+      * EV 10.61  export        20210906-080712-IMG_1351-x.jxl
+        EV 10.61  camera DNG    20210906-080712-IMG_1351.dng
+        EV 10.61  camera RAW    20210906-080712-IMG_1351.rw2
+  [create] 3 files, cover: 20210906-080820-P1401.rw2
+      * EV  2.97  camera RAW    20210906-080820-P1401.rw2
+        EV  2.97  other         20210906-080820-P1401.webp
+        EV   ?    camera RAW    20210906-080821-P1402.rw2
+  [regroup] 3 files, cover: 20210906-080821-IMG_1403.dng
+      * EV  9.61  camera DNG    20210906-080821-IMG_1403.dng
+        EV  9.61  camera RAW    20210906-080821-IMG_1403.rw2
+        EV  4.97  camera RAW    20210906-080822-IMG_1404.rw2
+  [create] 3 files, cover: 20210906-080925-P1454-y.jxl
+      * EV 10.94  export        20210906-080925-P1454-y.jxl
+        EV 10.94  camera DNG    20210906-080925-P1454.dng
+        EV 10.94  camera RAW    20210906-080925-P1454.rw2
+  [create] 3 files, cover: 20210906-080928-P1459-é.heic
+        EV  2.97  merged DNG    20210906-080928-P1459-HDR.dng
+      * EV  2.97  export        20210906-080928-P1459-é.heic
+        EV  2.97  camera RAW    20210906-080928-P1459.rw2
   [ok] 2 files, cover: 20210906-080024-P1022.dng
       * EV   ?    camera DNG    20210906-080024-P1022.dng
         EV   ?    camera RAW    20210906-080024-P1022.rw2
-  [ok] 2 files, cover: 20210906-080148-P1097_final.tif
-        EV  9.61  camera RAW    20210906-080148-P1097.rw2
-      * EV  9.61  final export  20210906-080148-P1097_final.tif
-  [ok] 2 files, cover: 20210906-080419-P1216-HDR.dng
-      * EV 11.61  merged DNG    20210906-080419-P1216-HDR.dng
-        EV 11.61  camera RAW    20210906-080419-P1216.rw2
-  [ok] 2 files, cover: 20210906-080315-P1163-y.jxl
-      * EV 10.94  export        20210906-080315-P1163-y.jxl
-        EV 10.94  camera RAW    20210906-080315-P1163.rw2
-  [create] 2 files, cover: 20210906-080206-P1109-é.heic
-      * EV  9.61  export        20210906-080206-P1109-é.heic
-        EV  9.61  camera RAW    20210906-080206-P1109.rw2
-  [create] 2 files, cover: 20210906-080844-P1420.dng
-      * EV 10.61  camera DNG    20210906-080844-P1420.dng
-        EV 10.61  camera RAW    20210906-080844-P1420.rw2
-  [cover-differs] 2 files, cover: 20210906-080910-P1442-y.jxl
-      * EV  8.61  export        20210906-080910-P1442-y.jxl
-        EV  8.61  camera RAW    20210906-080910-P1442.rw2
-  [cover-differs] 2 files, cover: 20210906-080908-P1440-é.heic
-      * EV 12.61  export        20210906-080908-P1440-é.heic
-        EV 12.61  camera RAW    20210906-080908-P1440.rw2
-  [create] 2 files, cover: 20210906-080519-P1262-y.jxl
-      * EV 10.94  export        20210906-080519-P1262-y.jxl
-        EV 10.94  camera RAW    20210906-080519-P1262.rw2
-  [create] 2 files, cover: 20210906-080057-P1052.jpg
-      * EV  4.97  camera JPEG   20210906-080057-P1052.jpg
-        EV  4.97  camera RAW    20210906-080057-P1052.rw2
-  [create] 2 files, cover: 20210906-080721-IMG_1359.rw2
-      * EV   ?    camera RAW    20210906-080721-IMG_1359.rw2
-        EV   ?    other         20210906-080721-IMG_1359.webp
-  [create] 2 files, cover: 20210906-080608-P1304.dng
-      * EV  2.97  camera DNG    20210906-080608-P1304.dng
-        EV  2.97  camera RAW    20210906-080608-P1304.rw2
-  [create] 2 files, cover: 20210906-080817-IMG_1399.rw2
-      * EV 10.61  camera RAW    20210906-080817-IMG_1399.rw2
-        EV 10.61  other         20210906-080817-IMG_1399.webp
-  [cover-differs] 2 files, cover: 20210906-080225-P1124.dng
-      * EV   ?    camera DNG    20210906-080225-P1124.dng
-        EV   ?    camera RAW    20210906-080225-P1124.rw2
-  [cover-differs] 2 files, cover: 20210906-080848-IMG_1426.dng
-      * EV 10.94  camera DNG    20210906-080848-IMG_1426.dng
-        EV 10.94  camera RAW    20210906-080848-IMG_1426.rw2
-  [create] 2 files, cover: 20210906-080918-P1449.rw2
-      * EV  4.97  camera RAW    20210906-080918-P1449.rw2
-        EV  4.97  camera RAW    20210906-080920-P1450.rw2
-  [ok] 2 files, cover: 20210906-080318-P1167-y.jxl
-      * EV 11.61  export        20210906-080318-P1167-y.jxl
-        EV 11.61  camera RAW    20210906-080318-P1167.rw2
-  [create] 2 files, cover: 20210906-080721-IMG_1358-HDR.dng
-      * EV 12.61  merged DNG    20210906-080721-IMG_1358-HDR.dng
-        EV 12.61  camera RAW    20210906-080721-IMG_1358.rw2
-  [ok] 2 files, cover: 20210906-080559-P1295-HDR.dng
-      * EV  4.97  merged DNG    20210906-080559-P1295-HDR.dng
-        EV  4.97  camera RAW    20210906-080559-P1295.rw2
-  [ok] 2 files, cover: 20210906-080614-P1307_final.tif
-        EV 12.61  camera RAW    20210906-080614-P1307.rw2
-      * EV 12.61  final export  20210906-080614-P1307_final.tif
-  [ok] 2 files, cover: 20210906-080327-P1178-x.jxl
-      * EV  8.61  export        20210906-080327-P1178-x.jxl
-        EV  8.61  camera RAW    20210906-080327-P1178.rw2
-  [create] 2 files, cover: 20210906-080415-P1213.jpg
-      * EV  2.97  camera JPEG   20210906-080415-P1213.jpg
-        EV  2.97  camera RAW    20210906-080415-P1213.rw2
-  [create] 2 files, cover: 20210906-080210-P1111-x.jxl
-      * EV 11.61  export        20210906-080210-P1111-x.jxl
-        EV 11.61  camera RAW    20210906-080210-P1111.rw2
-  [cover-differs] 2 files, cover: 20210906-080809-IMG_1393.jpg
-      * EV  4.97  camera JPEG   20210906-080809-IMG_1393.jpg
-        EV  4.97  camera RAW    20210906-080809-IMG_1393.rw2
-  [create] 2 files, cover: 20210906-080319-P1168.dng
-      * EV  4.97  camera DNG    20210906-080319-P1168.dng
-        EV  4.97  camera RAW    20210906-080319-P1168.rw2
-  [create] 2 files, cover: 20210906-080049-P1046-x.jxl
-      * EV  2.97  export        20210906-080049-P1046-x.jxl
-        EV  2.97  camera RAW    20210906-080049-P1046.rw2
-  [ok] 2 files, cover: 20210906-080555-P1289-y.jxl
-      * EV 12.61  export        20210906-080555-P1289-y.jxl
-        EV 12.61  camera RAW    20210906-080555-P1289.rw2
-  [cover-differs] 2 files, cover: 20210906-080603-P1300-x.jxl
-      * EV 12.61  export        20210906-080603-P1300-x.jxl
-        EV 12.61  camera DNG    20210906-080603-P1300.dng
-  [cover-differs] 2 files, cover: 20210906-080436-P1231.dng
-      * EV 11.61  camera DNG    20210906-080436-P1231.dng
-        EV 11.61  camera RAW    20210906-080436-P1231.rw2
-  [create] 2 files, cover: 20210906-080214-IMG_1115-DxO.dng
-      * EV  9.61  DxO DNG       20210906-080214-IMG_1115-DxO.dng
-        EV  9.61  camera RAW    20210906-080214-IMG_1115.rw2
-  [create] 2 files, cover: 20210906-080250-P1143.rw2
-      * EV  2.97  camera RAW    20210906-080250-P1143.rw2
-        EV   ?    camera RAW    20210906-080251-P1144.rw2
-  [ok] 2 files, cover: 20210906-080057-P1051_final.tif
-        EV 10.29  camera RAW    20210906-080057-P1051.rw2
-      * EV 10.29  final export  20210906-080057-P1051_final.tif
-  [create] 2 files, cover: 20210906-080737-P1369.rw2
-      * EV   ?    camera RAW    20210906-080737-P1369.rw2
-        EV   ?    other         20210906-080737-P1369.webp
-  [ok] 2 files, cover: 20210906-080600-P1297-é.heic
-      * EV  2.97  export        20210906-080600-P1297-é.heic
-        EV  2.97  camera RAW    20210906-080600-P1297.rw2
-  [cover-differs] 2 files, cover: 20210906-080637-P1321.rw2
-      * EV 11.61  camera RAW    20210906-080637-P1321.rw2
-        EV 11.61  other         20210906-080637-P1321.webp
-  [create] 2 files, cover: 20210906-080453-P1246-y.jxl
-      * EV  4.97  export        20210906-080453-P1246-y.jxl
-        EV  4.97  camera RAW    20210906-080453-P1246.rw2
-  [create] 2 files, cover: 20210906-080222-P1121.jpg
-      * EV   ?    camera JPEG   20210906-080222-P1121.jpg
-        EV   ?    camera RAW    20210906-080222-P1121.rw2
-  [cover-differs] 2 files, cover: 20210906-080426-P1222-x.png
-      * EV 10.29  export        20210906-080426-P1222-x.png
-        EV 10.29  camera RAW    20210906-080426-P1222.rw2
-  [cover-differs] 2 files, cover: 20210906-080130-P1085.dng
-      * EV   ?    camera DNG    20210906-080130-P1085.dng
-        EV   ?    camera RAW    20210906-080130-P1085.rw2
-  [create] 2 files, cover: 20210906-080741-P1373.rw2
-      * EV  9.61  camera RAW    20210906-080741-P1373.rw2
-        EV  9.61  other         20210906-080741-P1373.webp
-  [ok] 2 files, cover: 20210906-080436-IMG_1232-x.jxl
-      * EV 10.29  export        20210906-080436-IMG_1232-x.jxl
-        EV 10.29  camera RAW    20210906-080436-IMG_1232.rw2
-  [create] 2 files, cover: 20210906-080714-P1352-x.png
-      * EV   ?    export        20210906-080714-P1352-x.png
-        EV   ?    export        20210906-080714-P1352.jpg
-  [create] 2 files, cover: 20210906-080349-P1194.rw2
-        EV 10.94  camera RAW    20210906-080348-P1193.rw2
-      * EV 10.61  camera RAW    20210906-080349-P1194.rw2
   [create] 2 files, cover: 20210906-080030-P1026.rw2
         EV 11.61  camera RAW    20210906-080029-P1025.rw2
       * EV 10.94  camera RAW    20210906-080030-P1026.rw2
-  [cover-differs] 2 files, cover: 20210906-080445-P1240-x.png
-      * EV 12.61  export        20210906-080445-P1240-x.png
-        EV 12.61  camera RAW    20210906-080445-P1240.rw2
+  [create] 2 files, cover: 20210906-080035-P1030-HDR.dng
+      * EV 11.61  merged DNG    20210906-080035-P1030-HDR.dng
+        EV 11.61  camera RAW    20210906-080035-P1030.rw2
+  [cover-differs] 2 files, cover: 20210906-080041-P1041.dng
+      * EV   ?    camera DNG    20210906-080041-P1041.dng
+        EV   ?    camera RAW    20210906-080041-P1041.rw2
+  [create] 2 files, cover: 20210906-080045-P1044.dng
+      * EV  9.61  camera DNG    20210906-080045-P1044.dng
+        EV  9.61  camera RAW    20210906-080045-P1044.rw2
+  [create] 2 files, cover: 20210906-080048-P1045.rw2
+      * EV  8.61  camera RAW    20210906-080048-P1045.rw2
+        EV  8.61  other         20210906-080048-P1045.webp
+  [ok] 2 files, cover: 20210906-080057-P1051_final.tif
+        EV 10.29  camera RAW    20210906-080057-P1051.rw2
+      * EV 10.29  final export  20210906-080057-P1051_final.tif
+  [create] 2 files, cover: 20210906-080102-P1057_final.tif
+        EV   ?    camera RAW    20210906-080102-P1057.rw2
+      * EV   ?    final export  20210906-080102-P1057_final.tif
+  [create] 2 files, cover: 20210906-080110-P1067.rw2
+      * EV 10.94  camera RAW    20210906-080110-P1067.rw2
+        EV 10.94  other         20210906-080110-P1067.webp
   [create] 2 files, cover: 20210906-080117-P1070-HDR.dng
       * EV   ?    merged DNG    20210906-080117-P1070-HDR.dng
         EV   ?    camera RAW    20210906-080117-P1070.rw2
-  [create] 2 files, cover: 20210906-080410-P1211-x.png
-      * EV  8.61  export        20210906-080410-P1211-x.png
-        EV  8.61  camera RAW    20210906-080410-P1211.rw2
-  [cover-differs] 2 files, cover: 20210906-080916-P1447.jpg
-      * EV 11.61  camera JPEG   20210906-080916-P1447.jpg
-        EV 11.61  camera RAW    20210906-080916-P1447.rw2
-  [create] 2 files, cover: 20210906-080334-IMG_1181.rw2
-      * EV 11.61  camera RAW    20210906-080334-IMG_1181.rw2
-        EV 11.61  camera RAW    20210906-080335-IMG_1182.rw2
-  [ok] 2 files, cover: 20210906-080742-P1374-x.jxl
-      * EV  2.97  export        20210906-080742-P1374-x.jxl
-        EV  2.97  camera DNG    20210906-080742-P1374.dng
-  [create] 2 files, cover: 20210906-080826-P1406.rw2
-      * EV  9.61  camera RAW    20210906-080826-P1406.rw2
-        EV 11.61  camera RAW    20210906-080828-P1407.rw2
-  [create] 2 files, cover: 20210906-080846-IMG_1422_final.tif
-        EV  4.97  camera RAW    20210906-080846-IMG_1422.rw2
-      * EV  4.97  final export  20210906-080846-IMG_1422_final.tif
-  [create] 2 files, cover: 20210906-080811-P1395.rw2
-      * EV 12.61  camera RAW    20210906-080811-P1395.rw2
-        EV 12.61  other         20210906-080811-P1395.webp
-  [create] 2 files, cover: 20210906-080605-IMG_1303-DxO.dng
-      * EV   ?    DxO DNG       20210906-080605-IMG_1303-DxO.dng
-        EV   ?    camera RAW    20210906-080605-IMG_1303.rw2
-  [create] 2 files, cover: 20210906-080310-P1161.dng
-      * EV 10.61  camera DNG    20210906-080310-P1161.dng
-        EV 10.61  camera RAW    20210906-080310-P1161.rw2
-  [create] 2 files, cover: 20210906-080914-P1446-HDR.dng
-      * EV  2.97  merged DNG    20210906-080914-P1446-HDR.dng
-        EV  2.97  camera RAW    20210906-080914-P1446.rw2
-  [create] 2 files, cover: 20210906-080537-P1274-x.jxl
-      * EV   ?    export        20210906-080537-P1274-x.jxl
-        EV   ?    camera RAW    20210906-080537-P1274.rw2
-  [ok] 2 files, cover: 20210906-080358-P1200.dng
-      * EV  8.61  camera DNG    20210906-080358-P1200.dng
-        EV  8.61  camera RAW    20210906-080358-P1200.rw2
-  [create] 2 files, cover: 20210906-080122-P1075-x.jxl
-      * EV 12.61  export        20210906-080122-P1075-x.jxl
-        EV 12.61  camera RAW    20210906-080122-P1075.rw2
+  [cover-differs] 2 files, cover: 20210906-080130-P1085.dng
+      * EV   ?    camera DNG    20210906-080130-P1085.dng
+        EV   ?    camera RAW    20210906-080130-P1085.rw2
+  [create] 2 files, cover: 20210906-080144-P1094-y.jxl
+      * EV  4.97  export        20210906-080144-P1094-y.jxl
+        EV  4.97  camera RAW    20210906-080144-P1094.rw2
+  [cover-differs] 2 files, cover: 20210906-080203-P1107-é.heic
+      * EV 12.61  export        20210906-080203-P1107-é.heic
+        EV 12.61  camera RAW    20210906-080203-P1107.rw2
   [cover-differs] 2 files, cover: 20210906-080204-IMG_1108-y.jxl
       * EV  9.61  export        20210906-080204-IMG_1108-y.jxl
         EV  9.61  camera RAW    20210906-080204-IMG_1108.rw2
+  [create] 2 files, cover: 20210906-080214-IMG_1115-DxO.dng
+      * EV  9.61  DxO DNG       20210906-080214-IMG_1115-DxO.dng
+        EV  9.61  camera RAW    20210906-080214-IMG_1115.rw2
+  [create] 2 files, cover: 20210906-080222-P1121.jpg
+      * EV   ?    camera JPEG   20210906-080222-P1121.jpg
+        EV   ?    camera RAW    20210906-080222-P1121.rw2
+  [create] 2 files, cover: 20210906-080231-P1127-x.jxl
+      * EV  8.61  export        20210906-080231-P1127-x.jxl
+        EV  8.61  camera RAW    20210906-080231-P1127.rw2
+  [create] 2 files, cover: 20210906-080250-P1143.rw2
+      * EV  2.97  camera RAW    20210906-080250-P1143.rw2
+        EV   ?    camera RAW    20210906-080251-P1144.rw2
+  [ok] 2 files, cover: 20210906-080315-P1163-y.jxl
+      * EV 10.94  export        20210906-080315-P1163-y.jxl
+        EV 10.94  camera RAW    20210906-080315-P1163.rw2
+  [ok] 2 files, cover: 20210906-080318-P1167-y.jxl
+      * EV 11.61  export        20210906-080318-P1167-y.jxl
+        EV 11.61  camera RAW    20210906-080318-P1167.rw2
+  [create] 2 files, cover: 20210906-080334-IMG_1181.rw2
+      * EV 11.61  camera RAW    20210906-080334-IMG_1181.rw2
+        EV 11.61  camera RAW    20210906-080335-IMG_1182.rw2
+  [create] 2 files, cover: 20210906-080349-P1194.rw2
+        EV 10.94  camera RAW    20210906-080348-P1193.rw2
+      * EV 10.61  camera RAW    20210906-080349-P1194.rw2
+  [ok] 2 files, cover: 20210906-080358-P1200.dng
+      * EV  8.61  camera DNG    20210906-080358-P1200.dng
+        EV  8.61  camera RAW    20210906-080358-P1200.rw2
+  [create] 2 files, cover: 20210906-080410-P1211-x.png
+      * EV  8.61  export        20210906-080410-P1211-x.png
+        EV  8.61  camera RAW    20210906-080410-P1211.rw2
+  [create] 2 files, cover: 20210906-080415-P1213.jpg
+      * EV  2.97  camera JPEG   20210906-080415-P1213.jpg
+        EV  2.97  camera RAW    20210906-080415-P1213.rw2
+  [ok] 2 files, cover: 20210906-080419-P1216-HDR.dng
+      * EV 11.61  merged DNG    20210906-080419-P1216-HDR.dng
+        EV 11.61  camera RAW    20210906-080419-P1216.rw2
+  [ok] 2 files, cover: 20210906-080436-IMG_1232-x.jxl
+      * EV 10.29  export        20210906-080436-IMG_1232-x.jxl
+        EV 10.29  camera RAW    20210906-080436-IMG_1232.rw2
+  [create] 2 files, cover: 20210906-080456-P1249.rw2
+      * EV  8.61  camera RAW    20210906-080456-P1249.rw2
+        EV  8.61  other         20210906-080456-P1249.webp
+  [cover-differs] 2 files, cover: 20210906-080506-P1254-é.heic
+      * EV 10.61  export        20210906-080506-P1254-é.heic
+        EV 10.61  camera RAW    20210906-080506-P1254.rw2
+  [create] 2 files, cover: 20210906-080537-P1274-x.jxl
+      * EV   ?    export        20210906-080537-P1274-x.jxl
+        EV   ?    camera RAW    20210906-080537-P1274.rw2
+  [create] 2 files, cover: 20210906-080557-P1294-é.heic
+      * EV  9.61  export        20210906-080557-P1294-é.heic
+        EV  9.61  camera RAW    20210906-080557-P1294.rw2
+  [ok] 2 files, cover: 20210906-080600-P1297-é.heic
+      * EV  2.97  export        20210906-080600-P1297-é.heic
+        EV  2.97  camera RAW    20210906-080600-P1297.rw2
+  [cover-differs] 2 files, cover: 20210906-080603-P1300-x.jxl
+      * EV 12.61  export        20210906-080603-P1300-x.jxl
+        EV 12.61  camera DNG    20210906-080603-P1300.dng
+  [create] 2 files, cover: 20210906-080608-P1304.dng
+      * EV  2.97  camera DNG    20210906-080608-P1304.dng
+        EV  2.97  camera RAW    20210906-080608-P1304.rw2
+  [create] 2 files, cover: 20210906-080612-IMG_1306-é.heic
+      * EV 10.94  export        20210906-080612-IMG_1306-é.heic
+        EV 10.94  camera RAW    20210906-080612-IMG_1306.rw2
+  [ok] 2 files, cover: 20210906-080614-P1307_final.tif
+        EV 12.61  camera RAW    20210906-080614-P1307.rw2
+      * EV 12.61  final export  20210906-080614-P1307_final.tif
+  [create] 2 files, cover: 20210906-080621-IMG_1312.dng
+      * EV 10.29  camera DNG    20210906-080621-IMG_1312.dng
+        EV 10.29  camera RAW    20210906-080621-IMG_1312.rw2
+  [cover-differs] 2 files, cover: 20210906-080637-P1321.rw2
+      * EV 11.61  camera RAW    20210906-080637-P1321.rw2
+        EV 11.61  other         20210906-080637-P1321.webp
+  [ok] 2 files, cover: 20210906-080654-P1336.dng
+      * EV  4.97  camera DNG    20210906-080654-P1336.dng
+        EV  4.97  camera RAW    20210906-080654-P1336.rw2
+  [create] 2 files, cover: 20210906-080712-IMG_1349.jpg
+      * EV  4.97  camera JPEG   20210906-080712-IMG_1349.jpg
+        EV  4.97  camera RAW    20210906-080712-IMG_1349.rw2
+  [create] 2 files, cover: 20210906-080717-IMG_1356.dng
+      * EV  8.61  camera DNG    20210906-080717-IMG_1356.dng
+        EV  8.61  camera RAW    20210906-080717-IMG_1356.rw2
+  [create] 2 files, cover: 20210906-080721-IMG_1358-HDR.dng
+      * EV 12.61  merged DNG    20210906-080721-IMG_1358-HDR.dng
+        EV 12.61  camera RAW    20210906-080721-IMG_1358.rw2
+  [create] 2 files, cover: 20210906-080737-P1369.rw2
+      * EV   ?    camera RAW    20210906-080737-P1369.rw2
+        EV   ?    other         20210906-080737-P1369.webp
+  [create] 2 files, cover: 20210906-080741-P1373.rw2
+      * EV  9.61  camera RAW    20210906-080741-P1373.rw2
+        EV  9.61  other         20210906-080741-P1373.webp
+  [ok] 2 files, cover: 20210906-080800-P1387-x.jxl
+      * EV 10.94  export        20210906-080800-P1387-x.jxl
+        EV 10.94  camera RAW    20210906-080800-P1387.rw2
+  [create] 2 files, cover: 20210906-080811-P1395.rw2
+      * EV 12.61  camera RAW    20210906-080811-P1395.rw2
+        EV 12.61  other         20210906-080811-P1395.webp
+  [create] 2 files, cover: 20210906-080817-IMG_1399.rw2
+      * EV 10.61  camera RAW    20210906-080817-IMG_1399.rw2
+        EV 10.61  other         20210906-080817-IMG_1399.webp
+  [create] 2 files, cover: 20210906-080826-P1406.rw2
+      * EV  9.61  camera RAW    20210906-080826-P1406.rw2
+        EV 11.61  camera RAW    20210906-080828-P1407.rw2
+  [create] 2 files, cover: 20210906-080833-P1410-x.png
+      * EV 10.61  export        20210906-080833-P1410-x.png
+        EV 10.61  camera RAW    20210906-080833-P1410.rw2
+  [cover-differs] 2 files, cover: 20210906-080840-IMG_1417-x.png
+      * EV 12.61  export        20210906-080840-IMG_1417-x.png
+        EV 12.61  camera RAW    20210906-080840-IMG_1417.rw2
+  [create] 2 files, cover: 20210906-080847-P1423-x.jxl
+      * EV 12.61  export        20210906-080847-P1423-x.jxl
+        EV 12.61  camera RAW    20210906-080847-P1423.rw2
+  [cover-differs] 2 files, cover: 20210906-080848-IMG_1426.dng
+      * EV 10.94  camera DNG    20210906-080848-IMG_1426.dng
+        EV 10.94  camera RAW    20210906-080848-IMG_1426.rw2
+  [create] 2 files, cover: 20210906-080900-P1435.rw2
+      * EV 12.61  camera RAW    20210906-080900-P1435.rw2
+        EV 12.61  other         20210906-080900-P1435.webp
+  [cover-differs] 2 files, cover: 20210906-080908-P1440-é.heic
+      * EV 12.61  export        20210906-080908-P1440-é.heic
+        EV 12.61  camera RAW    20210906-080908-P1440.rw2
+  [cover-differs] 2 files, cover: 20210906-080910-P1442-y.jxl
+      * EV  8.61  export        20210906-080910-P1442-y.jxl
+        EV  8.61  camera RAW    20210906-080910-P1442.rw2
+  [create] 2 files, cover: 20210906-080918-P1449.rw2
+      * EV  4.97  camera RAW    20210906-080918-P1449.rw2
+        EV  4.97  camera RAW    20210906-080920-P1450.rw2
+  [create] 2 files, cover: 20210906-080004-P1005_final.tif
+        EV   ?    camera RAW    20210906-080004-P1005.rw2
+      * EV   ?    final export  20210906-080004-P1005_final.tif
+  [cover-differs] 2 files, cover: 20210906-080018-P1015_final.tif
+        EV  2.97  camera RAW    20210906-080018-P1015.rw2
+      * EV  2.97  final export  20210906-080018-P1015_final.tif
+  [create] 2 files, cover: 20210906-080049-P1046-x.jxl
+      * EV  2.97  export        20210906-080049-P1046-x.jxl
+        EV  2.97  camera RAW    20210906-080049-P1046.rw2
+  [create] 2 files, cover: 20210906-080122-P1075-x.jxl
+      * EV 12.61  export        20210906-080122-P1075-x.jxl
+        EV 12.61  camera RAW    20210906-080122-P1075.rw2
+  [ok] 2 files, cover: 20210906-080148-P1097_final.tif
+        EV  9.61  camera RAW    20210906-080148-P1097.rw2
+      * EV  9.61  final export  20210906-080148-P1097_final.tif
+  [create] 2 files, cover: 20210906-080206-P1109-é.heic
+      * EV  9.61  export        20210906-080206-P1109-é.heic
+        EV  9.61  camera RAW    20210906-080206-P1109.rw2
+  [create] 2 files, cover: 20210906-080236-IMG_1130.rw2
+      * EV  4.97  camera RAW    20210906-080236-IMG_1130.rw2
+        EV  4.97  other         20210906-080236-IMG_1130.webp
+  [cover-differs] 2 files, cover: 20210906-080342-P1188_final.tif
+        EV   ?    camera RAW    20210906-080342-P1188.rw2
+      * EV   ?    final export  20210906-080342-P1188_final.tif
+  [cover-differs] 2 files, cover: 20210906-080351-IMG_1195-DxO.dng
+      * EV 11.61  DxO DNG       20210906-080351-IMG_1195-DxO.dng
+        EV 11.61  camera RAW    20210906-080351-IMG_1195.rw2
+  [cover-differs] 2 files, cover: 20210906-080426-P1222-x.png
+      * EV 10.29  export        20210906-080426-P1222-x.png
+        EV 10.29  camera RAW    20210906-080426-P1222.rw2
+  [cover-differs] 2 files, cover: 20210906-080436-P1231.dng
+      * EV 11.61  camera DNG    20210906-080436-P1231.dng
+        EV 11.61  camera RAW    20210906-080436-P1231.rw2
+  [create] 2 files, cover: 20210906-080448-P1242.jpg
+      * EV 11.61  camera JPEG   20210906-080448-P1242.jpg
+        EV 11.61  camera RAW    20210906-080448-P1242.rw2
+  [create] 2 files, cover: 20210906-080519-P1262-y.jxl
+      * EV 10.94  export        20210906-080519-P1262-y.jxl
+        EV 10.94  camera RAW    20210906-080519-P1262.rw2
+  [ok] 2 files, cover: 20210906-080559-P1295-HDR.dng
+      * EV  4.97  merged DNG    20210906-080559-P1295-HDR.dng
+        EV  4.97  camera RAW    20210906-080559-P1295.rw2
+  [create] 2 files, cover: 20210906-080605-IMG_1303-DxO.dng
+      * EV   ?    DxO DNG       20210906-080605-IMG_1303-DxO.dng
+        EV   ?    camera RAW    20210906-080605-IMG_1303.rw2
+  [create] 2 files, cover: 20210906-080627-P1316_final.tif
+        EV 10.29  camera RAW    20210906-080627-P1316.rw2
+      * EV 10.29  final export  20210906-080627-P1316_final.tif
+  [create] 2 files, cover: 20210906-080753-IMG_1382-x.jxl
+      * EV   ?    export        20210906-080753-IMG_1382-x.jxl
+        EV   ?    camera RAW    20210906-080753-IMG_1382.rw2
+  [cover-differs] 2 files, cover: 20210906-080805-P1391-x.png
+      * EV   ?    export        20210906-080805-P1391-x.png
+        EV   ?    camera RAW    20210906-080805-P1391.rw2
+  [cover-differs] 2 files, cover: 20210906-080809-IMG_1393.jpg
+      * EV  4.97  camera JPEG   20210906-080809-IMG_1393.jpg
+        EV  4.97  camera RAW    20210906-080809-IMG_1393.rw2
   [ok] 2 files, cover: 20210906-080036-P1034.dng
       * EV  8.61  camera DNG    20210906-080036-P1034.dng
         EV  8.61  camera RAW    20210906-080036-P1034.rw2
   [ok] 2 files, cover: 20210906-080039-P1040-é.heic
       * EV  2.97  export        20210906-080039-P1040-é.heic
         EV  2.97  camera RAW    20210906-080039-P1040.rw2
-  [ok] 2 files, cover: 20210906-080800-P1387-x.jxl
-      * EV 10.94  export        20210906-080800-P1387-x.jxl
-        EV 10.94  camera RAW    20210906-080800-P1387.rw2
-  [cover-differs] 2 files, cover: 20210906-080342-P1188_final.tif
-        EV   ?    camera RAW    20210906-080342-P1188.rw2
-      * EV   ?    final export  20210906-080342-P1188_final.tif
-  [cover-differs] 2 files, cover: 20210906-080506-P1254-é.heic
-      * EV 10.61  export        20210906-080506-P1254-é.heic
-        EV 10.61  camera RAW    20210906-080506-P1254.rw2
-  [create] 2 files, cover: 20210906-080048-P1045.rw2
-      * EV  8.61  camera RAW    20210906-080048-P1045.rw2
-        EV  8.61  other         20210906-080048-P1045.webp
-  [cover-differs] 2 files, cover: 20210906-080515-IMG_1259-x.jxl
-      * EV 10.61  export        20210906-080515-IMG_1259-x.jxl
-        EV 10.61  camera RAW    20210906-080515-IMG_1259.rw2
-  [create] 2 files, cover: 20210906-080004-P1005_final.tif
-        EV   ?    camera RAW    20210906-080004-P1005.rw2
-      * EV   ?    final export  20210906-080004-P1005_final.tif
-  [create] 2 files, cover: 20210906-080448-P1242.jpg
-      * EV 11.61  camera JPEG   20210906-080448-P1242.jpg
-        EV 11.61  camera RAW    20210906-080448-P1242.rw2
-  [create] 2 files, cover: 20210906-080612-IMG_1306-é.heic
-      * EV 10.94  export        20210906-080612-IMG_1306-é.heic
-        EV 10.94  camera RAW    20210906-080612-IMG_1306.rw2
-  [cover-differs] 2 files, cover: 20210906-080736-P1367-y.jxl
-      * EV 11.61  export        20210906-080736-P1367-y.jxl
-        EV 11.61  camera RAW    20210906-080736-P1367.rw2
-  [create] 2 files, cover: 20210906-080833-P1410-x.png
-      * EV 10.61  export        20210906-080833-P1410-x.png
-        EV 10.61  camera RAW    20210906-080833-P1410.rw2
-  [create] 2 files, cover: 20210906-080110-P1067.rw2
-      * EV 10.94  camera RAW    20210906-080110-P1067.rw2
-        EV 10.94  other         20210906-080110-P1067.webp
-  [create] 2 files, cover: 20210906-080236-IMG_1130.rw2
-      * EV  4.97  camera RAW    20210906-080236-IMG_1130.rw2
-        EV  4.97  other         20210906-080236-IMG_1130.webp
-  [cover-differs] 2 files, cover: 20210906-080351-IMG_1195-DxO.dng
-      * EV 11.61  DxO DNG       20210906-080351-IMG_1195-DxO.dng
-        EV 11.61  camera RAW    20210906-080351-IMG_1195.rw2
-  [cover-differs] 2 files, cover: 20210906-080805-P1391-x.png
-      * EV   ?    export        20210906-080805-P1391-x.png
-        EV   ?    camera RAW    20210906-080805-P1391.rw2
-  [create] 2 files, cover: 20210906-080045-P1044.dng
-      * EV  9.61  camera DNG    20210906-080045-P1044.dng
-        EV  9.61  camera RAW    20210906-080045-P1044.rw2
-  [create] 2 files, cover: 20210906-080753-IMG_1382-x.jxl
-      * EV   ?    export        20210906-080753-IMG_1382-x.jxl
-        EV   ?    camera RAW    20210906-080753-IMG_1382.rw2
+  [create] 2 files, cover: 20210906-080057-P1052.jpg
+      * EV  4.97  camera JPEG   20210906-080057-P1052.jpg
+        EV  4.97  camera RAW    20210906-080057-P1052.rw2
   [create] 2 files, cover: 20210906-080102-IMG_1058-x.jxl
         EV 11.61  DxO DNG       20210906-080102-IMG_1058-DxO.dng
       * EV 11.61  export        20210906-080102-IMG_1058-x.jxl
-  [create] 2 files, cover: 20210906-080847-P1423-x.jxl
-      * EV 12.61  export        20210906-080847-P1423-x.jxl
-        EV 12.61  camera RAW    20210906-080847-P1423.rw2
-  [cover-differs] stack s20210906-080312-IMG_1162 keeps its cover; this tool would pick 20210906-080312-IMG_1162_final.tif
-  [cover-differs] stack s20210906-080754-P1383 keeps its cover; this tool would pick 20210906-080754-P1383-x.png
-  [cover-differs] stack s20210906-080644-P1328 keeps its cover; this tool would pick 20210906-080644-P1328-y.jxl
-  [cover-differs] stack s20210906-080529-P1269 keeps its cover; this tool would pick 20210906-080529-P1269-y.jxl
-  [cover-differs] stack s20210906-080203-P1107 keeps its cover; this tool would pick 20210906-080203-P1107-é.heic
-  [cover-differs] stack s20210906-080926-P1458 keeps its cover; this tool would pick 20210906-080926-P1458-y.jxl
+  [create] 2 files, cover: 20210906-080210-P1111-x.jxl
+      * EV 11.61  export        20210906-080210-P1111-x.jxl
+        EV 11.61  camera RAW    20210906-080210-P1111.rw2
+  [cover-differs] 2 files, cover: 20210906-080225-P1124.dng
+      * EV   ?    camera DNG    20210906-080225-P1124.dng
+        EV   ?    camera RAW    20210906-080225-P1124.rw2
+  [create] 2 files, cover: 20210906-080256-P1149-x.png
+      * EV  2.97  export        20210906-080256-P1149-x.png
+        EV  2.97  camera RAW    20210906-080256-P1149.rw2
+  [create] 2 files, cover: 20210906-080310-P1161.dng
+      * EV 10.61  camera DNG    20210906-080310-P1161.dng
+        EV 10.61  camera RAW    20210906-080310-P1161.rw2
+  [create] 2 files, cover: 20210906-080319-P1168.dng
+      * EV  4.97  camera DNG    20210906-080319-P1168.dng
+        EV  4.97  camera RAW    20210906-080319-P1168.rw2
+  [ok] 2 files, cover: 20210906-080327-P1178-x.jxl
+      * EV  8.61  export        20210906-080327-P1178-x.jxl
+        EV  8.61  camera RAW    20210906-080327-P1178.rw2
+  [create] 2 files, cover: 20210906-080344-P1189-é.heic
+      * EV  8.61  export        20210906-080344-P1189-é.heic
+        EV  8.61  camera RAW    20210906-080344-P1189.rw2
+  [create] 2 files, cover: 20210906-080356-P1199.rw2
+      * EV  9.61  camera RAW    20210906-080356-P1199.rw2
+        EV  9.61  other         20210906-080356-P1199.webp
+  [cover-differs] 2 files, cover: 20210906-080445-P1240-x.png
+      * EV 12.61  export        20210906-080445-P1240-x.png
+        EV 12.61  camera RAW    20210906-080445-P1240.rw2
+  [create] 2 files, cover: 20210906-080453-P1246-y.jxl
+      * EV  4.97  export        20210906-080453-P1246-y.jxl
+        EV  4.97  camera RAW    20210906-080453-P1246.rw2
+  [cover-differs] 2 files, cover: 20210906-080515-IMG_1259-x.jxl
+      * EV 10.61  export        20210906-080515-IMG_1259-x.jxl
+        EV 10.61  camera RAW    20210906-080515-IMG_1259.rw2
+  [create] 2 files, cover: 20210906-080552-P1288.dng
+      * EV 10.94  camera DNG    20210906-080552-P1288.dng
+        EV 10.94  camera RAW    20210906-080552-P1288.rw2
+  [ok] 2 files, cover: 20210906-080555-P1289-y.jxl
+      * EV 12.61  export        20210906-080555-P1289-y.jxl
+        EV 12.61  camera RAW    20210906-080555-P1289.rw2
+  [create] 2 files, cover: 20210906-080714-P1352-x.png
+      * EV   ?    export        20210906-080714-P1352-x.png
+        EV   ?    export        20210906-080714-P1352.jpg
+  [create] 2 files, cover: 20210906-080719-P1357-y.jxl
+        EV  9.61  merged DNG    20210906-080719-P1357-HDR.dng
+      * EV  9.61  export        20210906-080719-P1357-y.jxl
+  [create] 2 files, cover: 20210906-080721-IMG_1359.rw2
+      * EV   ?    camera RAW    20210906-080721-IMG_1359.rw2
+        EV   ?    other         20210906-080721-IMG_1359.webp
+  [cover-differs] 2 files, cover: 20210906-080736-P1367-y.jxl
+      * EV 11.61  export        20210906-080736-P1367-y.jxl
+        EV 11.61  camera RAW    20210906-080736-P1367.rw2
+  [ok] 2 files, cover: 20210906-080742-P1374-x.jxl
+      * EV  2.97  export        20210906-080742-P1374-x.jxl
+        EV  2.97  camera DNG    20210906-080742-P1374.dng
+  [create] 2 files, cover: 20210906-080844-P1420.dng
+      * EV 10.61  camera DNG    20210906-080844-P1420.dng
+        EV 10.61  camera RAW    20210906-080844-P1420.rw2
+  [create] 2 files, cover: 20210906-080846-IMG_1422_final.tif
+        EV  4.97  camera RAW    20210906-080846-IMG_1422.rw2
+      * EV  4.97  final export  20210906-080846-IMG_1422_final.tif
+  [create] 2 files, cover: 20210906-080914-P1446-HDR.dng
+      * EV  2.97  merged DNG    20210906-080914-P1446-HDR.dng
+        EV  2.97  camera RAW    20210906-080914-P1446.rw2
+  [cover-differs] 2 files, cover: 20210906-080916-P1447.jpg
+      * EV 11.61  camera JPEG   20210906-080916-P1447.jpg
+        EV 11.61  camera RAW    20210906-080916-P1447.rw2
   [cover-differs] stack s20210906-080041-P1041 keeps its cover; this tool would pick 20210906-080041-P1041.dng
-  [cover-differs] stack s20210906-080018-P1015 keeps its cover; this tool would pick 20210906-080018-P1015_final.tif
-  [cover-differs] stack s20210906-080840-IMG_1417 keeps its cover; this tool would pick 20210906-080840-IMG_1417-x.png
-  [cover-differs] stack s20210906-080808-P1392 keeps its cover; this tool would pick 20210906-080808-P1392-y.jxl
-  [cover-differs] stack s20210906-080712-P1350 keeps its cover; this tool would pick 20210906-080712-P1350-x.jxl
-  [cover-differs] stack s20210906-080136-P1090 keeps its cover; this tool would pick 20210906-080136-P1090.dng
-  [cover-differs] stack s20210906-080910-P1442 keeps its cover; this tool would pick 20210906-080910-P1442-y.jxl
-  [cover-differs] stack s20210906-080106-P1064 keeps its cover; this tool would pick 20210906-080106-P1064_final.tif
-  [cover-differs] stack s20210906-080908-P1440 keeps its cover; this tool would pick 20210906-080908-P1440-é.heic
-  [cover-differs] stack s20210906-080038-P1038 keeps its cover; this tool would pick 20210906-080038-P1038-x.jxl
-  [cover-differs] stack s20210906-080859-IMG_1434 keeps its cover; this tool would pick 20210906-080859-IMG_1434-x.jxl
+  [cover-differs] stack s20210906-080056-P1049 keeps its cover; this tool would pick 20210906-080056-P1049-x.jxl
+  [cover-differs] stack s20210906-080104-IMG_1060 keeps its cover; this tool would pick 20210906-080104-IMG_1060-é.heic
   [cover-differs] stack s20210906-080104-P1061 keeps its cover; this tool would pick 20210906-080104-P1061-DxO.dng
-  [cover-differs] stack s20210906-080817-P1400 keeps its cover; this tool would pick 20210906-080817-P1400_final.tif
-  [cover-differs] stack s20210906-080225-P1124 keeps its cover; this tool would pick 20210906-080225-P1124.dng
-  [cover-differs] stack s20210906-080848-IMG_1426 keeps its cover; this tool would pick 20210906-080848-IMG_1426.dng
-  [cover-differs] stack s20210906-080931-P1461 keeps its cover; this tool would pick 20210906-080931-P1461-DxO.dng
-  [cover-differs] stack s20210906-080809-IMG_1393 keeps its cover; this tool would pick 20210906-080809-IMG_1393.jpg
-  [cover-differs] stack s20210906-080603-P1300 keeps its cover; this tool would pick 20210906-080603-P1300-x.jxl
-  [cover-differs] stack s20210906-080436-P1231 keeps its cover; this tool would pick 20210906-080436-P1231.dng
+  [cover-differs] stack s20210906-080130-P1085 keeps its cover; this tool would pick 20210906-080130-P1085.dng
+  [cover-differs] stack s20210906-080136-P1090 keeps its cover; this tool would pick 20210906-080136-P1090.dng
+  [cover-differs] stack s20210906-080203-P1107 keeps its cover; this tool would pick 20210906-080203-P1107-é.heic
+  [cover-differs] stack s20210906-080204-IMG_1108 keeps its cover; this tool would pick 20210906-080204-IMG_1108-y.jxl
+  [cover-differs] stack s20210906-080255-IMG_1147 keeps its cover; this tool would pick 20210906-080255-IMG_1147-é.heic
+  [cover-differs] stack s20210906-080331-P1180 keeps its cover; this tool would pick 20210906-080331-P1180-é.heic
   [cover-differs] stack s20210906-080417-IMG_1215 keeps its cover; this tool would pick 20210906-080417-IMG_1215-x.png
   [cover-differs] stack s20210906-080447-IMG_1241 keeps its cover; this tool would pick 20210906-080447-IMG_1241-é.heic
-  [cover-differs] stack s20210906-080637-P1321 keeps its cover; this tool would pick 20210906-080637-P1321.rw2
-  [cover-differs] stack s20210906-080634-P1320 keeps its cover; this tool would pick 20210906-080634-P1320_final.tif
-  [cover-differs] stack s20210906-080331-P1180 keeps its cover; this tool would pick 20210906-080331-P1180-é.heic
-  [cover-differs] stack s20210906-080426-P1222 keeps its cover; this tool would pick 20210906-080426-P1222-x.png
-  [cover-differs] stack s20210906-080130-P1085 keeps its cover; this tool would pick 20210906-080130-P1085.dng
-  [cover-differs] stack s20210906-080104-IMG_1060 keeps its cover; this tool would pick 20210906-080104-IMG_1060-é.heic
-  [cover-differs] stack s20210906-080445-P1240 keeps its cover; this tool would pick 20210906-080445-P1240-x.png
-  [cover-differs] stack s20210906-080221-P1120 keeps its cover; this tool would pick 20210906-080221-P1120_final.tif
-  [cover-differs] stack s20210906-080916-P1447 keeps its cover; this tool would pick 20210906-080916-P1447.jpg
-  [cover-differs] stack s20210906-080639-P1324 keeps its cover; this tool would pick 20210906-080639-P1324-x.png
-  [cover-differs] stack s20210906-080255-IMG_1147 keeps its cover; this tool would pick 20210906-080255-IMG_1147-é.heic
-  [cover-differs] stack s20210906-080056-P1049 keeps its cover; this tool would pick 20210906-080056-P1049-x.jxl
-  [cover-differs] stack s20210906-080204-IMG_1108 keeps its cover; this tool would pick 20210906-080204-IMG_1108-y.jxl
-  [cover-differs] stack s20210906-080402-P1203 keeps its cover; this tool would pick 20210906-080402-P1203-DxO.dng
-  [cover-differs] stack s20210906-080342-P1188 keeps its cover; this tool would pick 20210906-080342-P1188_final.tif
   [cover-differs] stack s20210906-080506-P1254 keeps its cover; this tool would pick 20210906-080506-P1254-é.heic
-  [cover-differs] stack s20210906-080515-IMG_1259 keeps its cover; this tool would pick 20210906-080515-IMG_1259-x.jxl
-  [cover-differs] stack s20210906-080643-P1327 keeps its cover; this tool would pick 20210906-080643-P1327-x.png
-  [cover-differs] stack s20210906-080736-P1367 keeps its cover; this tool would pick 20210906-080736-P1367-y.jxl
+  [cover-differs] stack s20210906-080529-P1269 keeps its cover; this tool would pick 20210906-080529-P1269-y.jxl
+  [cover-differs] stack s20210906-080603-P1300 keeps its cover; this tool would pick 20210906-080603-P1300-x.jxl
+  [cover-differs] stack s20210906-080634-P1320 keeps its cover; this tool would pick 20210906-080634-P1320_final.tif
+  [cover-differs] stack s20210906-080637-P1321 keeps its cover; this tool would pick 20210906-080637-P1321.rw2
+  [cover-differs] stack s20210906-080639-P1324 keeps its cover; this tool would pick 20210906-080639-P1324-x.png
+  [cover-differs] stack s20210906-080712-P1350 keeps its cover; this tool would pick 20210906-080712-P1350-x.jxl
+  [cover-differs] stack s20210906-080754-P1383 keeps its cover; this tool would pick 20210906-080754-P1383-x.png
+  [cover-differs] stack s20210906-080817-P1400 keeps its cover; this tool would pick 20210906-080817-P1400_final.tif
+  [cover-differs] stack s20210906-080840-IMG_1417 keeps its cover; this tool would pick 20210906-080840-IMG_1417-x.png
+  [cover-differs] stack s20210906-080848-IMG_1426 keeps its cover; this tool would pick 20210906-080848-IMG_1426.dng
+  [cover-differs] stack s20210906-080908-P1440 keeps its cover; this tool would pick 20210906-080908-P1440-é.heic
+  [cover-differs] stack s20210906-080910-P1442 keeps its cover; this tool would pick 20210906-080910-P1442-y.jxl
+  [cover-differs] stack s20210906-080926-P1458 keeps its cover; this tool would pick 20210906-080926-P1458-y.jxl
+  [cover-differs] stack s20210906-080018-P1015 keeps its cover; this tool would pick 20210906-080018-P1015_final.tif
+  [cover-differs] stack s20210906-080342-P1188 keeps its cover; this tool would pick 20210906-080342-P1188_final.tif
   [cover-differs] stack s20210906-080351-IMG_1195 keeps its cover; this tool would pick 20210906-080351-IMG_1195-DxO.dng
+  [cover-differs] stack s20210906-080426-P1222 keeps its cover; this tool would pick 20210906-080426-P1222-x.png
+  [cover-differs] stack s20210906-080436-P1231 keeps its cover; this tool would pick 20210906-080436-P1231.dng
+  [cover-differs] stack s20210906-080643-P1327 keeps its cover; this tool would pick 20210906-080643-P1327-x.png
   [cover-differs] stack s20210906-080805-P1391 keeps its cover; this tool would pick 20210906-080805-P1391-x.png
+  [cover-differs] stack s20210906-080808-P1392 keeps its cover; this tool would pick 20210906-080808-P1392-y.jxl
+  [cover-differs] stack s20210906-080809-IMG_1393 keeps its cover; this tool would pick 20210906-080809-IMG_1393.jpg
+  [cover-differs] stack s20210906-080859-IMG_1434 keeps its cover; this tool would pick 20210906-080859-IMG_1434-x.jxl
+  [cover-differs] stack s20210906-080931-P1461 keeps its cover; this tool would pick 20210906-080931-P1461-DxO.dng
+  [cover-differs] stack s20210906-080038-P1038 keeps its cover; this tool would pick 20210906-080038-P1038-x.jxl
+  [cover-differs] stack s20210906-080106-P1064 keeps its cover; this tool would pick 20210906-080106-P1064_final.tif
+  [cover-differs] stack s20210906-080221-P1120 keeps its cover; this tool would pick 20210906-080221-P1120_final.tif
+  [cover-differs] stack s20210906-080225-P1124 keeps its cover; this tool would pick 20210906-080225-P1124.dng
+  [cover-differs] stack s20210906-080312-IMG_1162 keeps its cover; this tool would pick 20210906-080312-IMG_1162_final.tif
+  [cover-differs] stack s20210906-080402-P1203 keeps its cover; this tool would pick 20210906-080402-P1203-DxO.dng
+  [cover-differs] stack s20210906-080445-P1240 keeps its cover; this tool would pick 20210906-080445-P1240-x.png
+  [cover-differs] stack s20210906-080515-IMG_1259 keeps its cover; this tool would pick 20210906-080515-IMG_1259-x.jxl
+  [cover-differs] stack s20210906-080644-P1328 keeps its cover; this tool would pick 20210906-080644-P1328-y.jxl
+  [cover-differs] stack s20210906-080736-P1367 keeps its cover; this tool would pick 20210906-080736-P1367-y.jxl
+  [cover-differs] stack s20210906-080916-P1447 keeps its cover; this tool would pick 20210906-080916-P1447.jpg
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors

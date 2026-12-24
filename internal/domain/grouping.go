@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"cmp"
 	"slices"
 	"time"
 )
@@ -70,6 +71,10 @@ func newVersions(assets []*Asset) versions {
 // BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
 // assets.
 func BuildGroups(assets []*Asset, rules Rules) Grouping {
+	// In a fixed order, so that equal files are always chosen in the same way.
+	assets = slices.SortedFunc(slices.Values(assets), func(a, b *Asset) int {
+		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.ID, b.ID))
+	})
 	var result Grouping
 	for _, a := range assets {
 		if rules.CameraTags && a.Capture == nil {

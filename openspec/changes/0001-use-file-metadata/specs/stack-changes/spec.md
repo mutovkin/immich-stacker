@@ -13,9 +13,9 @@ called.
 ### Requirement: Every apply run is journalled
 The system SHALL write one JSON line per attempted action to a new file in the journal
 directory, as soon as the action ends. The line SHALL hold what an undo needs: the stack
-created, the stacks removed with their covers and files, or the previous cover. A failed
-action SHALL also hold its error. Before an action removes stacks, the system SHALL write an
-additional line with them that is marked as begun.
+created with its files, the stacks removed with their covers and files, or the previous cover. A
+failed action SHALL also hold its error. Before each action, the system SHALL write an additional
+line that is marked as begun. A line SHALL be on the disk before the action after it starts.
 
 #### Scenario: Regroup fails halfway
 - **WHEN** a `regroup` deletes the old stack and then fails to create the new one
@@ -34,9 +34,21 @@ replaced covers. It SHALL exit with code 1 if a step failed.
 - **WHEN** the journal holds one created stack and one regroup that failed after the delete
 - **THEN** the created stack is deleted and the removed stack is created again, cover first
 
-#### Scenario: The program was ended during a regroup
-- **WHEN** the last line of the journal is marked as begun, and the old stack is gone
-- **THEN** a stack that took its place is deleted and the old stack is created again
+#### Scenario: The program ended during a change
+- **WHEN** the last line of the journal is marked as begun or incomplete
+- **THEN** a stack with exactly the files of the change is deleted, and removed stacks are created again
+
+#### Scenario: Lost answer
+- **WHEN** Immich created a stack, but the answer did not arrive
+- **THEN** the undo finds the stack by its files and deletes it
+
+#### Scenario: Files are in another stack now
+- **WHEN** the owner has put a file of a removed stack into another stack
+- **THEN** the undo leaves that stack alone, reports a failure and continues with the other changes
+
+#### Scenario: Interrupted undo
+- **WHEN** an undo was stopped and is run again
+- **THEN** it reverses the rest and leaves alone what has been reversed
 
 #### Scenario: Removed stack still exists
 - **WHEN** a regroup failed before it deleted one of its old stacks

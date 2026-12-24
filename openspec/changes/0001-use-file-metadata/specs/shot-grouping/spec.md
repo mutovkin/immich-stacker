@@ -113,8 +113,12 @@ counter. It SHALL leave every other file out of all groups and count it as unmat
 - **THEN** its files are counted as unmatched and appear in no group
 
 #### Scenario: Another number after the time
-- **WHEN** the files are named `20210906-120000_IMG_1234-DxO.dng` and `20210906-120000_IMG_1235-DxO.dng`, and only the built-in patterns are used
-- **THEN** both are counted as unmatched, because the number may be all that tells them apart
+- **WHEN** the files `20210906-120000_IMG_1234.cr2`, `20210906-120000_IMG_1234-DxO.dng` and `20210906-120000_IMG_1235.cr2` are matched with the built-in patterns
+- **THEN** the first two are versions of one shot, and the third is another shot
+
+#### Scenario: Date instead of a counter
+- **WHEN** a phone burst has the files `20210704-132630-20210704_132630_07.jpg` and `20210704-132630-20210704_132630_08.jpg`
+- **THEN** they are two shots
 
 #### Scenario: Configured pattern
 - **WHEN** `grouping.name-patterns` holds only `(?P<prefix>DSCF)(?P<counter>\d{4})`

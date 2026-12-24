@@ -131,6 +131,13 @@ A sample of 12 DC-G9 and DC-G9M2 files of each format:
   more. The catalog is an SQLite file with stacks made by hand and ratings of all formats. Its format
   is not documented and changes between versions.
 
+## File names
+
+- About 21,800 files from phones and other programs repeat the date after the time, as in
+  `20210704-132630-20210704_132630_07.jpg`. The first number there is no counter.
+- Phones tell pictures of one second apart by the end of the name: `_07` in a burst, `(0)` for the
+  next picture. Taken as versions, they gave 298 wrong stacks.
+
 ## Times
 
 - In 133 of 21,448 pairs of neighbouring bracket frames, one time is seven or eight hours off,

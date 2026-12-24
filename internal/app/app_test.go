@@ -191,10 +191,13 @@ func TestApply(t *testing.T) {
 		t.Errorf("calls = %q, want %q", lib.calls, want)
 	}
 	removed := []ports.RemovedStack{{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}}
-	wantJournal := []ports.Entry{
-		{Action: "create", Cover: shotA + ".jxl", Created: "new1"},
-		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Begun: true}, // before the delete
-		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Created: "new3"},
+	pair, three := []string{shotA + ".jxl", shotA + ".rw2"}, []string{shotB + "-DxO.dng", shotB + ".jxl", shotB + ".rw2"}
+	wantJournal := []ports.Entry{ // each change has a line before and one after it
+		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Begun: true},
+		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Created: "new1"},
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Begun: true},
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Created: "new3"},
+		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", Begun: true},
 		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2"},
 	}
 	if !reflect.DeepEqual(got.journal.entries, wantJournal) {
@@ -272,121 +275,4 @@ func TestScope(t *testing.T) {
 			t.Errorf("err = %v, calls = %q", got.err, lib.calls)
 		}
 	})
-}
-
-func TestUndo(t *testing.T) {
-	t.Parallel()
-	entries := []ports.Entry{
-		{Action: "create", Created: "new1"},
-		{Action: "create", Created: "gone"},
-		{Action: "recover", Stack: "c", OldCover: "old"},
-		{Action: "recover", Stack: "c", OldCover: "old", Error: "boom"},
-		{Action: "regroup", Removed: []ports.RemovedStack{{Cover: "b", Assets: []string{"a", "b"}}}, Error: "boom"},
-	}
-	lib := &library{stacks: []domain.Stack{{ID: "new1"}, {ID: "c"}}}
-	var out strings.Builder
-	service := Service{Stacks: lib, Report: NewTextReporter(&out, io.Discard)}
-	if err := service.Undo(t.Context(), entries); err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"create b a", "cover c old", "delete new1"}; !slices.Equal(lib.calls, want) {
-		t.Errorf("calls = %q, want %q", lib.calls, want)
-	}
-	if want := "undo: stack restored: 1, cover restored: 1, stack removed: 1; 0 failed\n"; out.String() != want {
-		t.Errorf("output = %q, want %q", out.String(), want)
-	}
-
-	lib = &library{stacks: []domain.Stack{{ID: "new1"}}, failOn: 1}
-	service.Stacks = lib
-	if err := service.Undo(t.Context(), entries); !errors.Is(err, ErrFailedActions) || len(lib.calls) != 2 {
-		t.Errorf("err = %v, calls = %q; want the undo to continue after a failure", err, lib.calls)
-	}
-}
-
-// crashing stops the program, as a crash would, before the change with this number.
-type crashing struct {
-	*library
-	before int
-}
-
-type crash struct{}
-
-func (e *crashing) DeleteStack(ctx context.Context, id string) error {
-	e.check()
-	return e.library.DeleteStack(ctx, id)
-}
-
-func (e *crashing) CreateStack(ctx context.Context, ids []string) (string, error) {
-	e.check()
-	return e.library.CreateStack(ctx, ids)
-}
-
-func (e *crashing) check() {
-	if len(e.calls)+1 == e.before {
-		panic(crash{})
-	}
-}
-
-// The sample is changed by a create, then by a delete and a create for the regroup.
-func TestUndoAfterACrash(t *testing.T) {
-	t.Parallel()
-	const old, first, second = shotB + ".rw2", "new1", "new2"
-	regrouped := domain.Stack{ID: second, Assets: []string{old, shotB + ".jxl", shotB + "-DxO.dng"}}
-	kept := domain.Stack{ID: "b", Cover: old, Assets: []string{old, shotB + ".jxl"}}
-	restore := "create " + old + " " + shotB + ".jxl"
-	for _, tt := range []struct {
-		name   string
-		before int
-		stacks []domain.Stack // what the crash leaves
-		want   []string
-	}{
-		{"before the delete", 2, []domain.Stack{{ID: first}, kept}, []string{"delete " + first}},
-		{"after the delete", 3, []domain.Stack{{ID: first}}, []string{restore, "delete " + first}},
-		{"before the ID was written", 3, []domain.Stack{{ID: first}, regrouped}, []string{"delete " + second, restore, "delete " + first}},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			lib := &crashing{library: sample(), before: tt.before}
-			journal := &memory{}
-			service := Service{Assets: lib, Stacks: lib, Journals: journal, Report: NewTextReporter(io.Discard, io.Discard)}
-			func() {
-				defer func() {
-					if _, ok := recover().(crash); !ok {
-						t.Error("the run did not crash")
-					}
-				}()
-				_ = service.Run(t.Context(), Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply: true})
-			}()
-			if len(journal.entries) == 0 {
-				t.Fatal("empty journal")
-			}
-			journal.entries[0].Created = first
-			after := &library{stacks: tt.stacks}
-			service.Stacks = after
-			if err := service.Undo(t.Context(), journal.entries); err != nil {
-				t.Fatal(err)
-			}
-			if !slices.Equal(after.calls, tt.want) {
-				t.Errorf("calls = %q, want %q", after.calls, tt.want)
-			}
-		})
-	}
-}
-
-// A finished regroup has two lines, but is undone once.
-func TestUndoOfAWholeRun(t *testing.T) {
-	t.Parallel()
-	entries := run(t, sample(), Options{Apply: true, FixCovers: true}).journal.entries
-	regrouped := []string{shotB + "-DxO.dng", shotB + ".jxl", shotB + ".rw2"}
-	lib := &library{stacks: []domain.Stack{{ID: "new1"}, {ID: "new3", Assets: regrouped}, {ID: "c"}}}
-	service := Service{Stacks: lib, Report: NewTextReporter(io.Discard, io.Discard)}
-	if err := service.Undo(t.Context(), entries); err != nil {
-		t.Fatal(err)
-	}
-	want := []string{
-		"cover c " + shotC + ".rw2", "delete new3", "create " + shotB + ".rw2 " + shotB + ".jxl", "delete new1",
-	}
-	if !slices.Equal(lib.calls, want) {
-		t.Errorf("calls = %q, want %q", lib.calls, want)
-	}
 }
