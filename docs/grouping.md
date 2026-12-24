@@ -113,7 +113,7 @@ The best kind of file wins, in this order:
 3. merged DNG (HDR or panorama)
 4. DxO DNG
 5. camera DNG
-6. in-camera JPEG beside its RAW file
+6. in-camera JPEG or HEIC: only the shot in its name, beside a RAW file or a DNG
 7. camera RAW
 
 In a sequence, the shot nearest the median exposure wins. That is the 0 EV frame of a
@@ -124,6 +124,7 @@ With a database, the tags of the files add these rules:
 
 - The software tag tells whether a DNG is from DxO, and the merge tags whether it is an HDR or a
   panorama, whatever its name is.
+- A JPEG that an editing program wrote is an export, even with a plain name beside its RAW file.
 - A file that is rejected is a cover only if there is no other. A rejected photo has the rating -1 or
   the flag for it. `cover.skip-rejected: false` turns this off.
 - In a sequence, the shot with the most stars beats the one with the middle exposure. All files and

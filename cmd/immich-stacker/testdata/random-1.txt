@@ -1,8 +1,8 @@
 assets in scope      762
 intended stacks      226  covering 674 assets; 88 singles
 stack sizes          2: 105, 3: 66, 4: 30, 5: 13, 6: 6, 7: 4, 8: 1, 9: 1
-cover by kind        DxO DNG: 15, final export: 40, merged DNG: 17, camera DNG: 11, export: 113, camera RAW: 19, camera JPEG: 11
-plan                 ok: 42, cover-differs: 41, create: 112, regroup: 31
+cover by kind        DxO DNG: 16, final export: 40, merged DNG: 17, camera DNG: 11, export: 112, camera RAW: 19, camera JPEG: 11
+plan                 ok: 41, cover-differs: 42, create: 112, regroup: 31
 unmatched file names 0 (left alone)
 shots in >1 album    0 (reported, not merged)
   [regroup] 9 files, cover: 20210906-080552-P1274_final.tif
@@ -512,7 +512,7 @@ shots in >1 album    0 (reported, not merged)
         EV  4.97  camera RAW    20210906-080947-P1448.rw2
   [ok] 3 files, cover: 20210906-080951-IMG_1450_final.tif
         EV  2.97  DxO DNG       20210906-080951-IMG_1450-DxO.dng
-        EV  2.97  export        20210906-080951-IMG_1450.jpg
+        EV  2.97  camera JPEG   20210906-080951-IMG_1450.jpg
       * EV  2.97  final export  20210906-080951-IMG_1450_final.tif
   [cover-differs] 3 files, cover: 20210906-081000-IMG_1454-HDR.dng
       * EV   ?    merged DNG    20210906-081000-IMG_1454-HDR.dng
@@ -695,9 +695,9 @@ shots in >1 album    0 (reported, not merged)
   [cover-differs] 2 files, cover: 20210906-080339-P1177-é.heic
       * EV 10.94  export        20210906-080339-P1177-é.heic
         EV 10.94  camera RAW    20210906-080339-P1177.rw2
-  [ok] 2 files, cover: 20210906-080342-P1179.jpg
-        EV  4.97  DxO DNG       20210906-080342-P1179-DxO.dng
-      * EV  4.97  export        20210906-080342-P1179.jpg
+  [cover-differs] 2 files, cover: 20210906-080342-P1179-DxO.dng
+      * EV  4.97  DxO DNG       20210906-080342-P1179-DxO.dng
+        EV  4.97  camera JPEG   20210906-080342-P1179.jpg
   [create] 2 files, cover: 20210906-080347-P1183_final.tif
         EV   ?    camera RAW    20210906-080347-P1183.rw2
       * EV   ?    final export  20210906-080347-P1183_final.tif
@@ -915,6 +915,7 @@ shots in >1 album    0 (reported, not merged)
   [cover-differs] stack s20210906-080320-IMG_1154 keeps its cover; this tool would pick 20210906-080320-IMG_1154.dng
   [cover-differs] stack s20210906-080329-P1166 keeps its cover; this tool would pick 20210906-080329-P1166-x.jxl
   [cover-differs] stack s20210906-080339-P1177 keeps its cover; this tool would pick 20210906-080339-P1177-é.heic
+  [cover-differs] stack s20210906-080342-P1179 keeps its cover; this tool would pick 20210906-080342-P1179-DxO.dng
   [cover-differs] stack s20210906-080436-P1218 keeps its cover; this tool would pick 20210906-080436-P1218-HDR.dng
   [cover-differs] stack s20210906-080527-P1254 keeps its cover; this tool would pick 20210906-080527-P1254-x.jxl
   [cover-differs] stack s20210906-080547-IMG_1270 keeps its cover; this tool would pick 20210906-080547-IMG_1270_final.tif

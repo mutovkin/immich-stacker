@@ -241,7 +241,7 @@ func TestUndoOfTwoRuns(t *testing.T) {
 					firstRun, second := journals.last(), lib.state()
 					before := len(journals.journals)
 					lib.sources = append(slices.Clone(lib.sources), // every shot gets one more file
-						source(shotA+"-DxO.dng"), source(shotB+"-a.jxl"), source(shotC+"-DxO.dng"))
+						source(shotA+"-DxO.dng"), source(shotB+"-a.jpg"), source(shotC+"-DxO.dng"))
 					lib.with(secondEnd, func() { _ = serviceOf(lib, journals).Run(t.Context(), allChanges) })
 					if len(journals.journals) != before+1 {
 						t.Fatalf("%s: the second run has no journal", name)
@@ -286,7 +286,7 @@ func TestUndoOfTheEarlierRunOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	run := journals.last()
-	lib.sources = append(slices.Clone(lib.sources), source(shotA+"-DxO.dng"), source(shotB+"-a.jxl"), source(shotC+"-DxO.dng"))
+	lib.sources = append(slices.Clone(lib.sources), source(shotA+"-DxO.dng"), source(shotB+"-a.jpg"), source(shotC+"-DxO.dng"))
 	if err := serviceOf(lib, journals).Run(t.Context(), allChanges); err != nil {
 		t.Fatal(err)
 	}
@@ -314,7 +314,7 @@ func wantRefused(t *testing.T, lib *server, entries []ports.Entry, reason string
 // The owner changes stacks after a run. The undo leaves these alone, says so, and undoes the rest.
 func TestUndoLeavesChangesOfTheOwnerAlone(t *testing.T) {
 	t.Parallel()
-	const rawA, exportA, rawB, rawC = shotA + ".rw2", shotA + ".jxl", shotB + ".rw2", shotC + ".rw2"
+	const rawA, exportA, rawB, rawC = shotA + ".rw2", shotA + ".jpg", shotB + ".rw2", shotC + ".rw2"
 	replace := func(lib *server, file string, stack domain.Stack) { // the stack that holds the file
 		lib.stacks = slices.DeleteFunc(slices.Clone(lib.stacks), func(old domain.Stack) bool { return slices.Contains(old.Assets, file) })
 		if len(stack.Assets) > 0 {
@@ -336,8 +336,8 @@ func TestUndoLeavesChangesOfTheOwnerAlone(t *testing.T) {
 			replace(lib, rawB, domain.Stack{ID: "own", Cover: "x", Assets: []string{"x", rawB}})
 		}, "cannot be restored", "x: " + rawB + " x"},
 		{"another cover", end{}, func(lib *server) {
-			replace(lib, rawC, domain.Stack{ID: "c", Cover: "x", Assets: []string{shotC + ".jxl", rawC, "x"}})
-		}, "cover was changed again", "x: " + shotC + ".jxl " + rawC + " x"},
+			replace(lib, rawC, domain.Stack{ID: "c", Cover: "x", Assets: []string{shotC + ".jpg", rawC, "x"}})
+		}, "cover was changed again", "x: " + shotC + ".jpg " + rawC + " x"},
 		{"lost answer, then a file removed", end{at: 1, lose: true, after: true}, func(lib *server) {
 			replace(lib, rawA, domain.Stack{ID: newID(lib, rawA), Cover: exportA, Assets: []string{exportA, "x"}})
 		}, "outcome of the change is unknown", exportA + ": " + exportA + " x"},
@@ -385,11 +385,11 @@ func TestStacksChangedDuringARun(t *testing.T) {
 	t.Parallel()
 	own := func(files ...string) domain.Stack { return domain.Stack{ID: "own", Cover: files[0], Assets: files} }
 	for name, change := range map[string]func(lib *server){
-		"file of a new stack":  func(lib *server) { lib.stacks = append(lib.stacks, own("x", shotA+".jxl")) },
+		"file of a new stack":  func(lib *server) { lib.stacks = append(lib.stacks, own("x", shotA+".jpg")) },
 		"cover of a new stack": func(lib *server) { lib.stacks = append(lib.stacks, own(shotA+".rw2", "x")) },
 		"old stack is larger":  func(lib *server) { lib.stacks[0].Assets = append(slices.Clone(lib.stacks[0].Assets), "x") },
 		"old stack is gone":    func(lib *server) { lib.stacks = lib.stacks[1:] },
-		"other cover":          func(lib *server) { lib.stacks[1].Cover = shotC + "-x.jxl" },
+		"other cover":          func(lib *server) { lib.stacks[1].Cover = shotC + "-x.jpg" },
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

@@ -65,11 +65,24 @@ func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
 	}
 	all := map[string]jsontext.Value{}
 	for _, name := range names {
-		for _, extension := range []string{".xmp", ".XMP"} {
-			maps.Copy(all, t[name+extension])
-		}
+		maps.Copy(all, t[sidecarKey(name)])
 	}
 	return all
+}
+
+// sidecarKey is the same for all ways to write the name of a sidecar, as in A.RW2.xmp and a.rw2.XMP. A
+// real path has no such prefix.
+func sidecarKey(photo string) string { return "sidecar/" + strings.ToLower(photo) }
+
+// indexSidecars adds the sidecars under their key. If two differ only by letter case, the first one in
+// the order of the paths counts.
+func (t tagsByPath) indexSidecars() {
+	for _, file := range slices.Sorted(maps.Keys(t)) {
+		photo, isSidecar := strings.CutSuffix(strings.ToLower(file), ".xmp")
+		if _, exists := t[sidecarKey(photo)]; isSidecar && !exists {
+			t[sidecarKey(photo)] = t[file]
+		}
+	}
 }
 
 // Run plans the stacks and reports the plan. It changes the library only with Apply. With a
@@ -92,6 +105,7 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	for _, file := range unread {
 		delete(tags, file) // from before the file changed
 	}
+	tagsByPath(tags).indexSidecars()
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}

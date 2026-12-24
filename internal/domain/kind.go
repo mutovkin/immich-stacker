@@ -36,11 +36,14 @@ var ExportFormats = []string{"jxl", "jpg", "heic", "tif", "png"}
 // sameFormats maps other extensions to the one in ExportFormats.
 var sameFormats = map[string]string{"jpeg": "jpg", "tiff": "tif"}
 
+// cameraFormats are the export formats that cameras write too.
+var cameraFormats = map[string]bool{"jpg": true, "heic": true}
+
 var rawFormats = map[string]bool{
 	"rw2": true, "cr2": true, "cr3": true, "crw": true, "arw": true, "sr2": true, "srf": true,
 	"orf": true, "nef": true, "nrw": true, "raf": true, "srw": true, "pef": true, "mrw": true,
 	"x3f": true, "dcr": true, "kdc": true, "raw": true, "rwl": true, "3fr": true, "erf": true,
-	"iiq": true,
+	"iiq": true, "ari": true, "cap": true, "fff": true, "k25": true, "ori": true,
 }
 
 var (
@@ -58,8 +61,8 @@ func format(name string) string {
 // the others, these are all image formats of Immich.
 var otherImages = map[string]bool{
 	"dng": true, "xmp": true, "psd": true, "psb": true, "webp": true, "avif": true, "heif": true, "gif": true,
-	"ari": true, "bmp": true, "cap": true, "cin": true, "fff": true, "hif": true, "insp": true, "jfif": true,
-	"jp2": true, "jpe": true, "k25": true, "mpo": true, "ori": true, "svg": true,
+	"bmp": true, "cin": true, "hif": true, "insp": true, "jfif": true,
+	"jp2": true, "jpe": true, "mpo": true, "svg": true,
 }
 
 // HasTags reports whether a scan reads files with this name: images and XMP sidecars.

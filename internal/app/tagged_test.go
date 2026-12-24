@@ -138,7 +138,7 @@ func TestRunStopsWithoutTags(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			lib, folder, store := bracketed()
-			lib.sources = append(lib.sources, source("20210906-120000-P1000001.jxl")) // could be stacked without tags
+			lib.sources = append(lib.sources, source("20210906-120000-P1000001.jpg")) // could be stacked without tags
 			breakIt(folder, store)
 			got := runTagged(t, lib, folder, store)
 			if got.err == nil || errors.Is(got.err, ErrFailedFiles) || len(lib.calls) != 0 || got.journal.created != 0 {
@@ -173,9 +173,9 @@ func TestStopCompletesTheChangeThatHasBegun(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 	want := []string{
-		"create " + shotA + ".jxl " + shotA + ".rw2",
+		"create " + shotA + ".jpg " + shotA + ".rw2",
 		"delete b",
-		"create " + shotB + "-DxO.dng " + shotB + ".jxl " + shotB + ".rw2",
+		"create " + shotB + "-DxO.dng " + shotB + ".jpg " + shotB + ".rw2",
 	}
 	if !slices.Equal(lib.calls, want) || len(journal.outcomes()) != 2 || lib.seen[0] != nil {
 		t.Errorf("calls = %q, journal = %+v, context = %v", lib.calls, journal.entries, lib.seen)
@@ -200,7 +200,9 @@ func TestSidecarOf(t *testing.T) {
 	tags := tagsByPath{
 		"A.xmp":     {rating: jsontext.Value("3"), document: jsontext.Value(`"DOC"`)},
 		"A.rw2.xmp": value("5"), "A.jpg.xmp": value("1"), "B.XMP": value("2"), "C.jpg.XMP": value("4"),
+		"e.RW2.Xmp": value("3"), "f.xmp": value("1"), "F.xmp": value("2"),
 	}
+	tags.indexSidecars()
 	for photo, want := range map[string]string{
 		"A.rw2": "5 \"DOC\"", // both files of the RAW file, and the more exact name wins
 		"A.jpg": "1 ",
@@ -209,6 +211,8 @@ func TestSidecarOf(t *testing.T) {
 		"B.tif": " ",
 		"C.jpg": "4 ",
 		"D.rw2": " ",
+		"E.rw2": "3 ",
+		"f.fff": "2 ", // the first of two by their paths
 	} {
 		sidecar := tags.sidecar(photo)
 		if got := string(sidecar[rating]) + " " + string(sidecar[document]); got != want {

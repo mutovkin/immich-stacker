@@ -171,21 +171,33 @@ func TestCoverFromTags(t *testing.T) {
 	}
 }
 
-// The camera wrote a JPEG beside its RAW file, and only the converted DNG is left.
-func TestCameraJPEGBesideAConvertedFile(t *testing.T) {
+// A JPEG with a plain name is from the camera, unless the tags or its format say something else.
+func TestCameraFileOrExport(t *testing.T) {
 	t.Parallel()
-	for name, tags := range map[string]string{
-		"converted": `{"IFD0:Software": "DxO PureRAW 5"}`, "merged": `{"XMP-aux:IsMergedHDR": true}`, "camera": `{}`,
+	const shot = "20210906-120000-P1000001"
+	raw := photo{name: shot + ".rw2", tags: `{}`}
+	for _, tt := range []struct {
+		name   string
+		beside photo
+		file   photo
+		want   Kind
+	}{
+		{"firmware", raw, photo{name: shot + ".jpg", tags: `{"IFD0:Software": "Ver.1.5"}`}, KindCameraJPEG},
+		{"phone", photo{name: shot + ".dng", tags: `{}`}, photo{name: shot + ".jpg", tags: `{"IFD0:Software": "S1.2.3"}`}, KindCameraJPEG},
+		{"no tags", raw, photo{name: shot + ".heic"}, KindCameraJPEG},
+		{"editor", raw, photo{name: shot + ".jpg", tags: `{"IFD0:Software": "Adobe Photoshop Lightroom Classic 13.0 (Macintosh)"}`}, KindExport},
+		{"older editor", raw, photo{name: shot + ".jpg", tags: `{"IFD0:Software": "Bibble 5.2.2"}`}, KindExport},
+		{"JPEG XL", raw, photo{name: shot + ".jxl", tags: `{}`}, KindExport},
+		{"TIFF without tags", raw, photo{name: shot + ".tiff"}, KindExport},
+		{"beside a converted DNG", photo{name: shot + "-DxO_DeepPRIME.dng", tags: `{}`}, photo{name: shot + ".jpg", tags: `{}`}, KindCameraJPEG},
+		{"beside a bare converted DNG", photo{name: shot + ".dng", tags: `{"IFD0:Software": "DxO PureRAW 5"}`}, photo{name: shot + ".jpg", tags: `{}`}, KindCameraJPEG},
+		{"beside a merged DNG", photo{name: shot + "-HDR.dng", tags: `{}`}, photo{name: shot + ".jpg", tags: `{}`}, KindCameraJPEG},
+		{"alone with an export", photo{name: shot + "-a.jpg", tags: `{}`}, photo{name: shot + ".jpg", tags: `{}`}, KindExport},
 	} {
-		groups := BuildGroups(assets(
-			photo{name: "20210906-120000-P1000001.dng", tags: tags}, photo{name: "20210906-120000-P1000001.jpg", tags: `{}`},
-		), byTags).Groups
-		if len(groups) != 1 {
-			t.Fatalf("%s: %d groups", name, len(groups))
-		}
-		want := "20210906-120000-P1000001.dng"
-		if got := groups[0].Cover(CoverRules{}).Name; got != want {
-			t.Errorf("%s: cover = %s, want %s", name, got, want)
+		list := assets(tt.beside, tt.file)
+		BuildGroups(list, byTags)
+		if list[1].Kind != tt.want {
+			t.Errorf("%s: kind = %v, want %v", tt.name, list[1].Kind, tt.want)
 		}
 	}
 }

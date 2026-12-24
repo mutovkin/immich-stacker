@@ -138,6 +138,12 @@ A sample of 12 DC-G9 and DC-G9M2 files of each format:
 - Phones tell pictures of one second apart by the end of the name: `_07` in a burst, `(0)` for the
   next picture. Taken as versions, they gave 298 wrong stacks.
 
+## Camera JPEG or export
+
+A sample of 200 JPEG files with plain names, each beside a RAW file or a DNG with the same name, had 195
+from cameras and phones. `IFD0:Software` holds the firmware of those, such as `Ver.1.5`, or is absent.
+The other five name an editing program there, such as `Bibble` or `Aperture`.
+
 ## Times
 
 - In 133 of 21,448 pairs of neighbouring bracket frames, one time is seven or eight hours off,
