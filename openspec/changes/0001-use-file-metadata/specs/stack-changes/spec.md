@@ -15,8 +15,6 @@ The system SHALL write one JSON line per attempted action to a new file in the j
 directory, as soon as the action ends. The line SHALL hold what an undo needs: the stack
 created with its files, the stacks removed with their covers and files, or the previous cover. A
 failed action SHALL also hold its error, and whether it may have been carried out all the same.
-Before each action, the system SHALL write an additional
-line that is marked as begun. A line SHALL be on the disk before the action after it starts.
 
 #### Scenario: Regroup fails halfway
 - **WHEN** a `regroup` deletes the old stack and then fails to create the new one
@@ -85,11 +83,19 @@ journals written before version 1.0.
 - **WHEN** `undo` is given a journal from an earlier release
 - **THEN** the changes recorded in it are reversed
 
-## ADDED Requirements
-
 #### Scenario: Stack of an older journal is gone
 - **WHEN** a journal does not name the files of a created stack, the stack is gone, and a later run replaced it or may have
 - **THEN** the undo reports a failure
+
+## ADDED Requirements
+
+### Requirement: Every change is announced in the journal
+Before each action, the system SHALL write a line that is marked as begun. Every line SHALL be on the
+disk before the next action starts.
+
+#### Scenario: The program is killed during a change
+- **WHEN** the program is killed after it has sent a change to Immich, and before it has the answer
+- **THEN** the last line of the journal names the change, and an undo can reverse it
 
 ### Requirement: An undo is journalled
 The `undo` command SHALL write a journal in the folder of the journal it reverses, with the new ID of
@@ -115,6 +121,10 @@ new one. Otherwise it SHALL change nothing for this group, report a failure and 
 #### Scenario: The owner makes a stack during a run
 - **WHEN** the owner stacks a file after the run has listed the stacks, and the plan puts it into a new stack
 - **THEN** the stack of the owner stays as it is, and the run exits with code 1
+
+#### Scenario: A photo is deleted during a run
+- **WHEN** a photo of a new stack is deleted after the run has listed the photos
+- **THEN** the stacks to be replaced stay as they are, and the run exits with code 1
 
 ### Requirement: No change without a journal
 The system SHALL stop before the next change if it cannot write a line of the journal.

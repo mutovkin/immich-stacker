@@ -98,9 +98,9 @@ go test ./...
 ```
 
 `task` formats, checks, tests and builds everything. It needs [Task](https://taskfile.dev),
-[golangci-lint](https://golangci-lint.run) v2, [OpenSpec](https://openspec.dev), Node.js (for
-the spell check) and the PostgreSQL programs, from which it starts a temporary server. Plain
-`go test ./...` leaves out the tests that need a database.
+[golangci-lint](https://golangci-lint.run) v2, Node.js (for the spell check and
+[OpenSpec](https://openspec.dev)) and the PostgreSQL programs, from which it starts a temporary
+server. Plain `go test ./...` leaves out the tests that need a database.
 
 ## Status
 

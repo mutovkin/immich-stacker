@@ -36,6 +36,6 @@ Each group is one pull request and leaves the tool working.
 
 ## 6. Finish
 
-- [ ] 6.1 Add the new cases to the simulated library and update `docs/grouping.md`; verify `testdata/` changes only where intended
+- [x] 6.1 Add the new cases to the simulated library and update `docs/grouping.md`; verify `testdata/` changes only where intended
 - [ ] 6.2 Compare a dry run of the trial album with the one before; verify the owner has read every difference
-- [ ] 6.3 Run `task`; verify every check passes
+- [x] 6.3 Run `task`; verify every check passes

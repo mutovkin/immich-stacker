@@ -29,7 +29,7 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
   packages; `internal/ports` holds the interfaces to the outside; `internal/adapters`
   holds the Immich API client, the settings, the journal and the database; `internal/app` carries out a run.
 - `internal/immichtest` simulates an Immich server. Add a case to its library for every
-  new rule.
+  new rule, in `Tagged` if the rule needs tags of the photo files.
 - `cmd/immich-stacker/testdata/` holds the expected results of whole runs. After a
   deliberate change, run `go test ./cmd/immich-stacker -update` and review the difference.
 - After a change of `queries.sql` or a new migration in `internal/adapters/postgres`, run
