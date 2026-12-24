@@ -5,7 +5,7 @@ Immich has no automatic stacking. A photo archive that keeps several files per s
 picture two or three times in the timeline. `immich-stacker` groups those files into
 Immich stacks through the API and picks the cover.
 
-It creates and regroups **stacks only**. It never deletes, moves or edits a photo.
+It changes **stacks only**, and albums if you ask for them. It never deletes, moves or edits a photo.
 
 ## What it groups
 
@@ -23,10 +23,13 @@ need a [scan](#scan-the-photo-files).
 
 Files whose names follow none of the patterns are left alone. You can set your own patterns. [docs/grouping.md](docs/grouping.md) has the exact rules and known limits.
 
+It can also fill three [albums](docs/albums.md): edited photos, merged HDR photos and panoramas.
+
 ## Run
 
 Create an Immich API key with `asset.read` and `stack.read/create/update/delete`, and
-store it in a file. A run is a dry run unless `--apply` is given.
+store it in a file. Albums need `album.read/create` and `albumAsset.create/delete` too. A run is a
+dry run unless `--apply` is given.
 
 ```sh
 docker run --rm \

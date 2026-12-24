@@ -42,13 +42,15 @@ type Options struct {
 	Show       int         // number of stacks to list
 	Apply      bool
 	FixCovers  bool
-	Restack    Restack // stacks that may be replaced if they no longer match
+	Restack    Restack                 // stacks that may be replaced if they no longer match
+	Albums     map[domain.Topic]string // names of the albums to fill
 }
 
 // Service runs the tool against a photo library.
 type Service struct {
 	Assets   ports.AssetSource
 	Stacks   ports.StackStore
+	Albums   ports.AlbumStore // only for runs and undos with albums
 	Journals ports.JournalStore
 	Report   Reporter
 	Scanner  *Scanner // reads the tags of the files, nil without a database
@@ -162,8 +164,12 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
 	restacks := restacks(options, journals, assets, stacks, grouping, actions)
 	units, left, actions := options.Restack.allowed(restacks, actions)
+	albums, err := s.planAlbums(ctx, options.Albums, journals, domain.NewGallery(assets, stacks, actions, units))
+	if err != nil {
+		return err
+	}
 	s.Report.planned(plan{
-		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, allowed: options.Restack,
+		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, albums: albums, allowed: options.Restack,
 		show: options.Show, tagged: options.Rules.CameraTags, sweeps: options.Rules.FindsSweeps(),
 	})
 
@@ -171,12 +177,13 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 		s.Report.finished(result{ending: endDryRun, duration: time.Since(start)})
 		return nil
 	}
-	changes := slices.DeleteFunc(actions, func(a domain.Action) bool { return !a.Verb.Changes() })
-	if len(changes)+len(units) == 0 {
+	job := job{restacks: units, albums: slices.DeleteFunc(albums, albumPlan.isDone), stacks: stacks}
+	job.actions = slices.DeleteFunc(actions, func(a domain.Action) bool { return !a.Verb.Changes() })
+	if len(job.actions)+len(job.restacks)+len(job.albums) == 0 {
 		s.Report.finished(result{ending: endNothingToDo, duration: time.Since(start)})
 		return nil
 	}
-	end, err := s.apply(ctx, changes, units, stacks)
+	end, err := s.apply(ctx, job)
 	if err != nil {
 		return err
 	}
@@ -233,47 +240,95 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 // applying is the state of a run that changes the library.
 type applying struct {
 	stacks  checkedStacks
+	albums  ports.AlbumStore
 	journal ports.Journal
 	report  Reporter
 	end     result
+	failed  map[string]bool // files of the stacks whose change failed
+}
+
+// job holds the changes of a run, and the stacks before it.
+type job struct {
+	actions  []domain.Action
+	restacks []domain.Restack
+	albums   []albumPlan
+	stacks   []domain.Stack
+}
+
+// step is one change, or a few that belong together.
+type step struct {
+	groups []domain.Action
+	stacks []domain.Stack
+	work   func(context.Context) error
+}
+
+// files yields all files whose stack the step changes.
+func (s step) files(yield func(string) bool) {
+	for _, action := range s.groups {
+		for _, file := range action.Group {
+			if !yield(file.ID) {
+				return
+			}
+		}
+	}
+	for _, stack := range s.stacks {
+		for _, file := range stack.Assets {
+			if !yield(file) {
+				return
+			}
+		}
+	}
 }
 
 // apply carries out the changes. A failed action does not stop the rest, but a journal
 // that cannot be written does. When the context ends, the change that has begun is completed,
 // because a stack may have been deleted and not yet replaced.
-func (s Service) apply(
-	ctx context.Context, changes []domain.Action, units []domain.Restack, stacks []domain.Stack,
-) (end result, err error) {
+func (s Service) apply(ctx context.Context, job job) (end result, err error) {
 	journal, err := s.Journals.Create(false)
 	if err != nil {
 		return result{}, err
 	}
 	defer func() { err = errors.Join(err, journal.Close()) }()
 
-	existing := make(map[string]domain.Stack, len(stacks))
-	for _, stack := range stacks {
+	existing := make(map[string]domain.Stack, len(job.stacks))
+	for _, stack := range job.stacks {
 		existing[stack.ID] = stack
 	}
 	run := &applying{
-		stacks: newCheckedStacks(s.Stacks, stacks), journal: journal, report: s.Report,
-		end: result{ending: endApplied, journal: journal.Name()},
+		stacks: newCheckedStacks(s.Stacks, job.stacks), albums: s.Albums, journal: journal, report: s.Report,
+		end: result{ending: endApplied, journal: journal.Name()}, failed: map[string]bool{},
 	}
-	var steps []func(context.Context) error
-	for _, action := range changes {
-		steps = append(steps, func(ctx context.Context) error { return run.change(ctx, newEntry(action, existing)) })
+	var steps []step
+	for _, action := range job.actions {
+		steps = append(steps, step{groups: []domain.Action{action}, work: func(ctx context.Context) error {
+			return run.change(ctx, newEntry(action, existing))
+		}})
 	}
-	for _, unit := range units {
-		steps = append(steps, func(ctx context.Context) error { return run.restack(ctx, unit) })
+	for _, unit := range job.restacks {
+		steps = append(steps, step{groups: unit.Actions, stacks: unit.Stacks, work: func(ctx context.Context) error {
+			return run.restack(ctx, unit)
+		}})
 	}
 	for i, step := range steps {
 		if ctx.Err() != nil {
 			break
 		}
-		if err := step(context.WithoutCancel(ctx)); errors.Is(err, errJournal) {
+		before := run.end.failed
+		if err := step.work(context.WithoutCancel(ctx)); errors.Is(err, errJournal) {
 			return run.end, err
+		}
+		if run.end.failed > before {
+			for file := range step.files {
+				run.failed[file] = true
+			}
 		}
 		if (i+1)%progressStep == 0 {
 			s.Report.progress(i+1, len(steps))
+		}
+	}
+	for _, album := range job.albums { // last, because they show the covers
+		if err := run.fill(ctx, album); err != nil {
+			return run.end, err
 		}
 	}
 	return run.end, nil

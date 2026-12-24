@@ -25,12 +25,20 @@ type Stack struct {
 	Assets []string
 }
 
+// PhotoAlbum is an album held by the server.
+type PhotoAlbum struct {
+	ID     string
+	Name   string
+	Assets []string
+}
+
 // Server is an Immich server with an invented library. Create it with New.
 type Server struct {
 	mu      sync.Mutex
 	assets  []map[string]any
 	stacks  []Stack
-	created int
+	albums  []PhotoAlbum
+	created int // number of stacks and albums created
 	changes []string
 	fail    map[int]bool
 }
@@ -57,6 +65,20 @@ func (s *Server) Stacks() []Stack {
 	return slices.Clone(s.stacks)
 }
 
+// Albums lists the current albums.
+func (s *Server) Albums() []PhotoAlbum {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.albums)
+}
+
+// SetAlbums replaces the albums, as their owner can.
+func (s *Server) SetAlbums(albums ...PhotoAlbum) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.albums = albums
+}
+
 // ServeHTTP implements http.Handler.
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
@@ -78,6 +100,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "GET /stacks":
 		s.list(w)
 		return
+	case "GET /albums":
+		s.listAlbums(w, r.URL.Query().Get("isOwned"))
+		return
 	}
 	if r.Method == http.MethodGet {
 		s.get(w, strings.TrimPrefix(route, "GET "))
@@ -86,6 +111,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.changes = append(s.changes, strings.TrimSpace(route+" "+compact(body)))
 	if s.fail[len(s.changes)] {
 		reject(w, http.StatusInternalServerError, "simulated failure")
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, "/api/albums") {
+		s.changeAlbum(w, route, body)
 		return
 	}
 	id, _ := strings.CutPrefix(r.URL.Path, "/api/stacks/")
@@ -126,19 +155,20 @@ func reject(w http.ResponseWriter, status int, message string) {
 
 func (s *Server) search(w http.ResponseWriter, body []byte) {
 	var query struct {
-		Size      int    `json:"size"`
-		Page      int    `json:"page"`
-		LibraryID string `json:"libraryId"`
-		Type      string `json:"type"`
-		WithExif  bool   `json:"withExif"`
+		Size      int      `json:"size"`
+		Page      int      `json:"page"`
+		LibraryID string   `json:"libraryId"`
+		Type      string   `json:"type"`
+		WithExif  bool     `json:"withExif"`
+		AlbumIDs  []string `json:"albumIds"`
 	}
-	if err := json.Unmarshal(body, &query); err != nil || query.Page < 1 || !query.WithExif || query.Type != "IMAGE" {
+	if err := json.Unmarshal(body, &query); err != nil || query.Page < 1 || query.WithExif == (query.AlbumIDs != nil) || query.Type != "IMAGE" {
 		reject(w, http.StatusBadRequest, "bad search")
 		return
 	}
 	var found []map[string]any
 	for _, a := range s.assets {
-		if query.LibraryID == "" || a["libraryId"] == query.LibraryID {
+		if (query.LibraryID == "" || a["libraryId"] == query.LibraryID) && (query.AlbumIDs == nil || s.inAlbum(query.AlbumIDs, a["id"])) {
 			found = append(found, a)
 		}
 	}

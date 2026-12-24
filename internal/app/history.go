@@ -12,16 +12,18 @@ import (
 // history is what the journals know about stacks. An undo creates a stack again under a new ID, so
 // older journals need it to find their stacks.
 type history struct {
-	successor   map[string]string   // new ID of a stack that an undo created again
-	undone      map[string]string   // stacks that an undo removed if they are gone, with their files
-	predecessor map[string]string   // the other way round
-	created     map[string]bool     // stacks that a run or an undo created
-	replaced    map[string]bool     // stacks that a run removed
-	nameless    bool                // a run removed stacks, but its older journal has no IDs
-	damaged     bool                // a journal cannot be read
-	made        map[string]*made    // stacks that a run created, by their first ID
-	panoramas   map[string][]string // files of the stacks that a run found by their pictures, by their first ID
-	unsure      map[string]bool     // removed stacks that may have been created again, but nobody noted the new ID
+	successor   map[string]string                // new ID of a stack that an undo created again
+	undone      map[string]string                // stacks that an undo removed if they are gone, with their files
+	predecessor map[string]string                // the other way round
+	created     map[string]bool                  // stacks that a run or an undo created
+	replaced    map[string]bool                  // stacks that a run removed
+	nameless    bool                             // a run removed stacks, but its older journal has no IDs
+	damaged     bool                             // a journal cannot be read
+	made        map[string]*made                 // stacks that a run created, by their first ID
+	panoramas   map[string][]string              // files of the stacks that a run found by their pictures, by their first ID
+	albums      map[[2]string]string             // last album that was filled for a topic and a name in the settings
+	photos      map[string]map[string]membership // what the tool did last with a photo, by the album
+	unsure      map[string]bool                  // removed stacks that may have been created again, but nobody noted the new ID
 }
 
 // outcomes yields the entries that count, newest first. A line that announces a change does only if no
@@ -62,7 +64,7 @@ func (s Service) readHistory() *history {
 	h := &history{
 		successor: map[string]string{}, predecessor: map[string]string{}, undone: map[string]string{},
 		created: map[string]bool{}, unsure: map[string]bool{}, replaced: map[string]bool{}, made: map[string]*made{},
-		panoramas: map[string][]string{},
+		panoramas: map[string][]string{}, albums: map[[2]string]string{}, photos: map[string]map[string]membership{},
 	}
 	for entries, err := range s.Journals.Journals() {
 		if err != nil {
@@ -102,6 +104,7 @@ func (h *history) add(entry ports.Entry) {
 		h.unsure[entry.Replaces] = entry.Begun || entry.Unknown
 	}
 	h.addMade(entry)
+	h.addAlbum(entry)
 	for _, old := range entry.Removed {
 		if entry.Action == ports.ActionUndo { // also if it did not end properly
 			h.undone[old.ID] = fileKey(old.Assets)

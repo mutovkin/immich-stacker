@@ -38,6 +38,7 @@ type plan struct {
 	actions  []domain.Action  // without the groups of the restacks
 	restacks []domain.Restack // stacks to be replaced because they no longer match
 	left     []domain.Restack // stacks that do not match and are left alone
+	albums   []albumPlan
 	allowed  Restack
 	show     int  // number of stacks to name
 	tagged   bool // whether sequences need the tags of the files
@@ -235,6 +236,10 @@ func (r logReporter) planned(p plan) {
 		fields = append(fields, "replaceable_own", own, "replaceable_all", all)
 	}
 	r.log.Info("plan ready", fields...)
+	for _, album := range p.albums {
+		r.log.Info("album planned", "album", album.name, "new", album.isNew(), "to_add", len(album.add),
+			"to_take_out", len(album.take), "not_added_again", album.kept)
+	}
 	for _, unit := range p.restacks[:min(p.show, len(p.restacks))] {
 		ids := make([]string, 0, len(unit.Stacks))
 		for _, stack := range unit.Stacks {

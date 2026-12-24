@@ -1,12 +1,13 @@
 # Working on immich-stacker
 
 Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
-`docs/grouping.md` the rules, `docs/tag-findings.md` what cameras and programs write into photos,
-`docs/adr/` the decisions, `openspec/` the specifications. Add new findings about tags there.
+`docs/grouping.md` and `docs/albums.md` the rules, `docs/tag-findings.md` what cameras and programs
+write into photos, `docs/adr/` the decisions, `openspec/` the specifications. Add new findings about
+tags to `docs/tag-findings.md`.
 
 ## Rules
 
-- Change stacks only. Never delete, move or edit a photo.
+- Change only stacks and the albums named in the settings. Never delete, move or edit a photo.
 - Runs are dry unless `--apply` is given. Every `--apply` writes a journal, and the `undo`
   command must keep working.
 - Prefer grouping too little: a stack that is too small heals on the next run, one that

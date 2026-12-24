@@ -12,7 +12,7 @@ package "internal/domain" {
   [Grouping and cover rules] as rules
 }
 package "internal/ports" {
-  interface "Asset and stack store" as store
+  interface "Asset, stack and album store" as store
   interface "Journal" as journal
 }
 package "internal/adapters" {

@@ -9,7 +9,7 @@ context: |
   distroless container image. docs/grouping.md describes the rules. Expected
   results of whole runs are in cmd/immich-stacker/testdata/.
 
-  It changes stacks only and never deletes, moves or edits a photo. Runs are dry
+  It changes stacks only, and the albums named in its settings, and never deletes, moves or edits a photo. Runs are dry
   by default, and every --apply writes a journal that the undo command can reverse.
   A stack that comes out too small heals on the next run; one that comes out too
   large is treated as foreign afterwards. Prefer grouping too little.
