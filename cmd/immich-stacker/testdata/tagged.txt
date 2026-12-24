@@ -155,6 +155,7 @@ shots in >1 album    0 (reported, not merged)
         EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
+--restack=all would replace 1 stack(s), also those that are not from this tool or were changed since
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
@@ -250,6 +251,7 @@ shots in >1 album    0 (reported, not merged)
         EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
+--restack=all would replace 1 stack(s), also those that are not from this tool or were changed since
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
@@ -347,6 +349,7 @@ shots in >1 album    0 (reported, not merged)
         EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
+--restack=all would replace 1 stack(s), also those that are not from this tool or were changed since
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors

@@ -88,6 +88,7 @@ to be replaced       11 existing stack(s) that no longer match
       old created-42, 2 files
       without a stack: 20210906-084400-P1004400.rw2
       without a stack: 20210906-084400-P1004401.rw2
+  [no restack] a stack holds files outside the scope of the run: 20210906-084200-P1004200.rw2
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
@@ -97,6 +98,7 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 {"level":"INFO","msg":"plan ready","version":"dev","assets":178,"stacks":37,"stacked_assets":135,"singles":42,"unmatched":1,"shots_in_several_albums":1,"plan":{"ok":32,"cover_differs":1,"conflict":1,"restack":3},"to_be_replaced":11}
 {"level":"INFO","msg":"stacks to be replaced","version":"dev","stacks":["created-39"],"by_hand":0,"new_stacks":1,"files_without_stack":1,"cover":"20210906-083800-P1003800.rw2"}
 {"level":"INFO","msg":"stacks to be replaced","version":"dev","stacks":["created-40"],"by_hand":0,"new_stacks":2,"files_without_stack":2,"cover":"20210906-083900-P1003901-DxO_DeepPRIME.dng"}
+{"level":"WARN","msg":"stacks cannot be replaced","version":"dev","cover":"20210906-084200-P1004200.rw2","reason":"a stack holds files outside the scope of the run"}
 {"level":"WARN","msg":"stack left alone","version":"dev","cover":"20210906-084200-P1004200-a.jxl","stacks":["mixed"],"reason":"an existing stack holds other files"}
 {"level":"INFO","msg":"dry run finished","version":"dev"}
 --- errors
@@ -173,6 +175,7 @@ to be replaced       11 existing stack(s) that no longer match
       old created-42, 2 files
       without a stack: 20210906-084400-P1004400.rw2
       without a stack: 20210906-084400-P1004401.rw2
+  [no restack] a stack holds files outside the scope of the run: 20210906-084200-P1004200.rw2
 
 applied: stack replaced: 11, restack: 3; 0 failed
 journal: JOURNAL   (undo with: immich-stacker undo JOURNAL)
@@ -322,6 +325,7 @@ to be replaced       11 existing stack(s) that no longer match
       without a stack: 20210906-083100-P1003102.rw2
       without a stack: 20210906-083100-P1003103.rw2
       without a stack: 20210906-083100-P1003104.rw2
+  [no restack] a stack holds files outside the scope of the run: 20210906-084200-P1004200.rw2
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
