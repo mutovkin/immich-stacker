@@ -44,6 +44,14 @@ with `all` every stack.
 - **WHEN** the rules need the tags of the files, and those of a file in the stack were not read
 - **THEN** the plan is `conflict`
 
+#### Scenario: Sidecar that was not read
+- **WHEN** the rules need the tags of the files, and the sidecar of a photo in the stack was not read
+- **THEN** the plan is `conflict`
+
+#### Scenario: File name without a shot
+- **WHEN** the name of a file in an own stack does not tell which photo it belongs to
+- **THEN** the plan leaves the stack as it is and says why
+
 #### Scenario: Stack made by hand
 - **WHEN** one of the connected stacks was made by hand and `--restack=own` is given
 - **THEN** the plan is `conflict` for all groups connected to it

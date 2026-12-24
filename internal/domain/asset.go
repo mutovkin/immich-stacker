@@ -58,6 +58,7 @@ type Asset struct {
 	EV             EV
 	Camera         Camera
 	Capture        *Capture // from the tags of the file, nil if they were not read
+	SidecarUnread  bool     // some tags are missing, because a sidecar could not be read
 	StackID        string   // existing stack, empty if there is none
 }
 

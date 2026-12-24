@@ -36,15 +36,17 @@ func TestPlanRestacks(t *testing.T) {
 	photos := twoShots()
 	ids := idsOf(photos)
 	single := photo{name: "20210906-121000-P1000090.rw2", sec: 600}
+	unnamed := photo{name: "holiday.jpg", sec: 900}
 	other := photo{name: "20210906-122000-P1000095.rw2", sec: 1200}
 	both := Stack{ID: "s", Cover: ids[1], Assets: ids}
-	made := map[string]Made{"s": {Covers: []string{ids[1]}}}
+	made := map[string]Made{"s": {Cover: ids[1]}}
 
 	tests := []struct {
 		name     string
 		photos   []photo
 		stacks   []Stack
 		made     map[string]Made
+		changed  Made // for the other stacks
 		rules    Rules
 		fix      bool
 		want     string // new stacks with the cover first, then the files without one
@@ -67,11 +69,11 @@ func TestPlanRestacks(t *testing.T) {
 			stacks: []Stack{{ID: "s", Cover: single.source().ID, Assets: idsOf([]photo{single, other})}},
 		},
 		{
-			name: "file in the wrong stack", photos: photos, made: map[string]Made{"a": {Covers: ids}, "b": {Covers: ids}},
+			name: "file in the wrong stack", photos: photos, made: map[string]Made{"a": {Cover: ids[0]}, "b": {Cover: ids[3]}},
 			stacks: []Stack{{ID: "a", Cover: ids[0], Assets: ids[:3]}, {ID: "b", Cover: ids[3], Assets: ids[3:]}}, want: "1 0 | 3 2 |",
 		},
 		{
-			name: "one of the connected stacks by hand", photos: photos, made: map[string]Made{"a": {Covers: ids}},
+			name: "one of the connected stacks by hand", photos: photos, made: map[string]Made{"a": {Cover: ids[0]}},
 			stacks: []Stack{{ID: "a", Cover: ids[0], Assets: ids[:3]}, {ID: "b", Cover: ids[3], Assets: ids[3:]}}, want: "1 0 | 3 2 |",
 			byHand: []string{"b"},
 		},
@@ -80,8 +82,12 @@ func TestPlanRestacks(t *testing.T) {
 			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: append(slices.Clone(ids), "elsewhere")}},
 		},
 		{
-			name: "own stack without a group, partly outside the scope", photos: []photo{single}, made: map[string]Made{"s": {}}, none: true,
-			stacks: []Stack{{ID: "s", Cover: "elsewhere", Assets: []string{single.source().ID, "elsewhere"}}},
+			name: "own stack without a group, partly outside the scope", photos: []photo{single}, made: map[string]Made{"s": {}},
+			stacks: []Stack{{ID: "s", Cover: "elsewhere", Assets: []string{single.source().ID, "elsewhere"}}}, obstacle: ObstacleScope, want: "| loose 0",
+		},
+		{
+			name: "own stack outside the scope", photos: []photo{single}, made: map[string]Made{"s": {}}, none: true,
+			stacks: []Stack{{ID: "s", Cover: "elsewhere", Assets: []string{"elsewhere", "elsewhere too"}}},
 		},
 		{
 			name: "file that was not read", photos: photos, stacks: []Stack{both}, made: made,
@@ -91,6 +97,45 @@ func TestPlanRestacks(t *testing.T) {
 			name: "file without a group that was not read", made: made, rules: Rules{Gap: 2, CameraTags: true},
 			photos: []photo{{name: shotOne + ".rw2", tags: "{}"}, {name: shotOne + "-DxO.dng", tags: "{}"}, single}, obstacle: ObstacleUnread,
 			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: []string{ids[0], ids[1], single.source().ID}}}, want: "1 0 | loose 2",
+		},
+		{
+			name: "file without a group whose sidecar was not read", made: made, rules: Rules{Gap: 2, CameraTags: true},
+			photos: []photo{
+				{name: shotOne + ".rw2", tags: "{}"},
+				{name: shotOne + "-DxO.dng", tags: "{}"},
+				{name: single.name, sec: single.sec, tags: "{}", noSidecar: true},
+			},
+			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: []string{ids[0], ids[1], single.source().ID}}}, want: "1 0 | loose 2",
+			obstacle: ObstacleUnread,
+		},
+		{
+			name: "file of the group whose sidecar was not read", made: made, rules: Rules{Gap: 2, CameraTags: true},
+			photos: []photo{
+				{name: shotOne + ".rw2", tags: "{}", noSidecar: true},
+				{name: shotOne + "-DxO.dng", tags: "{}"},
+				{name: single.name, sec: single.sec, tags: "{}"},
+			},
+			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: []string{ids[0], ids[1], single.source().ID}}}, want: "1 0 | loose 2",
+			obstacle: ObstacleUnread,
+		},
+		{
+			name: "file outside the stack that was not read", made: made, rules: Rules{Gap: 2, CameraTags: true},
+			photos: []photo{{name: shotOne + ".rw2", tags: "{}"}, {name: shotOne + "-DxO.dng"}, {name: single.name, sec: single.sec, tags: "{}"}},
+			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: []string{ids[0], single.source().ID}}}, want: "1 0 | loose 2",
+			obstacle: ObstacleUnread,
+		},
+		{
+			name: "file whose name says nothing", made: made, photos: []photo{photos[0], photos[1], unnamed}, obstacle: ObstacleNames,
+			stacks: []Stack{{ID: "s", Cover: ids[1], Assets: []string{ids[0], ids[1], unnamed.source().ID}}}, want: "1 0 | loose 2",
+		},
+		{
+			name: "own stack of files whose names say nothing", made: map[string]Made{"s": {}}, photos: []photo{unnamed, single},
+			stacks:   []Stack{{ID: "s", Cover: unnamed.source().ID, Assets: idsOf([]photo{unnamed, single})}},
+			obstacle: ObstacleNames, want: "| loose 1 0",
+		},
+		{
+			name: "stack changed by hand with the cover of the tool", photos: photos, stacks: []Stack{{ID: "s", Cover: ids[2], Assets: ids}},
+			changed: Made{Cover: ids[2]}, want: "1 0 | 3 2 |", byHand: []string{"s"},
 		},
 		{
 			name: "stack that is not listed", obstacle: ObstacleScope, want: "1 0 |",
@@ -122,8 +167,9 @@ func TestPlanRestacks(t *testing.T) {
 			}
 			list := assets(tt.photos...)
 			AssignStacks(list, tt.stacks)
-			actions := Plan(BuildGroups(list, rules).Groups, tt.stacks, CoverRules{}, tt.fix)
-			units := Restacking{Rules: rules, FixCovers: tt.fix, Made: madeBy(tt.made)}.Plan(list, tt.stacks, actions)
+			grouping := BuildGroups(list, rules)
+			actions := Plan(grouping.Groups, tt.stacks, CoverRules{}, tt.fix)
+			units := Restacking{Rules: rules, FixCovers: tt.fix, Unmatched: grouping.Unmatched, Made: madeBy(tt.made, tt.changed)}.Plan(list, tt.stacks, actions)
 			if tt.none {
 				if len(units) != 0 {
 					t.Errorf("units = %+v, want none", units)
@@ -137,6 +183,11 @@ func TestPlanRestacks(t *testing.T) {
 			if got := describe(unit, list); got != tt.want {
 				t.Errorf("unit = %q, want %q", got, tt.want)
 			}
+			for _, action := range unit.Actions {
+				if tool := action.Group.Cover(CoverRules{}); action.Chosen != (action.Cover != tool) {
+					t.Errorf("cover %s: chosen = %v, that of the rules is %s", action.Cover.Name, action.Chosen, tool.Name)
+				}
+			}
 			if !slices.Equal(unit.ByHand, tt.byHand) || unit.Obstacle != tt.obstacle {
 				t.Errorf("by hand %v, obstacle %q, want %v, %q", unit.ByHand, unit.Obstacle, tt.byHand, tt.obstacle)
 			}
@@ -144,10 +195,12 @@ func TestPlanRestacks(t *testing.T) {
 	}
 }
 
-func madeBy(made map[string]Made) func(Stack) (Made, bool) {
+func madeBy(made map[string]Made, others Made) func(Stack) (Made, bool) {
 	return func(stack Stack) (Made, bool) {
-		m, ok := made[stack.ID]
-		return m, ok
+		if m, ok := made[stack.ID]; ok {
+			return m, true
+		}
+		return others, false
 	}
 }
 
@@ -191,7 +244,7 @@ func TestRestackOfRandomLibraries(t *testing.T) {
 			}
 		}
 		stacks := randomStacks(r, idsOf(photos))
-		made := func(stack Stack) (Made, bool) { return Made{Covers: stack.Assets}, len(stack.ID)%2 == 0 }
+		made := func(stack Stack) (Made, bool) { return Made{Cover: stack.Cover}, len(stack.ID)%2 == 0 }
 
 		list := assets(photos...)
 		AssignStacks(list, stacks)

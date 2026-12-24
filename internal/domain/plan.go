@@ -36,6 +36,7 @@ type Action struct {
 	Verb     Verb
 	Group    Group
 	Cover    *Asset
+	Chosen   bool     // the owner chose this cover, and the rules would take another one
 	StackIDs []string // existing stacks that hold files of the group, sorted
 }
 

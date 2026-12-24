@@ -18,7 +18,7 @@ type history struct {
 	replaced    map[string]bool   // stacks that a run removed
 	nameless    bool              // a run removed stacks, but its older journal has no IDs
 	damaged     bool              // a journal cannot be read
-	made        map[string]made   // stacks that a run created, by their first ID
+	made        map[string]*made  // stacks that a run created, by their first ID
 	unsure      map[string]bool   // removed stacks that may have been created again, but nobody noted the new ID
 }
 
@@ -37,14 +37,29 @@ func outcomes(entries []ports.Entry) iter.Seq[ports.Entry] {
 // made is a stack as a run left it.
 type made struct {
 	files  string
-	covers []string // the first one, and those that a later run gave it
+	covers []string // those that the tool gave it and no undo took back, the last one counts
+	undone string   // cover that the last undo took back
+}
+
+// setCover notes a cover that a run gave the stack.
+func (m *made) setCover(id string) { m.covers, m.undone = append(m.covers, id), "" }
+
+// undoCover notes a change of an undo, which can also bring back what another undo has taken back.
+func (m *made) undoCover(entry ports.Entry) {
+	last := len(m.covers) - 1
+	switch {
+	case m.undone != "" && entry.NewCover == m.undone:
+		m.setCover(entry.NewCover)
+	case last >= 0 && entry.OldCover == m.covers[last]:
+		m.covers, m.undone = m.covers[:last], entry.OldCover
+	}
 }
 
 // readHistory reads all journals. One that is damaged is reported and left out.
 func (s Service) readHistory() *history {
 	h := &history{
 		successor: map[string]string{}, predecessor: map[string]string{}, undone: map[string]string{},
-		created: map[string]bool{}, unsure: map[string]bool{}, replaced: map[string]bool{}, made: map[string]made{},
+		created: map[string]bool{}, unsure: map[string]bool{}, replaced: map[string]bool{}, made: map[string]*made{},
 	}
 	for entries, err := range s.Journals.Journals() {
 		if err != nil {
@@ -62,10 +77,14 @@ func (s Service) readHistory() *history {
 // other files was changed by somebody else, so it counts as made by hand.
 func (h *history) own(stack domain.Stack) (domain.Made, bool) {
 	m, ok := h.made[h.origin(stack.ID)]
-	if !ok || m.files != fileKey(stack.Assets) {
+	if !ok {
 		return domain.Made{}, false
 	}
-	return domain.Made{Covers: m.covers}, true
+	known := domain.Made{}
+	if len(m.covers) > 0 {
+		known.Cover = m.covers[len(m.covers)-1]
+	}
+	return known, m.files == fileKey(stack.Assets)
 }
 
 func (h *history) add(entry ports.Entry) {
@@ -79,9 +98,7 @@ func (h *history) add(entry ports.Entry) {
 	if entry.Replaces != "" {
 		h.unsure[entry.Replaces] = entry.Begun || entry.Unknown
 	}
-	if entry.Action != ports.ActionUndo {
-		h.addMade(entry)
-	}
+	h.addMade(entry)
 	for _, old := range entry.Removed {
 		if entry.Action == ports.ActionUndo { // also if it did not end properly
 			h.undone[old.ID] = fileKey(old.Assets)
@@ -93,13 +110,21 @@ func (h *history) add(entry ports.Entry) {
 }
 
 func (h *history) addMade(entry ports.Entry) {
-	if entry.Created != "" && len(entry.Assets) > 0 { // older journals do not name the files
-		h.made[entry.Created] = made{files: fileKey(entry.Assets), covers: entry.Assets[:1:1]}
+	undo := entry.Action == ports.ActionUndo
+	if !undo && entry.Created != "" && len(entry.Assets) > 0 { // older journals do not name the files
+		m := &made{files: fileKey(entry.Assets)}
+		if !entry.ChosenCover {
+			m.setCover(entry.Assets[0])
+		}
+		h.made[entry.Created] = m
 	}
-	id := h.origin(entry.Stack)
-	if m, ok := h.made[id]; ok && entry.Error == "" {
-		m.covers = append(m.covers, entry.NewCover)
-		h.made[id] = m
+	m, ok := h.made[h.origin(entry.Stack)]
+	switch {
+	case !ok || entry.Error != "":
+	case undo:
+		m.undoCover(entry)
+	default:
+		m.setCover(entry.NewCover)
 	}
 }
 

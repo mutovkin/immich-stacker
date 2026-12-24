@@ -1,12 +1,14 @@
 package app
 
 import (
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"io"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
@@ -127,21 +129,35 @@ func TestRestackByHand(t *testing.T) {
 	}
 }
 
-// The new stack that holds a cover chosen by the owner keeps it. One that the tool gave is no choice.
+// The new stack that holds a cover chosen by the owner keeps it, however often it is replaced. One that the
+// tool gave is no choice.
 func TestRestackKeepsChosenCovers(t *testing.T) {
 	t.Parallel()
+	const dng = "20210906-120001-P1000002-DxO.dng: "
 	lib, journals := joinedLibrary(t)
 	raw := lib.sources[2].ID
 	lib.stacks[0].Cover = raw
-	if err := serviceOf(lib, journals).Run(t.Context(), narrow(RestackOwn)); err != nil {
-		t.Fatal(err)
+	run := func(gap float64, restack Restack) {
+		t.Helper()
+		options := narrow(restack)
+		options.Rules.Gap = gap
+		if err := serviceOf(lib, journals).Run(t.Context(), options); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if want := strings.Replace(splitTwo, "20210906-120001-P1000002-DxO.dng: ", raw+": ", 1); lib.state() != want {
-		t.Errorf("stacks:\n%s\nwant:\n%s", lib.state(), want)
+	// The frames are now one and three seconds apart, so the stack is split in two steps.
+	lib.sources[4].DateTimeOriginal = "2021-09-06T12:00:04.000Z"
+	run(2, RestackOwn)
+	if len(lib.stacks) != 1 || lib.stacks[0].Cover != raw || len(lib.stacks[0].Assets) != 4 {
+		t.Fatalf("first restack, stacks:\n%s", lib.state())
+	}
+	run(0.5, RestackOwn)
+	if want := strings.Replace(splitTwo, dng, raw+": ", 1); lib.state() != want {
+		t.Errorf("second restack, stacks:\n%s\nwant:\n%s", lib.state(), want)
 	}
 }
 
-// Only the covers that a run has set are the tool's own choice, not those that an undo brought back.
+// Only the last cover that a run has set is the tool's own choice, not one that an undo brought back.
 func TestOwnStacks(t *testing.T) {
 	t.Parallel()
 	create := ports.Entry{Action: "create", Created: "one", Assets: []string{"b", "a"}}
@@ -151,32 +167,103 @@ func TestOwnStacks(t *testing.T) {
 	removed := ports.Entry{Action: "restack", Removed: []ports.RemovedStack{{ID: "one", Cover: "b", Assets: []string{"a", "b"}}}}
 	restored := ports.Entry{Action: ports.ActionUndo, Created: "two", Replaces: "one", Assets: []string{"b", "a"}}
 	later := ports.Entry{Action: "recover", Stack: "two", OldCover: "b", NewCover: "a"}
+	redone := ports.Entry{Action: ports.ActionUndo, Stack: "one", OldCover: "owner", NewCover: "a"}
+	third := ports.Entry{Action: "recover", Stack: "one", OldCover: "a", NewCover: "c"}
+	thirdUndone := ports.Entry{Action: ports.ActionUndo, Stack: "one", OldCover: "c", NewCover: "a"}
+	nameless := ports.Entry{Action: ports.ActionUndo, Created: "two", Assets: []string{"b", "a"}}
+	kept := ports.Entry{Action: "restack", Created: "one", Assets: []string{"b", "a"}, ChosenCover: true}
 	files := []string{"a", "b"}
+	one, two := domain.Stack{ID: "one", Assets: files}, domain.Stack{ID: "two", Assets: files}
 	for name, tt := range map[string]struct {
-		runs  [][]ports.Entry
+		runs  []ports.Entry
 		stack domain.Stack
 		own   bool
-		want  []string
+		want  string
 	}{
-		"created":                         {[][]ports.Entry{{create}}, domain.Stack{ID: "one", Assets: files}, true, []string{"b"}},
-		"other files":                     {[][]ports.Entry{{create}}, domain.Stack{ID: "one", Assets: []string{"a"}}, false, nil},
-		"another stack":                   {[][]ports.Entry{{create}}, domain.Stack{ID: "two", Assets: files}, false, nil},
-		"cover set by a later run":        {[][]ports.Entry{{create}, {recovered}}, domain.Stack{ID: "one", Assets: files}, true, []string{"b", "a"}},
-		"cover refused":                   {[][]ports.Entry{{create}, {refused}}, domain.Stack{ID: "one", Assets: files}, true, []string{"b"}},
-		"cover of the owner is back":      {[][]ports.Entry{{create}, {recovered}, {undone}}, domain.Stack{ID: "one", Assets: files}, true, []string{"b", "a"}},
-		"restored":                        {[][]ports.Entry{{create}, {removed}, {restored}}, domain.Stack{ID: "two", Assets: files}, true, []string{"b"}},
-		"restored, then another cover":    {[][]ports.Entry{{create}, {removed}, {restored}, {later}}, domain.Stack{ID: "two", Assets: files}, true, []string{"b", "a"}},
-		"restored stack made by hand":     {[][]ports.Entry{{removed}, {restored}}, domain.Stack{ID: "two", Assets: files}, false, nil},
-		"older journal without the files": {[][]ports.Entry{{{Action: "create", Created: "one"}}}, domain.Stack{ID: "one"}, false, nil},
+		"created":                             {[]ports.Entry{create}, one, true, "b"},
+		"created with the cover of the owner": {[]ports.Entry{kept}, one, true, ""},
+		"the same, then another cover":        {[]ports.Entry{kept, recovered}, one, true, "a"},
+		"the same, undone":                    {[]ports.Entry{kept, recovered, undone}, one, true, ""},
+		"other files":                         {[]ports.Entry{create}, domain.Stack{ID: "one", Assets: []string{"a"}}, false, "b"},
+		"another stack":                       {[]ports.Entry{create}, two, false, ""},
+		"cover set by a later run":            {[]ports.Entry{create, recovered}, one, true, "a"},
+		"cover refused":                       {[]ports.Entry{create, refused}, one, true, "b"},
+		"cover of the owner is back":          {[]ports.Entry{create, recovered, undone}, one, true, "b"},
+		"undo undone":                         {[]ports.Entry{create, recovered, undone, redone}, one, true, "a"},
+		"undo undone and undone":              {[]ports.Entry{create, recovered, undone, redone, undone}, one, true, "b"},
+		"restored":                            {[]ports.Entry{create, removed, restored}, two, true, "b"},
+		"restored, then another cover":        {[]ports.Entry{create, removed, restored, later}, two, true, "a"},
+		"cover of the owner taken back":       {[]ports.Entry{create, recovered, undone, third, thirdUndone}, one, true, "b"},
+		"restored without the old ID":         {[]ports.Entry{nameless}, two, false, ""},
+		"restored stack made by hand":         {[]ports.Entry{removed, restored}, two, false, ""},
+		"older journal without the files":     {[]ports.Entry{{Action: "create", Created: "one"}}, domain.Stack{ID: "one"}, false, ""},
 	} {
 		journals := &shelf{}
-		for _, entries := range tt.runs {
-			journals.journals = append(journals.journals, &memory{entries: entries})
+		for _, entry := range tt.runs {
+			journals.journals = append(journals.journals, &memory{entries: []ports.Entry{entry}})
 		}
 		got, own := serviceOf(&server{library: &library{}}, journals).readHistory().own(tt.stack)
-		if own != tt.own || !slices.Equal(got.Covers, tt.want) {
-			t.Errorf("%s: own = %v, covers %v; want %v, %v", name, own, got.Covers, tt.own, tt.want)
+		if own != tt.own || got.Cover != tt.want {
+			t.Errorf("%s: own = %v, cover %q; want %v, %q", name, own, got.Cover, tt.own, tt.want)
 		}
+	}
+}
+
+// The tags that join a panorama can be in a sidecar. If that one cannot be read for a moment, the stack stays.
+func TestRestackWithAnUnreadSidecar(t *testing.T) {
+	t.Parallel()
+	const album, first, last = "2021/A/", "20210906-120000-P1000001", "20210906-120020-P1000003"
+	base, folder, store := bracketed()
+	for path := range store.tags {
+		store.tags[path] = map[string]jsontext.Value{}
+	}
+	base.sources = append(base.sources, source(last+"-Pano.dng"))
+	document := jsontext.Value(`"DOC1"`)
+	for name, tags := range map[string]map[string]jsontext.Value{
+		first + ".xmp":     {"XMP-xmpMM:OriginalDocumentID": document},
+		last + "-Pano.dng": {"XMP-xmpMM:OriginalDocumentID": document, "XMP-aux:IsMergedPanorama": jsontext.Value("true")},
+	} {
+		folder.files[album+name], store.tags[album+name] = fakeFile{content: name}, tags
+	}
+	lib, journals := &server{library: base}, &shelf{}
+	var out strings.Builder
+	report := NewTextReporter(&out, io.Discard)
+	run := func() error {
+		return Service{
+			Assets: lib, Stacks: lib, Journals: journals, Report: report,
+			Scanner: &Scanner{Folder: folder, Store: store, NewReader: func() ports.TagReader { return folder }, Report: report},
+		}.Run(t.Context(), Options{
+			Root: "/mnt/photos", Apply: true, Restack: RestackOwn, Show: 5, Scan: ScanOptions{Workers: 2, Show: 8},
+			Rules: domain.Rules{Gap: 2, CameraTags: true, QuickShotPause: time.Second / 2, Panoramas: true, PanoramaGap: time.Minute},
+		})
+	}
+	if err := run(); err != nil || len(lib.stacks) != 1 || len(lib.stacks[0].Assets) != 4 {
+		t.Fatalf("%v, stacks:\n%s", err, lib.state())
+	}
+	before := lib.state()
+	folder.files[album+first+".xmp"] = fakeFile{content: "damaged"}
+	if err := run(); !errors.Is(err, ErrFailedFiles) || lib.state() != before {
+		t.Errorf("%v, stacks:\n%s\nwant:\n%s", err, lib.state(), before)
+	}
+	if want := "[no restack] " + string(domain.ObstacleUnread); !strings.Contains(out.String(), want) {
+		t.Errorf("report = %s, want %q", &out, want)
+	}
+}
+
+// An undo of a run whose changes were undone and made again by a later run does nothing, and says so.
+func TestUndoOfAnOlderRestack(t *testing.T) {
+	t.Parallel()
+	lib, journals := joinedLibrary(t)
+	service := serviceOf(lib, journals)
+	if err := service.Run(t.Context(), narrow(RestackOwn)); err != nil {
+		t.Fatal(err)
+	}
+	older := journals.last()
+	if err := errors.Join(service.Undo(t.Context(), older), service.Run(t.Context(), narrow(RestackOwn))); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.Undo(t.Context(), older); !errors.Is(err, ErrFailedActions) || lib.state() != splitTwo {
+		t.Errorf("%v, stacks:\n%s\nwant:\n%s", err, lib.state(), splitTwo)
 	}
 }
 
@@ -214,18 +301,27 @@ func TestRestackOfAChangedLibrary(t *testing.T) {
 // A stack that nothing can replace is reported with the reason.
 func TestRestackWithAnObstacle(t *testing.T) {
 	t.Parallel()
-	lib, journals := joinedLibrary(t)
-	first := lib.state()
-	options := narrow(RestackAll)
-	options.PathPrefix = "/mnt/photos/2021/A/20210906-120000"
-	var out strings.Builder
-	service := serviceOf(lib, journals)
-	service.Report = NewTextReporter(&out, io.Discard)
-	if err := service.Run(t.Context(), options); err != nil || lib.state() != first {
-		t.Errorf("%v, stacks:\n%s\nwant:\n%s", err, lib.state(), first)
+	otherNames, err := domain.NewNames([]string{`^(?P<time>\d{8}-\d{6})-Q(?P<counter>\d{7})`})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if want := "[no restack] " + string(domain.ObstacleScope); !strings.Contains(out.String(), want) {
-		t.Errorf("report = %s, want %q", &out, want)
+	for obstacle, change := range map[domain.Obstacle]func(*Options){
+		domain.ObstacleScope: func(o *Options) { o.PathPrefix = "/mnt/photos/2021/A/20210906-120000" },
+		domain.ObstacleNames: func(o *Options) { o.Names = otherNames }, // as after a mistake in the patterns
+	} {
+		lib, journals := joinedLibrary(t)
+		first := lib.state()
+		options := narrow(RestackAll)
+		change(&options)
+		var out strings.Builder
+		service := serviceOf(lib, journals)
+		service.Report = NewTextReporter(&out, io.Discard)
+		if err := service.Run(t.Context(), options); err != nil || lib.state() != first {
+			t.Errorf("%v, stacks:\n%s\nwant:\n%s", err, lib.state(), first)
+		}
+		if want := "[no restack] " + string(obstacle); !strings.Contains(out.String(), want) {
+			t.Errorf("report = %s, want %q", &out, want)
+		}
 	}
 }
 

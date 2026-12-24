@@ -16,7 +16,7 @@ fails, it SHALL report the unit as failed and continue with the next one.
 
 #### Scenario: Cover chosen by the owner
 - **WHEN** an own stack with another cover is split and `--fix-covers` is not given
-- **THEN** the new stack that holds this file keeps it as cover
+- **THEN** the new stack that holds this file keeps it as cover, also when it is replaced again
 
 #### Scenario: The library changes after the plan
 - **WHEN** one of the old stacks got another cover or another file after the run has listed the stacks
@@ -24,6 +24,10 @@ fails, it SHALL report the unit as failed and continue with the next one.
 
 ### Requirement: Undo keeps ownership
 The system SHALL recognise a stack that an undo has restored as its own if the first one was.
+
+#### Scenario: Undo of an older run
+- **WHEN** a restack was undone and made again by a later run, and the first one is undone once more
+- **THEN** nothing changes, and the undo reports that a later run replaced the stack
 
 #### Scenario: Restack after an undo
 - **WHEN** a split of an own stack is undone and `--restack=own` is planned again

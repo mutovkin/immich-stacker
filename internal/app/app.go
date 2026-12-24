@@ -60,24 +60,42 @@ type tagsByPath map[string]map[string]jsontext.Value
 // of a RAW file, and writes into files of other formats. Other programs add an extension, which says
 // more exactly what the file belongs to.
 func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
-	names := []string{photo}
-	if domain.IsRaw(photo) {
-		names = []string{strings.TrimSuffix(photo, path.Ext(photo)), photo}
-	}
 	all := map[string]jsontext.Value{}
-	for _, name := range names {
+	for _, name := range sidecarNames(photo) {
 		maps.Copy(all, t[sidecarKey(name)])
 	}
 	return all
+}
+
+// sidecarNames are the names of the sidecars of a photo, without the extension.
+func sidecarNames(photo string) []string {
+	if domain.IsRaw(photo) {
+		return []string{strings.TrimSuffix(photo, path.Ext(photo)), photo}
+	}
+	return []string{photo}
 }
 
 // sidecarKey is the same for all ways to write the name of a sidecar, as in A.RW2.xmp and a.rw2.XMP. A
 // real path has no such prefix.
 func sidecarKey(photo string) string { return "sidecar/" + strings.ToLower(photo) }
 
+// unreadKey marks a photo whose sidecar could not be read.
+func unreadKey(photo string) string { return "unread/" + sidecarKey(photo) }
+
+func (t tagsByPath) sidecarUnread(photo string) bool {
+	return slices.ContainsFunc(sidecarNames(photo), func(name string) bool { _, marked := t[unreadKey(name)]; return marked })
+}
+
 // indexSidecars adds the sidecars under their key. If two differ only by letter case, the first one in
-// the order of the paths counts.
-func (t tagsByPath) indexSidecars() {
+// the order of the paths counts. The tags of the unread files are from before they changed, so they are
+// removed.
+func (t tagsByPath) indexSidecars(unread []string) {
+	for _, file := range unread {
+		delete(t, file)
+		if photo, isSidecar := strings.CutSuffix(strings.ToLower(file), ".xmp"); isSidecar {
+			t[unreadKey(photo)] = nil
+		}
+	}
 	for _, file := range slices.Sorted(maps.Keys(t)) {
 		photo, isSidecar := strings.CutSuffix(strings.ToLower(file), ".xmp")
 		if _, exists := t[sidecarKey(photo)]; isSidecar && !exists {
@@ -103,10 +121,7 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	if err != nil {
 		return err
 	}
-	for _, file := range unread {
-		delete(tags, file) // from before the file changed
-	}
-	tagsByPath(tags).indexSidecars()
+	tagsByPath(tags).indexSidecars(unread)
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}
@@ -131,7 +146,7 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	domain.AssignStacks(assets, stacks)
 	grouping := domain.BuildGroups(assets, options.Rules)
 	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
-	units, left, actions := options.Restack.allowed(s.restacks(options, assets, stacks, actions), actions)
+	units, left, actions := options.Restack.allowed(s.restacks(options, assets, stacks, grouping, actions), actions)
 	s.Report.planned(plan{
 		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, allowed: options.Restack,
 		show: options.Show, tagged: options.Rules.CameraTags,
@@ -170,6 +185,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 		seen[src.ID] = true
 		asset := domain.NewAsset(src, options.Root, options.Names)
 		if file, inside := strings.CutPrefix(src.Path, root); inside {
+			asset.SidecarUnread = tags.sidecarUnread(file)
 			if found, ok := tags[file]; ok {
 				asset.SetCapture(domain.NewCapture(found, tags.sidecar(file)))
 			}

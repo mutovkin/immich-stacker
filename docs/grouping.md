@@ -163,10 +163,20 @@ Restack one album in these steps:
 Some stacks stay as they are. A line with `[no restack]` says why:
 
 - stacks with a file outside the scope of the run
-- stacks with a file whose tags were not read, because the rules cannot judge it
+- stacks with a file whose name does not tell which photo it belongs to
+- stacks with a file whose tags or sidecar were not read, because the rules cannot judge it
 
 A stack made by hand also stays if the rules make no stack from any of its files, because nothing would take
-its place. A new stack keeps a cover that you chose in the old one, unless `--fix-covers` is given.
+its place. There is no line for that.
+
+A new stack keeps a cover that you chose in the old one, unless `--fix-covers` is given. This is not so if
+stacks only become larger: then the rules choose the cover, so that a new export comes to the top.
+
+If a restack ends early, `undo` its journal before the next run. The next run would also stack the files
+again, but without the covers that you chose.
+
+Files in the trash of Immich are in no list, so a restack and its `undo` cannot put them back into a stack.
+Empty the trash or restore them first.
 
 ## Known limits
 

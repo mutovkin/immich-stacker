@@ -21,12 +21,13 @@ type Obstacle string
 // The reasons to leave stacks alone.
 const (
 	ObstacleScope  Obstacle = "a stack holds files outside the scope of the run"
+	ObstacleNames  Obstacle = "the names of some files do not tell which photo they belong to"
 	ObstacleUnread Obstacle = "the tags of some files were not read"
 )
 
-// Made is what the journals know about a stack that the tool made and nobody changed since.
+// Made is what the journals know about a stack.
 type Made struct {
-	Covers []string // covers that the tool gave it; any other one is a choice of the owner
+	Cover string // the last one that the tool gave it, empty if none; any other one is a choice of the owner
 }
 
 // Restacking finds the stacks that no longer match.
@@ -34,7 +35,8 @@ type Restacking struct {
 	Rules     Rules
 	Covers    CoverRules
 	FixCovers bool                     // replace covers that the owner chose
-	Made      func(Stack) (Made, bool) // false for a stack made by hand
+	Unmatched []*Asset                 // files that the rules leave alone because of their names
+	Made      func(Stack) (Made, bool) // false for a stack made by hand, or changed by hand since
 }
 
 // Plan returns a restack for the conflicts in a plan. An own stack without any group is part of it too,
@@ -67,7 +69,8 @@ func (r Restacking) Plan(assets []*Asset, stacks []Stack, actions []Action) []Re
 		units = append(units, r.complete(unit, inScope, grouped))
 	}
 	for _, stack := range stacks {
-		if slices.ContainsFunc(stack.Assets, func(id string) bool { return grouped[id] || inScope[id] == nil }) {
+		if slices.ContainsFunc(stack.Assets, func(id string) bool { return grouped[id] }) ||
+			!slices.ContainsFunc(stack.Assets, func(id string) bool { return inScope[id] != nil }) {
 			continue
 		}
 		if _, own := r.Made(stack); own {
@@ -115,13 +118,14 @@ func stackIDs(actions []Action) []string {
 // complete adds what follows from the stacks and groups of a unit.
 func (r Restacking) complete(unit Restack, inScope map[string]*Asset, grouped map[string]bool) Restack {
 	chosen := map[string]bool{} // covers that are not from the tool
-	unread := false
+	unread, unmatched := false, false
+	isUnread := func(a *Asset) bool { return a.Capture == nil || a.SidecarUnread }
 	for _, stack := range unit.Stacks {
 		made, own := r.Made(stack)
 		if !own {
 			unit.ByHand = append(unit.ByHand, stack.ID)
 		}
-		if !slices.Contains(made.Covers, stack.Cover) {
+		if stack.Cover != made.Cover {
 			chosen[stack.Cover] = true
 		}
 		for _, id := range stack.Assets {
@@ -130,7 +134,8 @@ func (r Restacking) complete(unit Restack, inScope map[string]*Asset, grouped ma
 				unit.Obstacle = ObstacleScope
 				continue
 			}
-			unread = unread || file.Capture == nil
+			unread = unread || isUnread(file)
+			unmatched = unmatched || slices.Contains(r.Unmatched, file)
 			if !grouped[id] {
 				unit.Loose = append(unit.Loose, file)
 			}
@@ -138,14 +143,19 @@ func (r Restacking) complete(unit Restack, inScope map[string]*Asset, grouped ma
 	}
 	unit.Actions = slices.Clone(unit.Actions)
 	for i, action := range unit.Actions {
-		unread = unread || slices.ContainsFunc(action.Group, func(a *Asset) bool { return a.Capture == nil })
+		unread = unread || slices.ContainsFunc(action.Group, isUnread)
 		covers := slices.DeleteFunc(slices.Clone(action.Group), func(a *Asset) bool { return !chosen[a.ID] })
 		if len(covers) > 0 && !r.FixCovers {
-			unit.Actions[i].Cover = covers.Cover(r.Covers)
+			cover := covers.Cover(r.Covers)
+			unit.Actions[i].Cover, unit.Actions[i].Chosen = cover, cover != action.Cover
 		}
 		unit.Actions[i].Verb = VerbRestack
 	}
-	if unread && r.Rules.CameraTags && unit.Obstacle == "" {
+	switch {
+	case unit.Obstacle != "":
+	case unmatched:
+		unit.Obstacle = ObstacleNames
+	case unread && r.Rules.CameraTags:
 		unit.Obstacle = ObstacleUnread
 	}
 	slices.SortFunc(unit.Loose, func(a, b *Asset) int { return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.ID, b.ID)) })

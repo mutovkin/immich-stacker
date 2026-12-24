@@ -27,7 +27,9 @@ The journal gets the files and the cover of every stack it creates. A stack in I
 tool's own when its ID is in a journal and it has exactly those files. If somebody added or
 removed a file, it is treated as made by hand. Another cover does not make it foreign, but
 the new stack that holds this cover keeps it, unless `--fix-covers` is given. The same is true for
-the cover of a stack made by hand. A cover that the tool itself gave a stack is no choice of the owner.
+the cover of a stack made by hand. The last cover that the tool itself gave a stack is no choice of the
+owner, and neither is one that the rules would take as well. The journal marks a new stack that keeps
+a chosen cover, so that the next restack keeps it too.
 
 The database of `0001-use-file-metadata` was considered for this. Journals were chosen because
 they exist without a database. If they are deleted, stacks count as made by hand, which is the
@@ -47,12 +49,14 @@ owner can know more about the photos than the rules do.
 ### A file that was not read blocks its unit
 
 With a database, a file without tags joins no sequence. A frame that could not be read for a moment
-would split a good bracket. So a unit with such a file stays a conflict.
+would split a good bracket. So a unit with such a file stays a conflict. The same is true for a photo
+whose sidecar could not be read, because the tags that join a panorama can be there, and for a file
+whose name does not tell which photo it belongs to.
 
 ### The journal is written before a removal
 
 For each unit, the journal gets a line with the stacks to be removed, then they are removed, and
-then each new stack gets its own `create` line. The existing `undo` reads lines from last to
+then each new stack gets its own `restack` line. The existing `undo` reads lines from last to
 first, so it deletes the new stacks and then creates the old ones again. A regroup uses the
 same order.
 

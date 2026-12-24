@@ -238,7 +238,11 @@ func (u undo) restore(ctx context.Context, cover string, old ports.RemovedStack)
 		if !errors.Is(err, ports.ErrNoStack) {
 			return err
 		}
-		if _, undone := u.history.undone[id]; id != old.ID && !undone {
+		_, undone := u.history.undone[id]
+		if !undone && u.history.replaced[id] && id != old.ID {
+			return errReplaced // it was restored, and a later run replaced it
+		}
+		if id != old.ID && !undone {
 			return nil // it was restored, and somebody removed it since
 		}
 	}

@@ -31,11 +31,11 @@ func (r Restack) allows(unit domain.Restack) bool {
 // restacks finds the stacks that no longer match, whether they may be replaced or not. It reads the
 // journals only if there are any.
 func (s Service) restacks(
-	options Options, assets []*domain.Asset, stacks []domain.Stack, actions []domain.Action,
+	options Options, assets []*domain.Asset, stacks []domain.Stack, grouping domain.Grouping, actions []domain.Action,
 ) []domain.Restack {
 	journals := sync.OnceValue(s.readHistory)
 	return domain.Restacking{
-		Rules: options.Rules, Covers: options.Covers, FixCovers: options.FixCovers,
+		Rules: options.Rules, Covers: options.Covers, FixCovers: options.FixCovers, Unmatched: grouping.Unmatched,
 		Made: func(stack domain.Stack) (domain.Made, bool) { return journals().own(stack) },
 	}.Plan(assets, stacks, actions)
 }
@@ -89,7 +89,7 @@ func (r *applying) restack(ctx context.Context, unit domain.Restack) error {
 		return ignoreReported(err) // the next run stacks the files that are free now
 	}
 	for _, action := range unit.Actions {
-		entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name, Assets: action.OrderedIDs()}
+		entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name, Assets: action.OrderedIDs(), ChosenCover: action.Chosen}
 		if err := r.change(ctx, entry); errors.Is(err, errJournal) {
 			return err
 		}
