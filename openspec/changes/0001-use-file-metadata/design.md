@@ -124,6 +124,10 @@ seconds apart are separate pictures; shots milliseconds apart are one moment. In
 170 pairs were up to 500 ms apart and 599 between 500 ms and one second, where pressing the
 button again by hand begins. The default is therefore 500 ms, and 0 turns the rule off.
 
+Drones and exports say nothing about the sequence. In two years of photos, all 27 such groups with
+different exposures were real brackets, and 19 of 21 with the same exposure were single shots or
+parts of a panorama, one to two seconds apart. So the second kind follows the same rule.
+
 ### Panoramas
 
 The merged file records three of its frames: the one it is named after, the last one through its

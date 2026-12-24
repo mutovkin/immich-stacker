@@ -2,6 +2,7 @@ package domain
 
 import (
 	"cmp"
+	"math"
 	"slices"
 	"time"
 )
@@ -227,9 +228,16 @@ func (r Rules) continues(sequence []frame, next frame) bool {
 		return !restartsBracket(sequence, b.Offset) && near(prev, next, r.Gap+darkFrames*prev.exposure)
 	case driveSingle:
 		return r.quick(prev, next)
-	default:
-		return follows(prev, next, r.Gap) && !startsNewBracket(sequence, next.ev)
 	}
+	if r.CameraTags && !prev.differs(next) && !r.quick(prev, next) {
+		return false // nothing shows a bracket, so these are single shots
+	}
+	return follows(prev, next, r.Gap) && !startsNewBracket(sequence, next.ev)
+}
+
+// differs reports whether two frames have different exposures, as those of a bracket do.
+func (f frame) differs(next frame) bool {
+	return f.ev.Known && next.ev.Known && math.Abs(f.ev.Value-next.ev.Value) > burstSpread
 }
 
 // restartsBracket reports whether an exposure offset begins another bracket. That is one that the
@@ -248,10 +256,16 @@ func restartsBracket(sequence []frame, offset float64) bool {
 }
 
 // quick reports whether the pause between two frames is within the limit for single shots. It
-// lasts from the end of one exposure to the start of the next.
+// lasts from the end of one exposure to the start of the next. If neither the drive nor the exact time is
+// known, two frames of the same second are close enough.
 func (r Rules) quick(prev, next frame) bool {
 	from, to := prev.capture.Taken, next.capture.Taken
-	if r.QuickShotPause <= 0 || !prev.capture.Exact || !next.capture.Exact || to.Before(from) {
+	switch {
+	case r.QuickShotPause <= 0:
+		return false
+	case prev.capture.Drive == driveUnknown && (!prev.capture.Exact || !next.capture.Exact):
+		return prev.taken.Truncate(time.Second).Equal(next.taken.Truncate(time.Second))
+	case !prev.capture.Exact || !next.capture.Exact || to.Before(from):
 		return false
 	}
 	exposure := time.Duration(prev.exposure * float64(time.Second))

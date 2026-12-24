@@ -201,6 +201,47 @@ func TestSequencesFromCameraTags(t *testing.T) {
 	})
 }
 
+// If nothing says how the camera took the frames, different exposures show a bracket. Equal ones are single
+// shots, which have to be milliseconds apart.
+func TestFramesWithoutADrive(t *testing.T) {
+	t.Parallel()
+	exact := func(millis int) string {
+		return fmt.Sprintf(`{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:%02d", "ExifIFD:SubSecTimeOriginal": "%03d"}`, millis/1000, millis%1000)
+	}
+	for _, tt := range []struct {
+		name   string
+		photos []photo
+		want   []int
+	}{
+		{"bracket", tagged(frames(1000001, 1, "1/100", "1/50", "1/200", "1/25", "1/400"), "{}", "{}", "{}", "{}", "{}"), []int{5}},
+		{"bracket and then a single shot", tagged(frames(1000001, 1, "1/100", "1/50", "1/200", "1/200"), "{}", "{}", "{}", "{}"), []int{3}},
+		{"two seconds apart", tagged(frames(1000001, 2, "1/30", "1/30", "1/30"), "{}", "{}", "{}"), nil},
+		{"one second apart", tagged(frames(1000001, 1, "1/30", "1/30"), "{}", "{}"), nil},
+		{"almost the same exposure", tagged(frames(1000001, 1, "1/100", "1/125"), "{}", "{}"), nil},
+		{"unknown exposure", tagged(frames(1000001, 1, "?", "?"), "{}", "{}"), nil},
+		{"one exposure is unknown", tagged(frames(1000001, 1, "1/100", "?"), "{}", "{}"), nil},
+		{"the same second", tagged(frames(1000001, 0, "1/30", "1/30"), "{}", "{}"), []int{2}},
+		{"600 milliseconds apart", tagged(frames(1000001, 0.6, "1/100", "1/100"), exact(0), exact(610)), nil},
+		{"400 milliseconds apart", tagged(frames(1000001, 0.4, "1/100", "1/100"), exact(0), exact(410)), []int{2}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			wantSizes(t, BuildGroups(assets(tt.photos...), byTags).Groups, tt.want...)
+		})
+	}
+	t.Run("quick shots turned off", func(t *testing.T) {
+		t.Parallel()
+		rules := byTags
+		rules.QuickShotPause = 0
+		photos := append(tagged(frames(1000001, 0, "1/30", "1/30"), "{}", "{}"), tagged(frames(1000011, 1, "1/100", "1/50", "1/200"), "{}", "{}", "{}")...)
+		wantSizes(t, BuildGroups(assets(photos...), rules).Groups, 3)
+	})
+	t.Run("without a database", func(t *testing.T) {
+		t.Parallel()
+		wantSizes(t, BuildGroups(assets(frames(1000001, 1, "1/30", "1/30")...), byTime).Groups, 2)
+	})
+}
+
 func TestStepsBetweenNumbers(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct{ from, to, want uint64 }{
@@ -321,8 +362,8 @@ func TestUnreadRawFile(t *testing.T) {
 		return []photo{
 			{name: first + ".rw2", tags: rawTags},
 			{name: first + ".jxl", tags: exportTags},
-			{name: second + ".rw2", sec: 1, tags: rawTags},
-			{name: second + ".jxl", sec: 1, tags: exportTags},
+			{name: second + ".rw2", sec: 1, shutter: "1/250", tags: rawTags},
+			{name: second + ".jxl", sec: 1, shutter: "1/250", tags: exportTags},
 		}
 	}
 	wantSizes(t, BuildGroups(assets(shots("", `{}`)...), byTags).Groups, 2, 2)
@@ -330,18 +371,18 @@ func TestUnreadRawFile(t *testing.T) {
 	// The converted file still knows the drive mode.
 	wantSizes(t, BuildGroups(assets(
 		photo{name: first + ".rw2"}, photo{name: first + "-DxO.dng", tags: panasonic(2, 1, 1)},
-		photo{name: second + ".rw2", sec: 1}, photo{name: second + "-DxO.dng", sec: 1, tags: panasonic(2, 1, 2)},
+		photo{name: second + ".rw2", sec: 1, shutter: "1/250"}, photo{name: second + "-DxO.dng", sec: 1, shutter: "1/250", tags: panasonic(2, 1, 2)},
 	), byTags).Groups, 4)
 	// So does one with DxO in its name, if the RAW file was deleted.
 	for _, conversion := range []string{"-DxO.dng", "-HDR.dng"} {
 		wantSizes(t, BuildGroups(assets(
 			photo{name: first + conversion}, photo{name: first + "-a.jxl", tags: `{}`},
-			photo{name: second + conversion, sec: 1}, photo{name: second + "-a.jxl", sec: 1, tags: `{}`},
+			photo{name: second + conversion, sec: 1, shutter: "1/250"}, photo{name: second + "-a.jxl", sec: 1, shutter: "1/250", tags: `{}`},
 		), byTags).Groups, 2, 2)
 	}
 	wantSizes(t, BuildGroups(assets(
 		photo{name: first + ".dng"}, photo{name: first + "-a.jpg", tags: `{}`},
-		photo{name: second + ".dng", sec: 1}, photo{name: second + "-a.jpg", sec: 1, tags: `{}`},
+		photo{name: second + ".dng", sec: 1, shutter: "1/250"}, photo{name: second + "-a.jpg", sec: 1, shutter: "1/250", tags: `{}`},
 	), byTags).Groups, 2, 2)
 }
 

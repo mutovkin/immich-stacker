@@ -93,11 +93,11 @@ func TestRunWithADatabase(t *testing.T) {
 		t.Fatal(err)
 	}
 	var assets []map[string]any
-	for i := range 4 {
+	for i, exposure := range []string{"1/60", "1/30", "1/125", "1/15"} { // a bracket
 		taken := time.Date(2021, 9, 6, 12, 0, i, 0, time.UTC)
 		photo := immichtest.Photo{
 			Name:  fmt.Sprintf("%s-P100000%d.jpg", taken.Format("20060102-150405"), i),
-			Taken: taken, Exposure: "1/60", Model: "DC-G9",
+			Taken: taken, Exposure: exposure, Model: "DC-G9",
 		}
 		assets = append(assets, photo.JSON())
 		if i < 3 { // the photo folder lacks the last one

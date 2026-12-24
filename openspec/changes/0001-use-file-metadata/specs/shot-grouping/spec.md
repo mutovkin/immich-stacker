@@ -46,7 +46,9 @@ frames without such tags.
 ### Requirement: Single shots are joined only within milliseconds
 The system SHALL join consecutive frames that the camera marked as single shots only when the
 pause from the end of one exposure to the start of the next is at most
-`grouping.quick-shot-pause`, 500 milliseconds by default. With 0 it SHALL never join them.
+`grouping.quick-shot-pause`, 500 milliseconds by default. With 0 it SHALL never join them. The same
+SHALL apply to frames with the same exposure of which the tags say nothing about the sequence. If
+their time has no fraction, they SHALL be joined only within the same second.
 
 #### Scenario: Milliseconds apart
 - **WHEN** the pause between two single shots is 200 milliseconds
@@ -55,6 +57,14 @@ pause from the end of one exposure to the start of the next is at most
 #### Scenario: Seconds apart
 - **WHEN** the pause between two single shots is one second
 - **THEN** they are not joined
+
+#### Scenario: Drone panorama
+- **WHEN** a drone takes frames with the same exposure two seconds apart and writes nothing about the sequence
+- **THEN** they are not joined
+
+#### Scenario: Drone bracket
+- **WHEN** a drone takes five frames with different exposures within the gap and writes nothing about the sequence
+- **THEN** they form one group
 
 #### Scenario: Rule turned off
 - **WHEN** `grouping.quick-shot-pause` is 0 and the pause is 200 milliseconds
