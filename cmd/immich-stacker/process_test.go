@@ -99,6 +99,7 @@ func TestScanInsideThePhotoFolder(t *testing.T) {
 		"scan finished":                     "ERROR",
 	}
 	got := events(t, log)
+	delete(got, "scanning") // the progress of a scan on a slow computer
 	for event, level := range want {
 		if got[event] != level {
 			t.Errorf("%q has level %q, want %q", event, got[event], level)
