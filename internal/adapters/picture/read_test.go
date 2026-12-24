@@ -7,6 +7,8 @@ import (
 	"image/jpeg"
 	"math"
 	"testing"
+
+	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
 func encoded(t *testing.T, picture image.Image) []byte {
@@ -72,5 +74,21 @@ func TestReadRefusesWhatIsNoPicture(t *testing.T) {
 		if got, err := Read(data, 0); err == nil {
 			t.Errorf("%s: got a picture of %d x %d", name, got.width, got.height)
 		}
+	}
+}
+
+func TestReaderForTheApp(t *testing.T) {
+	var reader ports.Pictures = Reader{}
+	view := scene(1, 600, 400)
+	a, errA := reader.Read(encoded(t, window(view, 200, 140, 1)), 0)
+	b, errB := reader.Read(encoded(t, window(view, 240, 140, 1)), 0)
+	if errA != nil || errB != nil {
+		t.Fatal(errA, errB)
+	}
+	if got := a.ShiftTo(b); math.Abs(got.Right-0.25) > 0.02 || got.Match < 5 {
+		t.Errorf("got %+v", got)
+	}
+	if picture, err := reader.Read(nil, 0); err == nil || picture != nil {
+		t.Errorf("no picture gives %v, %v", picture, err)
 	}
 }

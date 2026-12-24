@@ -26,6 +26,7 @@ func (g Group) Cover(rules CoverRules) *Asset {
 	if rules.Rating {
 		pool = g.highestRated(pool)
 	}
+	pool, g = g.middlePosition(pool)
 	pool = g.nearestToMedian(pool)
 	return slices.MaxFunc(pool, rules.compare)
 }
@@ -81,6 +82,20 @@ func (g Group) highestRated(pool Group) Group {
 		highest = max(highest, ratings[a.Shot])
 	}
 	return pool.unless(func(a *Asset) bool { return ratings[a.Shot] < highest })
+}
+
+// middlePosition reduces the pool to the position nearest to the middle of a panorama that was found by its
+// pictures. It returns all files of that position as well, because their exposures decide next.
+func (g Group) middlePosition(pool Group) (nearest, position Group) {
+	rank := func(a *Asset) int {
+		if a.FromMiddle == 0 {
+			return math.MaxInt // from elsewhere, such as another frame that a merged file names
+		}
+		return a.FromMiddle
+	}
+	best := rank(slices.MinFunc(pool, func(a, b *Asset) int { return cmp.Compare(rank(a), rank(b)) }))
+	elsewhere := func(a *Asset) bool { return rank(a) != best }
+	return pool.unless(elsewhere), g.unless(elsewhere)
 }
 
 // nearestToMedian reduces the pool to the shot nearest the middle exposure. The median is

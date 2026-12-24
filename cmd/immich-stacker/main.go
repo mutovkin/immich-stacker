@@ -22,6 +22,7 @@ import (
 	"github.com/mutovkin/immich-stacker/internal/adapters/immich"
 	"github.com/mutovkin/immich-stacker/internal/adapters/journal"
 	"github.com/mutovkin/immich-stacker/internal/adapters/photos"
+	"github.com/mutovkin/immich-stacker/internal/adapters/picture"
 	"github.com/mutovkin/immich-stacker/internal/adapters/postgres"
 	"github.com/mutovkin/immich-stacker/internal/app"
 	"github.com/mutovkin/immich-stacker/internal/domain"
@@ -131,13 +132,19 @@ func (p *program) runCommand() *cobra.Command {
 				FixCovers:  fixCovers,
 				Restack:    app.Restack(restack),
 			}
-			if s.Database.URL == "" {
+			switch g := s.Grouping; {
+			case g.FindPanoramas && s.Database.URL == "":
+				return fmt.Errorf("%w: grouping.find-panoramas: %w", errUsage, s.NeedDatabase())
+			case g.FindPanoramas && !g.CameraTags:
+				return fmt.Errorf("%w: grouping.find-panoramas needs grouping.camera-tags", errUsage)
+			case s.Database.URL == "":
 				return service.Run(ctx, options)
 			}
 			options.Rules.CameraTags = s.Grouping.CameraTags
 			options.Rules.QuickShotPause = s.Grouping.QuickShotPause
 			options.Rules.Panoramas = s.Grouping.Panoramas
 			options.Rules.PanoramaGap = s.Grouping.PanoramaGap
+			options.Rules.Sweeps = sweeps(s.Grouping)
 			return withScanner(ctx, s, report, func(scanner app.Scanner, scan app.ScanOptions) error {
 				service.Scanner, options.Scan = &scanner, scan
 				return service.Run(ctx, options)
@@ -247,6 +254,17 @@ func coverRules(c config.Cover) domain.CoverRules {
 	}
 }
 
+// sweeps returns the limits for panoramas found by their pictures. Without positions, none is searched.
+func sweeps(g config.Grouping) domain.Sweeps {
+	if !g.FindPanoramas {
+		return domain.Sweeps{}
+	}
+	return domain.Sweeps{
+		Positions: g.PanoramaPositions, Movement: g.PanoramaMovement, Drift: g.PanoramaDrift,
+		Step: g.PanoramaStep, Pause: g.PanoramaPause,
+	}
+}
+
 func namesOf(s config.Settings) (domain.Names, error) {
 	names, err := domain.NewNames(s.Grouping.NamePatterns)
 	if err != nil {
@@ -280,6 +298,7 @@ func withScanner(
 		Folder:    folder,
 		Store:     store,
 		NewReader: func() ports.TagReader { return exif.NewReader() },
+		Pictures:  picture.Reader{},
 		Report:    report,
 	}, app.ScanOptions{Prefix: scope, Workers: s.Scan.Workers, Show: s.Output.Show})
 }

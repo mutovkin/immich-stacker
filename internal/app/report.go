@@ -64,6 +64,9 @@ func report(p plan) string {
 	if p.tagged {
 		fmt.Fprintf(&b, "files without tags   %d (left out of brackets and bursts)\n", len(grouping.Untagged))
 	}
+	if p.sweeps {
+		fmt.Fprintf(&b, "panoramas found      %d by their pictures (%d shots without a picture)\n", p.panoramas(), grouping.Blind)
+	}
 	fmt.Fprintf(&b, "shots in >1 album    %d (reported, not merged)\n", len(grouping.CrossAlbum))
 	for _, shared := range grouping.CrossAlbum[:min(show, len(grouping.CrossAlbum))] {
 		fmt.Fprintf(&b, "    %s: %s\n", shared.Shot, strings.Join(shared.Albums, ", "))

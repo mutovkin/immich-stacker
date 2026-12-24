@@ -1,9 +1,9 @@
 === without database
-assets in scope      56
-intended stacks      13  covering 38 assets; 18 singles
-stack sizes          2: 3, 3: 8, 4: 2
-cover by kind        camera RAW: 7, export: 2, camera DNG: 1, merged DNG: 1, DxO DNG: 2
-plan                 create: 12, cover-differs: 1
+assets in scope      75
+intended stacks      18  covering 53 assets; 22 singles
+stack sizes          2: 3, 3: 13, 4: 2
+cover by kind        camera RAW: 12, export: 2, camera DNG: 1, merged DNG: 1, DxO DNG: 2
+plan                 create: 17, cover-differs: 1
 unmatched file names 0 (left alone)
 shots in >1 album    0 (reported, not merged)
   [cover-differs] 4 files, cover: 20210906-090600-P2000600-a.jxl
@@ -48,6 +48,26 @@ shots in >1 album    0 (reported, not merged)
       * EV  9.88  camera RAW    20210906-091200-P2001200.rw2
         EV  9.88  camera RAW    20210906-091200-P2001201.rw2
         EV  9.88  camera RAW    20210906-091200-P2001202.rw2
+  [create] 3 files, cover: 20210906-091400-P2001400.rw2
+      * EV 10.61  camera RAW    20210906-091400-P2001400.rw2
+        EV 11.61  camera RAW    20210906-091400-P2001401.rw2
+        EV  9.61  camera RAW    20210906-091400-P2001402.rw2
+  [create] 3 files, cover: 20210906-091404-P2001403.rw2
+      * EV 10.61  camera RAW    20210906-091404-P2001403.rw2
+        EV 11.61  camera RAW    20210906-091404-P2001404.rw2
+        EV  9.61  camera RAW    20210906-091404-P2001405.rw2
+  [create] 3 files, cover: 20210906-091408-P2001406.rw2
+      * EV 10.61  camera RAW    20210906-091408-P2001406.rw2
+        EV 11.61  camera RAW    20210906-091408-P2001407.rw2
+        EV  9.61  camera RAW    20210906-091408-P2001408.rw2
+  [create] 3 files, cover: 20210906-091412-P2001409.rw2
+      * EV 10.61  camera RAW    20210906-091412-P2001409.rw2
+        EV 11.61  camera RAW    20210906-091412-P2001410.rw2
+        EV  9.61  camera RAW    20210906-091412-P2001411.rw2
+  [create] 3 files, cover: 20210906-091416-P2001412.rw2
+      * EV 10.61  camera RAW    20210906-091416-P2001412.rw2
+        EV 11.61  camera RAW    20210906-091416-P2001413.rw2
+        EV  9.61  camera RAW    20210906-091416-P2001414.rw2
   [create] 2 files, cover: 20210906-090700-P2000700.rw2
       * EV  9.88  camera RAW    20210906-090700-P2000700.rw2
         EV  9.88  camera RAW    20210906-090700-P2000701.rw2
@@ -63,19 +83,19 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === with database
-files found          59
-unchanged            59
+files found          78
+unchanged            78
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      56
-intended stacks      19  covering 55 assets; 1 singles
-stack sizes          2: 6, 3: 10, 4: 2, 5: 1
-cover by kind        camera RAW: 12, export: 2, DxO DNG: 4, merged DNG: 1
-plan                 create: 17, conflict: 2
+assets in scope      75
+intended stacks      24  covering 70 assets; 5 singles
+stack sizes          2: 6, 3: 15, 4: 2, 5: 1
+cover by kind        camera RAW: 17, export: 2, DxO DNG: 4, merged DNG: 1
+plan                 create: 22, conflict: 2
 unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
@@ -135,6 +155,26 @@ shots in >1 album    0 (reported, not merged)
       * EV 10.61  camera RAW    20210906-091104-P2001103.rw2
         EV 11.61  camera RAW    20210906-091104-P2001104.rw2
         EV  9.61  camera RAW    20210906-091104-P2001105.rw2
+  [create] 3 files, cover: 20210906-091400-P2001400.rw2
+      * EV 10.61  camera RAW    20210906-091400-P2001400.rw2
+        EV 11.61  camera RAW    20210906-091400-P2001401.rw2
+        EV  9.61  camera RAW    20210906-091400-P2001402.rw2
+  [create] 3 files, cover: 20210906-091404-P2001403.rw2
+      * EV 10.61  camera RAW    20210906-091404-P2001403.rw2
+        EV 11.61  camera RAW    20210906-091404-P2001404.rw2
+        EV  9.61  camera RAW    20210906-091404-P2001405.rw2
+  [create] 3 files, cover: 20210906-091408-P2001406.rw2
+      * EV 10.61  camera RAW    20210906-091408-P2001406.rw2
+        EV 11.61  camera RAW    20210906-091408-P2001407.rw2
+        EV  9.61  camera RAW    20210906-091408-P2001408.rw2
+  [create] 3 files, cover: 20210906-091412-P2001409.rw2
+      * EV 10.61  camera RAW    20210906-091412-P2001409.rw2
+        EV 11.61  camera RAW    20210906-091412-P2001410.rw2
+        EV  9.61  camera RAW    20210906-091412-P2001411.rw2
+  [create] 3 files, cover: 20210906-091416-P2001412.rw2
+      * EV 10.61  camera RAW    20210906-091416-P2001412.rw2
+        EV 11.61  camera RAW    20210906-091416-P2001413.rw2
+        EV  9.61  camera RAW    20210906-091416-P2001414.rw2
   [conflict] 2 files, cover: 20210906-090600-P2000600-a.jxl
       * EV  9.88  export        20210906-090600-P2000600-a.jxl
         EV  9.88  camera RAW    20210906-090600-P2000600.rw2
@@ -161,19 +201,19 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === with panoramas
-files found          59
-unchanged            59
+files found          78
+unchanged            78
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      56
-intended stacks      17  covering 55 assets; 1 singles
-stack sizes          2: 6, 3: 8, 4: 1, 5: 1, 10: 1
-cover by kind        camera RAW: 10, export: 2, DxO DNG: 4, merged DNG: 1
-plan                 create: 15, conflict: 2
+assets in scope      75
+intended stacks      22  covering 70 assets; 5 singles
+stack sizes          2: 6, 3: 13, 4: 1, 5: 1, 10: 1
+cover by kind        camera RAW: 15, export: 2, DxO DNG: 4, merged DNG: 1
+plan                 create: 20, conflict: 2
 unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
@@ -231,6 +271,141 @@ shots in >1 album    0 (reported, not merged)
       * EV  9.88  DxO DNG       20210906-091000-P2001000-DxO.dng
         EV  9.88  export        20210906-091000-P2001000-a.jpg
         EV  9.88  camera RAW    20210906-091000-P2001000.rw2
+  [create] 3 files, cover: 20210906-091400-P2001400.rw2
+      * EV 10.61  camera RAW    20210906-091400-P2001400.rw2
+        EV 11.61  camera RAW    20210906-091400-P2001401.rw2
+        EV  9.61  camera RAW    20210906-091400-P2001402.rw2
+  [create] 3 files, cover: 20210906-091404-P2001403.rw2
+      * EV 10.61  camera RAW    20210906-091404-P2001403.rw2
+        EV 11.61  camera RAW    20210906-091404-P2001404.rw2
+        EV  9.61  camera RAW    20210906-091404-P2001405.rw2
+  [create] 3 files, cover: 20210906-091408-P2001406.rw2
+      * EV 10.61  camera RAW    20210906-091408-P2001406.rw2
+        EV 11.61  camera RAW    20210906-091408-P2001407.rw2
+        EV  9.61  camera RAW    20210906-091408-P2001408.rw2
+  [create] 3 files, cover: 20210906-091412-P2001409.rw2
+      * EV 10.61  camera RAW    20210906-091412-P2001409.rw2
+        EV 11.61  camera RAW    20210906-091412-P2001410.rw2
+        EV  9.61  camera RAW    20210906-091412-P2001411.rw2
+  [create] 3 files, cover: 20210906-091416-P2001412.rw2
+      * EV 10.61  camera RAW    20210906-091416-P2001412.rw2
+        EV 11.61  camera RAW    20210906-091416-P2001413.rw2
+        EV  9.61  camera RAW    20210906-091416-P2001414.rw2
+  [conflict] 2 files, cover: 20210906-090600-P2000600-a.jxl
+      * EV  9.88  export        20210906-090600-P2000600-a.jxl
+        EV  9.88  camera RAW    20210906-090600-P2000600.rw2
+  [conflict] 2 files, cover: 20210906-090601-P2000601-a.jxl
+      * EV  9.88  export        20210906-090601-P2000601-a.jxl
+        EV  9.88  camera RAW    20210906-090601-P2000601.rw2
+  [create] 2 files, cover: 20210906-090700-P2000700.rw2
+      * EV  9.88  camera RAW    20210906-090700-P2000700.rw2
+        EV  9.88  camera RAW    20210906-090700-P2000701.rw2
+  [create] 2 files, cover: 20210906-091200-P2001200.rw2
+      * EV  9.88  camera RAW    20210906-091200-P2001200.rw2
+        EV  9.88  camera RAW    20210906-091200-P2001201.rw2
+  [create] 2 files, cover: 20210906-091300_IMG_1234-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1234-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1234.cr2
+  [create] 2 files, cover: 20210906-091300_IMG_1235-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1235-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
+  [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
+  [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
+--restack=all would replace 1 stack(s), also those that are not from this tool or were changed since
+
+dry run: nothing changed. Re-run with --apply to make these changes.
+--- errors
+--- exit code 0
+=== with panoramas found by their pictures
+files found          78
+unchanged            78
+new                  0
+changed              0
+only a new date      0
+missing since now    0
+changed, same date   0
+not readable         0
+assets in scope      75
+intended stacks      20  covering 70 assets; 5 singles
+stack sizes          2: 6, 3: 10, 4: 2, 5: 1, 15: 1
+cover by kind        camera RAW: 13, export: 2, DxO DNG: 4, merged DNG: 1
+plan                 create: 18, conflict: 2
+unmatched file names 0 (left alone)
+files without tags   1 (left out of brackets and bursts)
+panoramas found      1 by their pictures (19 shots without a picture)
+shots in >1 album    0 (reported, not merged)
+  [create] 15 files, cover: 20210906-091408-P2001406.rw2
+        EV 10.61  camera RAW    20210906-091400-P2001400.rw2
+        EV 11.61  camera RAW    20210906-091400-P2001401.rw2
+        EV  9.61  camera RAW    20210906-091400-P2001402.rw2
+        EV 10.61  camera RAW    20210906-091404-P2001403.rw2
+        EV 11.61  camera RAW    20210906-091404-P2001404.rw2
+        EV  9.61  camera RAW    20210906-091404-P2001405.rw2
+      * EV 10.61  camera RAW    20210906-091408-P2001406.rw2
+        EV 11.61  camera RAW    20210906-091408-P2001407.rw2
+        EV  9.61  camera RAW    20210906-091408-P2001408.rw2
+        EV 10.61  camera RAW    20210906-091412-P2001409.rw2
+        EV 11.61  camera RAW    20210906-091412-P2001410.rw2
+        EV  9.61  camera RAW    20210906-091412-P2001411.rw2
+        EV 10.61  camera RAW    20210906-091416-P2001412.rw2
+        EV 11.61  camera RAW    20210906-091416-P2001413.rw2
+        EV  9.61  camera RAW    20210906-091416-P2001414.rw2
+  [create] 5 files, cover: 20210906-090100-P2000100.rw2
+      * EV  0.97  camera RAW    20210906-090100-P2000100.rw2
+        EV  1.97  camera RAW    20210906-090120-P2000101.rw2
+        EV  0.06  camera RAW    20210906-090140-P2000102.rw2
+        EV  2.97  camera RAW    20210906-090200-P2000103.rw2
+        EV -0.94  camera RAW    20210906-090220-P2000104.rw2
+  [create] 4 files, cover: 20210906-090300-P2000300.rw2
+      * EV  9.88  camera RAW    20210906-090300-P2000300.rw2
+        EV  9.88  camera RAW    20210906-090305-P2000301.rw2
+        EV  9.88  camera RAW    20210906-090310-P2000302.rw2
+        EV  9.88  camera RAW    20210906-090315-P2000303.rw2
+  [create] 4 files, cover: 20210906-091108-P2001106-HDR-Pano.dng
+      * EV 10.61  merged DNG    20210906-091108-P2001106-HDR-Pano.dng
+        EV 10.61  camera RAW    20210906-091108-P2001106.rw2
+        EV 11.61  camera RAW    20210906-091108-P2001107.rw2
+        EV  9.61  camera RAW    20210906-091108-P2001108.rw2
+  [create] 3 files, cover: 20210906-090200-P2000200.rw2
+      * EV 10.61  camera RAW    20210906-090200-P2000200.rw2
+        EV 11.61  camera RAW    20210906-090200-P2000201.rw2
+        EV  9.61  camera RAW    20210906-090200-P2000202.rw2
+  [create] 3 files, cover: 20210906-090200-P2000203.rw2
+      * EV 10.61  camera RAW    20210906-090200-P2000203.rw2
+        EV 11.61  camera RAW    20210906-090200-P2000204.rw2
+        EV  9.61  camera RAW    20210906-090201-P2000205.rw2
+  [create] 3 files, cover: 20210906-090400_0.cr2
+      * EV  9.88  camera RAW    20210906-090400_0.cr2
+        EV  9.88  camera RAW    20210906-090400_1.cr2
+        EV  9.88  camera RAW    20210906-090401_2.cr2
+  [create] 3 files, cover: 20210906-090401_3.cr2
+      * EV  9.88  camera RAW    20210906-090401_3.cr2
+        EV  9.88  camera RAW    20210906-090402_4.cr2
+        EV  9.88  camera RAW    20210906-090402_5.cr2
+  [create] 3 files, cover: 20210906-090500.cr2
+      * EV  9.88  camera RAW    20210906-090500.cr2
+        EV  9.88  camera RAW    20210906-090501.cr2
+        EV  9.88  camera RAW    20210906-090502.cr2
+  [create] 3 files, cover: 20210906-090800-P2000800-new.dng
+      * EV  9.88  DxO DNG       20210906-090800-P2000800-new.dng
+        EV  9.88  DxO DNG       20210906-090800-P2000800-old.dng
+        EV  9.88  camera RAW    20210906-090800-P2000800.rw2
+  [create] 3 files, cover: 20210906-090900-P2000902.rw2
+        EV 10.61  camera RAW    20210906-090900-P2000900.rw2
+        EV 11.61  camera RAW    20210906-090900-P2000901.rw2
+      * EV  9.61  camera RAW    20210906-090900-P2000902.rw2
+  [create] 3 files, cover: 20210906-091000-P2001000-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091000-P2001000-DxO.dng
+        EV  9.88  export        20210906-091000-P2001000-a.jpg
+        EV  9.88  camera RAW    20210906-091000-P2001000.rw2
+  [create] 3 files, cover: 20210906-091100-P2001100.rw2
+      * EV 10.61  camera RAW    20210906-091100-P2001100.rw2
+        EV 11.61  camera RAW    20210906-091100-P2001101.rw2
+        EV  9.61  camera RAW    20210906-091100-P2001102.rw2
+  [create] 3 files, cover: 20210906-091104-P2001103.rw2
+      * EV 10.61  camera RAW    20210906-091104-P2001103.rw2
+        EV 11.61  camera RAW    20210906-091104-P2001104.rw2
+        EV  9.61  camera RAW    20210906-091104-P2001105.rw2
   [conflict] 2 files, cover: 20210906-090600-P2000600-a.jxl
       * EV  9.88  export        20210906-090600-P2000600-a.jxl
         EV  9.88  camera RAW    20210906-090600-P2000600.rw2
@@ -257,19 +432,19 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === without ratings
-files found          59
-unchanged            59
+files found          78
+unchanged            78
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      56
-intended stacks      19  covering 55 assets; 1 singles
-stack sizes          2: 6, 3: 10, 4: 2, 5: 1
-cover by kind        camera RAW: 12, export: 3, DxO DNG: 3, merged DNG: 1
-plan                 create: 17, conflict: 2
+assets in scope      75
+intended stacks      24  covering 70 assets; 5 singles
+stack sizes          2: 6, 3: 15, 4: 2, 5: 1
+cover by kind        camera RAW: 17, export: 3, DxO DNG: 3, merged DNG: 1
+plan                 create: 22, conflict: 2
 unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
@@ -329,6 +504,26 @@ shots in >1 album    0 (reported, not merged)
       * EV 10.61  camera RAW    20210906-091104-P2001103.rw2
         EV 11.61  camera RAW    20210906-091104-P2001104.rw2
         EV  9.61  camera RAW    20210906-091104-P2001105.rw2
+  [create] 3 files, cover: 20210906-091400-P2001400.rw2
+      * EV 10.61  camera RAW    20210906-091400-P2001400.rw2
+        EV 11.61  camera RAW    20210906-091400-P2001401.rw2
+        EV  9.61  camera RAW    20210906-091400-P2001402.rw2
+  [create] 3 files, cover: 20210906-091404-P2001403.rw2
+      * EV 10.61  camera RAW    20210906-091404-P2001403.rw2
+        EV 11.61  camera RAW    20210906-091404-P2001404.rw2
+        EV  9.61  camera RAW    20210906-091404-P2001405.rw2
+  [create] 3 files, cover: 20210906-091408-P2001406.rw2
+      * EV 10.61  camera RAW    20210906-091408-P2001406.rw2
+        EV 11.61  camera RAW    20210906-091408-P2001407.rw2
+        EV  9.61  camera RAW    20210906-091408-P2001408.rw2
+  [create] 3 files, cover: 20210906-091412-P2001409.rw2
+      * EV 10.61  camera RAW    20210906-091412-P2001409.rw2
+        EV 11.61  camera RAW    20210906-091412-P2001410.rw2
+        EV  9.61  camera RAW    20210906-091412-P2001411.rw2
+  [create] 3 files, cover: 20210906-091416-P2001412.rw2
+      * EV 10.61  camera RAW    20210906-091416-P2001412.rw2
+        EV 11.61  camera RAW    20210906-091416-P2001413.rw2
+        EV  9.61  camera RAW    20210906-091416-P2001414.rw2
   [conflict] 2 files, cover: 20210906-090600-P2000600-a.jxl
       * EV  9.88  export        20210906-090600-P2000600-a.jxl
         EV  9.88  camera RAW    20210906-090600-P2000600.rw2

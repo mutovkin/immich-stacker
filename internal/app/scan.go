@@ -34,6 +34,7 @@ type Scanner struct {
 	Folder    ports.PhotoFolder
 	Store     ports.MetadataStore
 	NewReader func() ports.TagReader
+	Pictures  ports.Pictures // needed only to find panoramas
 	Report    Reporter
 	pause     time.Duration
 }

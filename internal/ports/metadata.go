@@ -6,6 +6,8 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"time"
+
+	"github.com/mutovkin/immich-stacker/internal/domain"
 )
 
 // File is the state of a photo file or sidecar at its last scan.
@@ -52,6 +54,30 @@ type MetadataStore interface {
 	Tags(ctx context.Context, prefix string, names []string) (map[string]map[string]jsontext.Value, error)
 	// History returns the contents of a file, oldest first.
 	History(ctx context.Context, path string) ([]Version, error)
+	// Shifts returns the results of earlier comparisons with this version of the method. Pairs that
+	// were not compared are left out.
+	Shifts(ctx context.Context, method int, pairs []Contents) (map[Contents]domain.Shift, error)
+	// SaveShifts stores results of comparisons.
+	SaveShifts(ctx context.Context, method int, shifts map[Contents]domain.Shift) error
+}
+
+// Contents are the checksums of two photos whose pictures are compared.
+type Contents struct {
+	From, To [sha256.Size]byte
+}
+
+// Pictures reads the small pictures of photos to compare them.
+type Pictures interface {
+	// Method returns the version of the method. Results of another version do not count.
+	Method() int
+	// Read decodes a JPEG. The ratio of width to height is that of the photo, or zero if it is unknown.
+	Read(data []byte, ratio float64) (Picture, error)
+}
+
+// Picture is one small picture.
+type Picture interface {
+	// ShiftTo returns how the view moved from this picture to the next one.
+	ShiftTo(next Picture) domain.Shift
 }
 
 // PhotoFolder reads the photo folder. It never changes it.
@@ -65,6 +91,8 @@ type PhotoFolder interface {
 	// Hash reads a file and returns its state with the checksum. It fails if the file changes
 	// meanwhile.
 	Hash(ctx context.Context, path string) (File, error)
+	// Part returns a part of a file. It fails if the file ends before it.
+	Part(path string, place domain.Place) ([]byte, error)
 	// Path returns the absolute path of a file.
 	Path(path string) string
 }

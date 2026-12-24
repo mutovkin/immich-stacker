@@ -47,11 +47,11 @@ func newView(tags map[string]jsontext.Value) View {
 	view := View{
 		Zoom:    number(tags[tagZoom]),
 		Upright: orientation >= firstTurned && orientation <= lastTurned,
-		Small:   place(tags[tagThumbnail+"Offset"], tags[tagThumbnail+"Length"]),
+		Small:   partAt(tags[tagThumbnail+"Offset"], tags[tagThumbnail+"Length"]),
 	}
 	for _, preview := range previews {
 		if !view.Small.Known() {
-			view.Small = place(tags[preview+"Start"], tags[preview+"Length"])
+			view.Small = partAt(tags[preview+"Start"], tags[preview+"Length"])
 		}
 	}
 	width, height, _ := strings.Cut(text(tags[tagImageSize]), " ")
@@ -63,7 +63,7 @@ func newView(tags map[string]jsontext.Value) View {
 	return view
 }
 
-func place(offset, length jsontext.Value) Place {
+func partAt(offset, length jsontext.Value) Place {
 	const largest = 1 << 40 // no photo is that long
 	from, size := counted(offset), counted(length)
 	if from == 0 || size == 0 || from > largest || size > largest {

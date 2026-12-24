@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
@@ -25,6 +26,7 @@ type fakeFolder struct {
 	read     []string
 	whenRead func(path string)
 	closed   int
+	parts    int // pictures read
 }
 
 type fakeFile struct {
@@ -65,6 +67,17 @@ func (f *fakeFolder) Hash(_ context.Context, path string) (ports.File, error) {
 	return file, err
 }
 
+func (f *fakeFolder) Part(path string, place domain.Place) ([]byte, error) {
+	f.mutex.Lock()
+	defer f.mutex.Unlock()
+	f.parts++
+	content := f.files[path].content
+	if int64(len(content)) < place.Offset+place.Length {
+		return nil, errors.New("the file is too short")
+	}
+	return []byte(content[place.Offset : place.Offset+place.Length]), nil
+}
+
 func (f *fakeFolder) Path(path string) string { return "/photos/" + path }
 
 func (f *fakeFolder) Read(_ context.Context, path string) (ports.Tags, error) {
@@ -97,9 +110,16 @@ type fakeStore struct {
 	saveErr error
 	tags    map[string]map[string]jsontext.Value // answers of Tags
 	tagsErr error
+	shifts  map[ports.Contents]domain.Shift
+	// whenListed is called at the second list of files, which is for the pictures.
+	whenListed func()
+	lists      int
 }
 
 func (s *fakeStore) Files(_ context.Context, prefix string) (list []ports.File, err error) {
+	if s.lists++; s.lists == 2 && s.whenListed != nil {
+		s.whenListed()
+	}
 	for path, file := range s.files {
 		if strings.HasPrefix(path, prefix) {
 			list = append(list, file)
@@ -148,6 +168,24 @@ func (s *fakeStore) Tags(
 		}
 	}
 	return found, s.tagsErr
+}
+
+func (s *fakeStore) Shifts(_ context.Context, _ int, pairs []ports.Contents) (map[ports.Contents]domain.Shift, error) {
+	found := map[ports.Contents]domain.Shift{}
+	for _, pair := range pairs {
+		if shift, ok := s.shifts[pair]; ok {
+			found[pair] = shift
+		}
+	}
+	return found, nil
+}
+
+func (s *fakeStore) SaveShifts(_ context.Context, _ int, shifts map[ports.Contents]domain.Shift) error {
+	if s.shifts == nil {
+		s.shifts = map[ports.Contents]domain.Shift{}
+	}
+	maps.Copy(s.shifts, shifts)
+	return nil
 }
 
 func (s *fakeStore) History(context.Context, string) ([]ports.Version, error) { return nil, nil }

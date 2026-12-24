@@ -13,6 +13,8 @@ It creates and regroups **stacks only**. It never deletes, moves or edits a phot
   `YYYYMMDD-HHMMSS-<counter>`, whatever subfolder they sit in.
 - **Sequences:** brackets and bursts, which are shots from one camera with consecutive counters,
   taken moments apart. A bracket repeated back to back becomes one stack per bracket.
+- **Panoramas:** if you turn it on, the frames of a merged panorama, and series whose pictures show
+  that the camera turned step by step. This needs a database.
 
 Cover, best first: export marked `final`, other export (JXL/JPEG/TIFF/HEIC/PNG), merged
 DNG (HDR/pano), DxO DNG, camera DNG, in-camera JPEG, camera RAW. In a bracket, the frame with the

@@ -16,7 +16,8 @@ func sweep(positions int, bracketed bool) []photo {
 		number := 1000001 + len(list)
 		list = append(list, photo{
 			name: fmt.Sprintf("%s-P%d.rw2", taken.Format("20060102-150405"), number), sec: at.Seconds(),
-			tags: fmt.Sprintf(`{%s, "XMP-xmpMM:OriginalDocumentID": "DOC%d", "ExifIFD:DateTimeOriginal": "%s", "ExifIFD:SubSecTimeOriginal": "%s"}`,
+			tags: fmt.Sprintf(`{%s, "XMP-xmpMM:OriginalDocumentID": "DOC%d", "ExifIFD:DateTimeOriginal": "%s", "ExifIFD:SubSecTimeOriginal": "%s",
+				"IFD1:ThumbnailOffset": 1004, "IFD1:ThumbnailLength": 10000}`,
 				drive, number, taken.Format("2006:01:02 15:04:05"), taken.Format(".000")[1:]),
 		})
 	}

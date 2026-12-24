@@ -2,9 +2,12 @@ package postgres
 
 import (
 	"crypto/sha256"
+	"database/sql"
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"io/fs"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -12,6 +15,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
@@ -405,5 +409,66 @@ func TestUnsuitableDatabase(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "default_query_exec_mode") {
 			t.Errorf("Open with the mode %s: %v", mode, err)
 		}
+	}
+}
+
+func TestShifts(t *testing.T) {
+	t.Parallel()
+	store, _ := newStore(t)
+	a, b, c := sha256.Sum256([]byte("a")), sha256.Sum256([]byte("b")), sha256.Sum256([]byte("c"))
+	ab, ac, bc := ports.Contents{From: a, To: b}, ports.Contents{From: a, To: c}, ports.Contents{From: b, To: c}
+	shift := domain.Shift{Right: -0.25, Down: 0.01, Match: 12.5}
+	for _, shifts := range []map[ports.Contents]domain.Shift{{ab: shift, ac: {}}, {ab: shift, bc: {Match: 2}}, {}} {
+		if err := store.SaveShifts(t.Context(), 1, shifts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, tt := range map[string]struct {
+		method int
+		pairs  []ports.Contents
+		want   map[ports.Contents]domain.Shift
+	}{
+		"some":           {1, []ports.Contents{ab, bc}, map[ports.Contents]domain.Shift{ab: shift, bc: {Match: 2}}},
+		"unknown pair":   {1, []ports.Contents{{From: b, To: a}}, map[ports.Contents]domain.Shift{}},
+		"another method": {2, []ports.Contents{ab}, map[ports.Contents]domain.Shift{}},
+		"none":           {1, nil, map[ports.Contents]domain.Shift{}},
+	} {
+		got, err := store.Shifts(t.Context(), tt.method, tt.pairs)
+		if err != nil || !maps.Equal(got, tt.want) {
+			t.Errorf("%s: shifts = %v, %v, want %v", name, got, err, tt.want)
+		}
+	}
+}
+
+// The first version had no table for comparisons.
+func TestUpdateOfTheFirstVersion(t *testing.T) {
+	t.Parallel()
+	url := postgrestest.Database(t)
+	db, err := sql.Open("pgx", url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	files, err := fs.Sub(migrations, "migrations")
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider, err := goose.NewProvider(goose.DialectPostgres, db, files, goose.WithTableName(versionTable))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := provider.UpTo(t.Context(), 1); err != nil {
+		t.Fatal(err)
+	}
+	execute(t, url, `INSERT INTO file (path, size, modified_at, sha256) VALUES ('x', 1, '2026-01-01Z', sha256('a'))`)
+	execute(t, url, `INSERT INTO file_tags (file_id, sha256, reader, tags) SELECT id, sha256, 'reader', '{"A": 1}' FROM file`)
+	store := open(t, url)
+	got, err := store.Tags(t.Context(), "", []string{"A"})
+	if err != nil || string(got["x"]["A"]) != "1" {
+		t.Errorf("tags = %v, %v", got, err)
+	}
+	pair := ports.Contents{From: sha256.Sum256([]byte("a")), To: sha256.Sum256([]byte("b"))}
+	if err := store.SaveShifts(t.Context(), 1, map[ports.Contents]domain.Shift{pair: {Match: 5}}); err != nil {
+		t.Error(err)
 	}
 }

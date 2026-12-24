@@ -3,6 +3,7 @@ package postgres
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"embed"
 	"encoding/json/jsontext"
@@ -11,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -23,6 +25,7 @@ import (
 	"github.com/pressly/goose/v3/lock"
 
 	"github.com/mutovkin/immich-stacker/internal/adapters/postgres/postgresdb"
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
@@ -232,6 +235,47 @@ func (s *Store) History(ctx context.Context, path string) ([]ports.Version, erro
 		}
 	}
 	return versions, nil
+}
+
+// Shifts returns the results of earlier comparisons.
+func (s *Store) Shifts(ctx context.Context, method int, pairs []ports.Contents) (map[ports.Contents]domain.Shift, error) {
+	wanted := make(map[ports.Contents]bool, len(pairs))
+	first := make([][]byte, len(pairs))
+	for i, pair := range pairs {
+		wanted[pair], first[i] = true, pair.From[:]
+	}
+	rows, err := s.queries.Shifts(ctx, postgresdb.ShiftsParams{Method: int32(method), Contents: first}) //nolint:gosec // a small version number
+	if err != nil {
+		return nil, fmt.Errorf("read comparisons from the database: %w", err)
+	}
+	shifts := make(map[ports.Contents]domain.Shift, len(rows))
+	for _, row := range rows {
+		pair := ports.Contents{From: [32]byte(row.FromSha256), To: [32]byte(row.ToSha256)}
+		if wanted[pair] {
+			shifts[pair] = domain.Shift{Right: row.MovedRight, Down: row.MovedDown, Match: row.Match}
+		}
+	}
+	return shifts, nil
+}
+
+// SaveShifts stores results of comparisons, always in the same order, so that two runs at the same time
+// do not block each other.
+func (s *Store) SaveShifts(ctx context.Context, method int, shifts map[ports.Contents]domain.Shift) error {
+	params := postgresdb.SaveShiftsParams{Method: int32(method)} //nolint:gosec // a small version number
+	pairs := slices.SortedFunc(maps.Keys(shifts), func(a, b ports.Contents) int {
+		return cmp.Or(bytes.Compare(a.From[:], b.From[:]), bytes.Compare(a.To[:], b.To[:]))
+	})
+	for _, pair := range pairs {
+		params.FromContents = append(params.FromContents, pair.From[:])
+		params.ToContents = append(params.ToContents, pair.To[:])
+		params.MovedRight = append(params.MovedRight, shifts[pair].Right)
+		params.MovedDown = append(params.MovedDown, shifts[pair].Down)
+		params.Matches = append(params.Matches, shifts[pair].Match)
+	}
+	if err := s.queries.SaveShifts(ctx, params); err != nil {
+		return fmt.Errorf("save comparisons: %w", err)
+	}
+	return nil
 }
 
 // stored returns the time as the database keeps it.

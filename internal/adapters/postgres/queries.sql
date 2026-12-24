@@ -67,3 +67,19 @@ WHERE c.relkind IN ('r', 'p')
 
 -- name: Encoding :one
 SELECT current_setting('server_encoding')::text AS encoding;
+
+-- name: Shifts :many
+SELECT from_sha256, to_sha256, moved_right, moved_down, match
+FROM picture_shift
+WHERE method = sqlc.arg(method) AND from_sha256 = ANY(sqlc.arg(contents)::bytea[]);
+
+-- name: SaveShifts :exec
+INSERT INTO picture_shift (method, from_sha256, to_sha256, moved_right, moved_down, match)
+SELECT
+    sqlc.arg(method)::integer,
+    unnest(sqlc.arg(from_contents)::bytea[]),
+    unnest(sqlc.arg(to_contents)::bytea[]),
+    unnest(sqlc.arg(moved_right)::double precision[]),
+    unnest(sqlc.arg(moved_down)::double precision[]),
+    unnest(sqlc.arg(matches)::double precision[])
+ON CONFLICT DO NOTHING;

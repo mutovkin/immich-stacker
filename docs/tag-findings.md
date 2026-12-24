@@ -100,8 +100,32 @@ frame is gone.
   sidecar this way.
 - The merged file lists no other frames. The rest must be found between the first and the last one.
 - Pauses within a panorama reach 142 seconds. Some mix focal lengths or orientations.
-- Equal exposure, focal length and orientation do not show a panorama that was never merged. 4,233
-  series look like one, and only 60 belong to a known panorama. Portrait orientation does not help.
+
+## Panoramas that were never merged
+
+- Tags do not show them. 4,233 series have equal exposure, focal length and orientation, and only 60
+  belong to a known panorama. Portrait orientation does not help.
+- The pictures do. Each frame shows the scene moved by a similar distance. The thumbnail of 160 pixels
+  inside the file is enough: it gave the same result as a preview of 320 pixels for 47 of 49 series.
+- `IFD1:ThumbnailOffset` and `IFD1:ThumbnailLength` name its place in all RAW files and camera JPEGs.
+  Converted DNG files have only a preview, in `SubIFD1`, `IFD0` or `SubIFD`. Not one of about 25,000
+  pictures was unreadable.
+- Thumbnails of wide photos have black bars. Canon and Sony write 160 x 120 pixels for a photo of 3:2.
+- The camera moves by 10 to 50 % of the picture from one position to the next.
+- Some panoramas are taken in bursts while the camera turns. Compare the last frame of one burst with
+  the first of the next. In a bracket, compare the frames with the middle exposure.
+
+The limits were set with six years. The rules then ran, unchanged, over 29,162 files from 2014 to 2017.
+A person looked at every result:
+
+| Found | Panoramas | Doubtful | Wrong |
+|---|---|---|---|
+| 36 | 32 | 2 | 2 |
+
+The wrong ones were a row of glasses and a swimmer. Other years had birds, air shows and a toy filmed
+frame by frame. Of 5 panoramas with at least four frames that had been stacked by hand, 4 were found.
+Those that are missed have fewer than four positions, move less than half a picture, or drift up or
+down.
 
 ## Exports and edited files
 

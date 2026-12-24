@@ -212,6 +212,39 @@ func (q *Queries) SaveFile(ctx context.Context, arg SaveFileParams) (int64, erro
 	return id, err
 }
 
+const saveShifts = `-- name: SaveShifts :exec
+INSERT INTO picture_shift (method, from_sha256, to_sha256, moved_right, moved_down, match)
+SELECT
+    $1::integer,
+    unnest($2::bytea[]),
+    unnest($3::bytea[]),
+    unnest($4::double precision[]),
+    unnest($5::double precision[]),
+    unnest($6::double precision[])
+ON CONFLICT DO NOTHING
+`
+
+type SaveShiftsParams struct {
+	Method       int32
+	FromContents [][]byte
+	ToContents   [][]byte
+	MovedRight   []float64
+	MovedDown    []float64
+	Matches      []float64
+}
+
+func (q *Queries) SaveShifts(ctx context.Context, arg SaveShiftsParams) error {
+	_, err := q.db.Exec(ctx, saveShifts,
+		arg.Method,
+		arg.FromContents,
+		arg.ToContents,
+		arg.MovedRight,
+		arg.MovedDown,
+		arg.Matches,
+	)
+	return err
+}
+
 const saveTags = `-- name: SaveTags :exec
 INSERT INTO file_tags (file_id, sha256, reader, tags)
 VALUES ($1, $2, $3, $4)
@@ -235,6 +268,51 @@ func (q *Queries) SaveTags(ctx context.Context, arg SaveTagsParams) error {
 		arg.Tags,
 	)
 	return err
+}
+
+const shifts = `-- name: Shifts :many
+SELECT from_sha256, to_sha256, moved_right, moved_down, match
+FROM picture_shift
+WHERE method = $1 AND from_sha256 = ANY($2::bytea[])
+`
+
+type ShiftsParams struct {
+	Method   int32
+	Contents [][]byte
+}
+
+type ShiftsRow struct {
+	FromSha256 []byte
+	ToSha256   []byte
+	MovedRight float64
+	MovedDown  float64
+	Match      float64
+}
+
+func (q *Queries) Shifts(ctx context.Context, arg ShiftsParams) ([]ShiftsRow, error) {
+	rows, err := q.db.Query(ctx, shifts, arg.Method, arg.Contents)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ShiftsRow
+	for rows.Next() {
+		var i ShiftsRow
+		if err := rows.Scan(
+			&i.FromSha256,
+			&i.ToSha256,
+			&i.MovedRight,
+			&i.MovedDown,
+			&i.Match,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const touchFile = `-- name: TouchFile :execrows

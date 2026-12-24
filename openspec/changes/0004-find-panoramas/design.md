@@ -49,6 +49,10 @@ Brackets and bursts are found first. Each of them is one position, and its frame
 exposure stands for it. Comparing the last frame of one bracket with the first of the next broke
 long panoramas in the test, because their exposures differ most.
 
+The frames of a burst have the same exposure, and some panoramas are bursts while the camera turns.
+Between bursts, the last frame of one is compared with the first of the next. Comparing their
+middles would skip the movement during the burst.
+
 ### What makes a panorama
 
 | Rule                                         | Setting              | Default |
@@ -94,18 +98,14 @@ the setting were off. The journal tells which stacks were panoramas.
 - [Few details, such as sea and sky] → The match is too weak, and the frames stay single. That is
   the safe side.
 - [Photos arrive while Immich imports a folder] → The brackets can be stacks before the panorama is
-  complete. `--restack` joins them.
+  complete. A later run replaces them with the panorama, as it does with any stack that is only too
+  small.
 - [The limits fit one photographer] → All of them are settings.
 
 ## Migration Plan
 
 1. The migration adds an empty table. Nothing else changes.
 2. Turn on `grouping.find-panoramas` and read a dry run.
-3. Apply it with `--restack` if brackets are stacks already.
+3. Apply it. Brackets that are stacks already are replaced.
 
 To go back, turn the setting off and `undo` the run.
-
-## Open Questions
-
-- Whether joining the brackets of a panorama should count as extending a stack, so that the service
-  can do it without `--restack`.

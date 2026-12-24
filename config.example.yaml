@@ -26,7 +26,7 @@ scan:
 
 grouping:
   gap: 2s # longest pause between the frames of a sequence
-  # The next four settings need a database. With camera-tags, the camera says which frames form a
+  # The settings from here to panorama-pause need a database. With camera-tags, the camera says which frames form a
   # bracket or burst, in any order of exposures. Single shots are joined only if the pause from the
   # end of one exposure to the start of the next is not longer than quick-shot-pause. 0: never.
   camera-tags: true
@@ -37,6 +37,16 @@ grouping:
   # frame it is named after. This needs camera-tags.
   panoramas: false
   panorama-gap: 3m
+  # Finds panoramas by their pictures, also those that were never merged: single shots, brackets or
+  # bursts whose view moves sideways, step by step in one direction. About one in nine is wrong,
+  # such as an animal that the camera follows. Dissolve it in Immich, and it is not made again. The
+  # program reads the small pictures inside the photos. This needs a database and camera-tags.
+  find-panoramas: false
+  panorama-positions: 4 # least number of positions
+  panorama-movement: 0.5 # of all steps together, in widths of the picture
+  panorama-drift: 0.06 # largest movement up or down in one step, in heights of the picture
+  panorama-step: 3 # largest step, as a multiple of the usual one
+  panorama-pause: 30s # longest pause between two positions
   # Regular expressions for file names, tried in this order. Files of one album whose marked parts
   # are equal are versions of one shot. The parts are date, time, prefix, counter, copy (a number
   # for a further shot with the same time) and rest (what differs between versions). A pattern
