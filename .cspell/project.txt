@@ -22,6 +22,7 @@ gofumpt
 gomod
 govet
 größe
+healthcheck
 imagemeta
 immich
 immichtest
