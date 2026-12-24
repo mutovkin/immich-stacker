@@ -5,8 +5,8 @@
 ### Requirement: Commands for a service
 
 The system SHALL have the commands `serve` and `healthcheck`. `serve` SHALL take the settings of
-`run`, and `service.interval` and `service.timeout` as flags, environment variables or entries of
-the config file.
+`run`, and `service.interval`, `service.complete-interval` and `service.timeout` as flags,
+environment variables or entries of the config file.
 
 #### Scenario: Container
 

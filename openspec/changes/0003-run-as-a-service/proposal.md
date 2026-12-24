@@ -12,6 +12,8 @@ repeat a change that the owner has taken back.
 
 - A new command `serve` does the work of `run` again and again. The pause is the setting
   `service.interval`, one hour by default. Without `--apply` it only reports, as `run` does.
+- If neither Immich nor the photo folder has anything new, a run ends after two short questions. It
+  reads no photo and does not fetch the list of assets.
 - A new command `healthcheck` tells a container host whether the service works. The image has no
   shell, so the program has to answer itself.
 - The service does not make a stack again that an earlier run made and that is gone now, because

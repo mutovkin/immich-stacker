@@ -23,6 +23,32 @@ when it ends.
 - **WHEN** `service.interval` is less than one minute
 - **THEN** the command explains the problem and exits with code 2
 
+### Requirement: A run without news ends early
+
+If no asset in Immich and no file in the photo folder has changed since the last complete run, a run
+of the service SHALL end without reading a photo and without fetching the list of assets. The first
+run SHALL be complete, and so SHALL one after each `service.complete-interval`, a day by default.
+
+#### Scenario: Nothing new
+
+- **WHEN** a run is due, and nothing has changed since the last complete one
+- **THEN** it asks Immich once for changes, compares the sizes and dates of the files, and ends
+
+#### Scenario: New photo
+
+- **WHEN** Immich has imported one photo since the last complete run
+- **THEN** the run is complete, and reads only this photo
+
+#### Scenario: Rating changed in a sidecar
+
+- **WHEN** only a sidecar in the photo folder has changed
+- **THEN** the run is complete, and reads only this file
+
+#### Scenario: Last run failed
+
+- **WHEN** the last run failed before its end
+- **THEN** the next one is complete
+
 ### Requirement: The service is dry by default
 
 The system SHALL change stacks only if `serve` was started with `--apply`. It SHALL NOT accept this
