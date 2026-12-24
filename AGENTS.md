@@ -32,7 +32,8 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
 - `cmd/immich-stacker/testdata/` holds the expected results of whole runs. After a
   deliberate change, run `go test ./cmd/immich-stacker -update` and review the difference.
 - After a change of `queries.sql` or a new migration in `internal/adapters/postgres`, run
-  `task generate`. Never edit a migration that has been released.
+  `task generate`. Never edit a migration that has been released. Every new one needs a test that
+  upgrades a database filled by the version before it.
 - Write the test first. Prefer the standard library.
 - Pin GitHub Actions by commit SHA.
 - Run `task` before committing. Add unknown but correct words to `.cspell/project.txt`.

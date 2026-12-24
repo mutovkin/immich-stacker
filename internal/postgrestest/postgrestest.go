@@ -20,6 +20,12 @@ const serverVariable = "TEST_DATABASE_URL"
 // string. Without a server it skips the test, but fails it in CI.
 func Database(t *testing.T) string {
 	t.Helper()
+	return DatabaseWith(t, "")
+}
+
+// DatabaseWith is like Database, with options for the statement CREATE DATABASE.
+func DatabaseWith(t *testing.T, options string) string {
+	t.Helper()
 	server := os.Getenv(serverVariable)
 	if server == "" {
 		if os.Getenv("CI") != "" {
@@ -32,7 +38,7 @@ func Database(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	execute(t, server, "CREATE DATABASE "+name)
+	execute(t, server, "CREATE DATABASE "+name+" "+options)
 	t.Cleanup(func() { execute(t, server, "DROP DATABASE "+name+" WITH (FORCE)") })
 	return address
 }
