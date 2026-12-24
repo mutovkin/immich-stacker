@@ -33,6 +33,7 @@ jsontext
 Lightroom
 mapstructure
 Mountpoint
+Multishot
 mutovkin
 noctx
 noext
@@ -69,7 +70,6 @@ synctest
 Taskfile
 trimpath
 tsvg
-Übersicht
 unconvert
 undos
 unparam
@@ -77,3 +77,4 @@ webp
 xmpmeta
 zeroperl
 Zweites
+Übersicht

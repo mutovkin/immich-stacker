@@ -257,7 +257,9 @@ func restartsBracket(sequence []frame, offset float64) bool {
 
 // quick reports whether the pause between two frames is within the limit for single shots. It
 // lasts from the end of one exposure to the start of the next. If neither the drive nor the exact time is
-// known, two frames of the same second are close enough.
+// known, two frames of the same second are close enough. The stated exposure can be a little longer than
+// the real one, so the frames may seem to overlap. If they overlap by more than the limit, their
+// times are wrong and prove nothing.
 func (r Rules) quick(prev, next frame) bool {
 	from, to := prev.capture.Taken, next.capture.Taken
 	switch {
@@ -267,9 +269,13 @@ func (r Rules) quick(prev, next frame) bool {
 		return prev.taken.Truncate(time.Second).Equal(next.taken.Truncate(time.Second))
 	case !prev.capture.Exact || !next.capture.Exact || to.Before(from):
 		return false
+	case to.Equal(from):
+		// Some cameras write two files of one exposure, such as the high resolution mode of Panasonic.
+		// A clock that was never set gives every file the same full second, which proves nothing.
+		return from.Nanosecond() != 0
 	}
 	exposure := time.Duration(prev.exposure * float64(time.Second))
-	return to.Sub(from)-exposure <= r.QuickShotPause
+	return (to.Sub(from) - exposure).Abs() <= r.QuickShotPause
 }
 
 // near reports whether one of the clocks says that two frames were taken within this many

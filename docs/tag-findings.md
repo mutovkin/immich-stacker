@@ -152,6 +152,12 @@ The other five name an editing program there, such as `Bibble` or `Aperture`.
   the camera takes. A full buffer delayed one frame by 13 seconds.
 - Between single shots, 170 pauses were up to 500 ms long, and 599 were 500 ms to one second. Pressing
   the button again by hand starts at about 500 ms.
+- The time is the start of an exposure. In 1 of 291 pairs with a long exposure the next photo starts seconds
+  before the exposure ends, so a time can be wrong.
+- The high resolution mode of the G9 and G9M2 writes two files, 10368 x 7776 and 5184 x 3888 on the G9, with the
+  same time down to the millisecond. There were 59 pairs. The G9 sets `IFD0:Multishot` to 65536, the G9M2 has no such tag.
+- A clock that was never set gives every file the same time with `000` as fraction. `Panasonic:TimeSincePowerOn`
+  still tells how far such photos are apart.
 
 ## Immich
 

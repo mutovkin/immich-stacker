@@ -61,7 +61,9 @@ applies:
 - **Single shots.** They are joined only if the pause, from the end of one exposure to the start of
   the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
   apart show one moment, and shots that are seconds apart are different pictures. With 0 they are
-  never joined. The bursts of cameras that write no position follow the same rule.
+  never joined. If the times of two shots contradict each other, because the second one starts long
+  before the first exposure ends, they are not joined either. Two files with the same time are one
+  moment, such as the two of a high resolution mode, unless the clock of the camera stands still. The bursts of cameras that write no position follow the same rule.
 - **Nothing known.** Drones, phones and exports without these tags say nothing about the sequence. Frames
   with different exposures are grouped by time and exposure, as below, because they can be a bracket.
   Frames with the same exposure are single shots, for which the pause above counts. If the files do
