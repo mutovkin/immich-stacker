@@ -26,9 +26,6 @@ var (
 		"no assets in scope: check --path-prefix, --library-id and the permissions of the API key")
 )
 
-// actionUndo names a failed undo in reports.
-const actionUndo = "undo"
-
 // progressStep is the number of actions between two progress messages.
 const progressStep = 500
 
@@ -169,7 +166,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 // that cannot be written does. When the context ends, the change that has begun is completed,
 // because a stack may have been deleted and not yet replaced.
 func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []domain.Stack) (end result, err error) {
-	journal, err := s.Journals.Create()
+	journal, err := s.Journals.Create(false)
 	if err != nil {
 		return result{}, err
 	}
@@ -184,21 +181,17 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 		if ctx.Err() != nil {
 			break
 		}
-		entry := newEntry(action, existing)
-		begun := entry
-		begun.Begun = true
-		if err := journal.Write(begun); err != nil {
-			return end, err
-		}
-		if failure := s.carryOut(context.WithoutCancel(ctx), action, &entry); failure != nil {
-			end.failed++
-			entry.Error = failure.Error()
-			s.Report.failed(string(action.Verb), action.Cover.Name, failure)
-		} else {
+		failure := record(journal, newEntry(action, existing), func(entry *ports.Entry) error {
+			return checkedStacks{s.Stacks}.apply(context.WithoutCancel(ctx), entry)
+		})
+		if failure == nil {
 			end.done.add(string(action.Verb))
-		}
-		if err := journal.Write(entry); err != nil {
-			return end, err
+		} else {
+			end.failed++
+			s.Report.failed(string(action.Verb), action.Cover.Name, failure)
+			if errors.Is(failure, errJournal) {
+				return end, failure
+			}
 		}
 		if (i+1)%progressStep == 0 {
 			s.Report.progress(i+1, len(changes))
@@ -225,7 +218,7 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 	entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name}
 	if action.Verb == domain.VerbRecover {
 		entry.Stack = action.StackIDs[0]
-		entry.OldCover = existing[entry.Stack].Cover
+		entry.OldCover, entry.NewCover = existing[entry.Stack].Cover, action.Cover.ID
 		return entry
 	}
 	entry.Assets = action.OrderedIDs()
@@ -236,22 +229,4 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 		})
 	}
 	return entry
-}
-
-// carryOut makes one change and adds the new stack to the entry.
-func (s Service) carryOut(ctx context.Context, action domain.Action, entry *ports.Entry) error {
-	if action.Verb == domain.VerbRecover {
-		return s.Stacks.SetCover(ctx, entry.Stack, action.Cover.ID)
-	}
-	for _, old := range entry.Removed {
-		if err := s.Stacks.DeleteStack(ctx, old.ID); err != nil {
-			return err
-		}
-	}
-	id, err := s.Stacks.CreateStack(ctx, entry.Assets)
-	if err != nil {
-		return err
-	}
-	entry.Created = id
-	return nil
 }

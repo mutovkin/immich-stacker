@@ -41,6 +41,24 @@ func (l *library) Assets(context.Context, string) iter.Seq2[domain.Source, error
 
 func (l *library) Stacks(context.Context) ([]domain.Stack, error) { return l.stacks, nil }
 
+func (l *library) Stack(_ context.Context, id string) (domain.Stack, error) {
+	for _, stack := range l.stacks {
+		if stack.ID == id {
+			return stack, nil
+		}
+	}
+	return domain.Stack{}, ports.ErrNoStack
+}
+
+func (l *library) StackOf(_ context.Context, file string) (string, error) {
+	for _, stack := range l.stacks {
+		if slices.Contains(stack.Assets, file) {
+			return stack.ID, nil
+		}
+	}
+	return "", nil
+}
+
 func (l *library) change(format string, args ...any) error {
 	l.calls = append(l.calls, fmt.Sprintf(format, args...))
 	if len(l.calls) == l.failOn {
@@ -51,7 +69,10 @@ func (l *library) change(format string, args ...any) error {
 
 func (l *library) CreateStack(_ context.Context, ids []string) (string, error) {
 	err := l.change("create %s", strings.Join(ids, " "))
-	return fmt.Sprint("new", len(l.calls)), err
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprint("new", len(l.calls)), nil
 }
 
 func (l *library) SetCover(_ context.Context, stack, asset string) error {
@@ -69,7 +90,11 @@ type memory struct {
 	fail    bool
 }
 
-func (m *memory) Create() (ports.Journal, error) {
+func (m *memory) Journals() iter.Seq2[[]ports.Entry, error] {
+	return func(func([]ports.Entry, error) bool) {}
+}
+
+func (m *memory) Create(bool) (ports.Journal, error) {
 	if m.fail {
 		return nil, errBoom
 	}
@@ -197,8 +222,8 @@ func TestApply(t *testing.T) {
 		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Created: "new1"},
 		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Begun: true},
 		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Created: "new3"},
-		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", Begun: true},
-		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2"},
+		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jxl", Begun: true},
+		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jxl"},
 	}
 	if !reflect.DeepEqual(got.journal.entries, wantJournal) {
 		t.Errorf("journal = %+v, want %+v", got.journal.entries, wantJournal)

@@ -112,5 +112,5 @@ func TestLogOfUndo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantEvents(t, got, `{"changes":{"stack_removed":1},"failed":0,"level":"INFO","msg":"undo finished"}`)
+	wantEvents(t, got, `{"changes":{"stack_removed":1},"failed":0,"journal":"journal.jsonl","level":"INFO","msg":"undo finished"}`)
 }

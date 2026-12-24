@@ -1,9 +1,11 @@
 package journal
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -22,7 +24,7 @@ var entries = []ports.Entry{
 
 func TestWriteAndRead(t *testing.T) {
 	t.Parallel()
-	log, err := Dir(filepath.Join(t.TempDir(), "new", "folder")).Create()
+	log, err := Dir(filepath.Join(t.TempDir(), "new", "folder")).Create(false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,12 +46,12 @@ func TestCreateNeverReplacesAJournal(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) { // the clock stands still, so both names are equal
 		dir := Dir(t.TempDir())
-		first, err := dir.Create()
+		first, err := dir.Create(false)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer func() { _ = first.Close() }()
-		if _, err := dir.Create(); err == nil {
+		if _, err := dir.Create(false); err == nil {
 			t.Error("a second journal with the same name was created")
 		}
 	})
@@ -90,7 +92,7 @@ func TestReadErrors(t *testing.T) {
 func TestReadIncompleteLastLine(t *testing.T) {
 	t.Parallel()
 	file := filepath.Join(t.TempDir(), "cut.jsonl")
-	const line = `{"action":"create","created":"new1"}`
+	const line = `{"action":"create","created":"new1","begun":true}`
 	for length := range len(line) {
 		if err := os.WriteFile(file, []byte(line+"\n"+line[:length]), 0o600); err != nil {
 			t.Fatal(err)
@@ -105,5 +107,58 @@ func TestReadIncompleteLastLine(t *testing.T) {
 	}
 	if got, err := Read(file); err != nil || len(got) != 1 {
 		t.Errorf("complete line without an end: %+v, %v", got, err)
+	}
+}
+
+// Versions before 1.0 wrote no line before a change, so the change of a cut one would be forgotten.
+func TestReadIncompleteLastLineOfAnOlderJournal(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "cut.jsonl")
+	for text, wantError := range map[string]bool{
+		"{\"action\":\"create\"}\n{\"act":                                         true,
+		"{\"action\":\"create\",\"begun\":true}\n{\"action\":\"create\"}\n{\"act": false,
+		"{\"act": false, // nothing was changed yet
+	} {
+		if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Read(file); (err != nil) != wantError {
+			t.Errorf("%q: error = %v, want one: %t", text, err, wantError)
+		}
+	}
+}
+
+func TestJournals(t *testing.T) {
+	t.Parallel()
+	dir := Dir(filepath.Join(t.TempDir(), "journals"))
+	for _, err := range dir.Journals() {
+		t.Errorf("a missing folder gave a journal, %v", err)
+	}
+	log, err := dir.Create(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(log.Write(entries[0]), log.Close()); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(log.Name(), "-undo.jsonl") {
+		t.Errorf("name = %s", log.Name())
+	}
+	for name, text := range map[string]string{"0.jsonl": "damaged\n", "1.jsonl": "{\"cover\":\"first\"}\n", "notes.txt": "x"} {
+		if err := os.WriteFile(filepath.Join(string(dir), name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var covers []string
+	failures := 0
+	for list, err := range dir.Journals() {
+		if err != nil {
+			failures++
+			continue
+		}
+		covers = append(covers, list[0].Cover)
+	}
+	if want := []string{"first", entries[0].Cover}; failures != 1 || !slices.Equal(covers, want) {
+		t.Errorf("journals = %q and %d failures, want %q and 1", covers, failures, want)
 	}
 }
