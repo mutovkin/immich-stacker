@@ -71,6 +71,7 @@ func TestTaggedLibrary(t *testing.T) {
 		{"with database", "", true},
 		{"with panoramas", "grouping: {panoramas: true}\n", true},
 		{"with panoramas found by their pictures", "grouping: {find-panoramas: true}\n", true},
+		{"with albums", "albums: {edited: Edited, hdr: HDR, panoramas: Panoramas}\ngrouping: {panoramas: true, find-panoramas: true}\n", true},
 		{"without ratings", "cover: {rating: false, skip-rejected: false}\n", true},
 	} {
 		args := append([]string{"run"}, immich...)
@@ -86,6 +87,7 @@ func TestTaggedLibrary(t *testing.T) {
 	}
 	for name, content := range map[string]string{
 		"without a database": "grouping: {find-panoramas: true}\n",
+		"in an album":        "albums: {panoramas: Panoramas}\n",
 		"without tags":       "grouping: {find-panoramas: true, camera-tags: false}\ndatabase: {url: \"" + url + "\"}\n",
 	} {
 		file := t.TempDir() + "/config.yaml"

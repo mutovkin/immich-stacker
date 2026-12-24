@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -131,8 +132,11 @@ func (p *program) runCommand() *cobra.Command {
 				Apply:      apply,
 				FixCovers:  fixCovers,
 				Restack:    app.Restack(restack),
+				Albums:     albumNames(s.Albums),
 			}
 			switch g := s.Grouping; {
+			case s.Albums.HDR+s.Albums.Panoramas != "" && s.Database.URL == "": // names alone would miss many
+				return fmt.Errorf("%w: albums.hdr and albums.panoramas: %w", errUsage, s.NeedDatabase())
 			case g.FindPanoramas && s.Database.URL == "":
 				return fmt.Errorf("%w: grouping.find-panoramas: %w", errUsage, s.NeedDatabase())
 			case g.FindPanoramas && !g.CameraTags:
@@ -254,6 +258,15 @@ func coverRules(c config.Cover) domain.CoverRules {
 	}
 }
 
+// albumNames returns the names of the albums that are wanted.
+func albumNames(a config.Albums) map[domain.Topic]string {
+	names := map[domain.Topic]string{
+		domain.TopicEdited: a.Edited, domain.TopicHDR: a.HDR, domain.TopicPanoramas: a.Panoramas,
+	}
+	maps.DeleteFunc(names, func(_ domain.Topic, name string) bool { return name == "" })
+	return names
+}
+
 // sweeps returns the limits for panoramas found by their pictures. Without positions, none is searched.
 func sweeps(g config.Grouping) domain.Sweeps {
 	if !g.FindPanoramas {
@@ -371,6 +384,7 @@ func connect(s config.Settings, report app.Reporter) (app.Service, error) {
 	return app.Service{
 		Assets:   client,
 		Stacks:   client,
+		Albums:   client,
 		Journals: journal.Dir(s.JournalDir),
 		Report:   report,
 	}, nil

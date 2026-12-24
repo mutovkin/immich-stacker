@@ -29,6 +29,7 @@ const (
 var (
 	_ ports.AssetSource = (*Client)(nil)
 	_ ports.StackStore  = (*Client)(nil)
+	_ ports.AlbumStore  = (*Client)(nil)
 )
 
 // Client sends requests to one Immich server.
@@ -189,12 +190,18 @@ func plainText(value jsontext.Value) string {
 
 // Assets implements ports.AssetSource. It skips trashed and offline assets.
 func (c *Client) Assets(ctx context.Context, libraryID string) iter.Seq2[domain.Source, error] {
+	query := map[string]any{"withExif": true}
+	if libraryID != "" {
+		query["libraryId"] = libraryID
+	}
+	return c.search(ctx, query)
+}
+
+// search yields the active images that match the query.
+func (c *Client) search(ctx context.Context, query map[string]any) iter.Seq2[domain.Source, error] {
 	const route = "POST /search/metadata"
 	return func(yield func(domain.Source, error) bool) {
-		query := map[string]any{"size": pageSize, "withExif": true, "withStacked": true, "type": "IMAGE"}
-		if libraryID != "" {
-			query["libraryId"] = libraryID
-		}
+		query["size"], query["withStacked"], query["type"] = pageSize, true, "IMAGE"
 		for page := 1; page > 0; {
 			query["page"] = page
 			var reply struct {

@@ -28,7 +28,7 @@ var (
 	ErrLocked = errors.New("another run is in progress")
 )
 
-// StackStore reads and changes stacks. It is the only way the application changes a library.
+// StackStore reads and changes stacks. Only this and AlbumStore change a library.
 type StackStore interface {
 	Stacks(ctx context.Context) ([]domain.Stack, error)
 	// Stack returns the present state of a stack, or ErrNoStack.
@@ -42,6 +42,24 @@ type StackStore interface {
 	CreateStack(ctx context.Context, assetIDs []string) (string, error)
 	SetCover(ctx context.Context, stackID, assetID string) error
 	DeleteStack(ctx context.Context, stackID string) error
+}
+
+// Album is an album of the owner.
+type Album struct{ ID, Name string }
+
+// AlbumStore reads and changes albums. The two methods that change one return the assets for which that was
+// done. If this was not possible for some, they also return ErrRefused. After any other error, nobody knows.
+type AlbumStore interface {
+	// Albums returns those that belong to the owner of the API key.
+	Albums(ctx context.Context) ([]Album, error)
+	// AlbumPhotos returns the IDs of the active images in an album.
+	AlbumPhotos(ctx context.Context, albumID string) ([]string, error)
+	// CreateAlbum returns the ID of a new and empty album.
+	CreateAlbum(ctx context.Context, name string) (string, error)
+	// AddToAlbum leaves out the assets that the album has already.
+	AddToAlbum(ctx context.Context, albumID string, assetIDs []string) (added []string, err error)
+	// RemoveFromAlbum leaves out the assets that are not in the album.
+	RemoveFromAlbum(ctx context.Context, albumID string, assetIDs []string) (removed []string, err error)
 }
 
 // Entry records one attempted action with everything needed to reverse it.
@@ -59,8 +77,13 @@ type Entry struct {
 	// Panorama means that the stack is a panorama that was found by its pictures.
 	Panorama bool   `json:"panorama,omitzero"`
 	Replaces string `json:"replaces,omitempty"` // removed stack that an undo created again under another ID
-	Error    string `json:"error,omitempty"`
-	// Unknown means that the change of a cover or the new stack failed, but may have been made.
+	// Album is the ID of the album that was changed. Then Cover is its name in the settings.
+	Album string   `json:"album,omitempty"`
+	Topic string   `json:"topic,omitempty"`     // what the album is for
+	Added []string `json:"added,omitempty"`     // photos that the album got
+	Taken []string `json:"taken_out,omitempty"` // photos that it lost
+	Error string   `json:"error,omitempty"`
+	// Unknown means that the change of a cover or an album, or the new stack, failed but may have been made.
 	Unknown bool `json:"unknown,omitzero"`
 	// Begun marks a line that was written before the change. The next line holds the outcome, so this
 	// one counts only if it is the last. Then the program ended in between.
@@ -76,6 +99,9 @@ type RemovedStack struct {
 
 // ActionUndo is the action of the entries that an undo writes. They can be undone too.
 const ActionUndo = "undo"
+
+// ActionAlbum is the action of the entries for albums.
+const ActionAlbum = "album"
 
 // JournalStore keeps journals.
 type JournalStore interface {

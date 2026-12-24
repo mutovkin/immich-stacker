@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
@@ -28,6 +29,8 @@ type undo struct {
 
 	history *history
 	old     []ports.RemovedStack // all stacks that the run removed; a restack does that in a change of its own
+	store   ports.AlbumStore
+	albums  func() (map[string]albumUndo, error) // those that still exist, by their ID
 	photos  *photoCount
 	done    *tally
 	record  func(entry ports.Entry, work func(*ports.Entry) error) error
@@ -76,6 +79,8 @@ func (s Service) Undo(ctx context.Context, entries []ports.Entry) (err error) {
 		checkedStacks: newCheckedStacks(s.Stacks, stacks),
 		photos:        &photoCount{},
 		history:       s.readHistory(),
+		store:         s.Albums,
+		albums:        sync.OnceValues(func() (map[string]albumUndo, error) { return s.albumsToUndo(ctx) }),
 		done:          &end.done,
 	}
 	for _, entry := range entries {
@@ -125,7 +130,10 @@ func (s Service) Undo(ctx context.Context, entries []ports.Entry) (err error) {
 }
 
 func (u undo) reverse(ctx context.Context, entry ports.Entry) error {
-	if entry.Stack != "" {
+	switch {
+	case entry.Topic != "":
+		return u.restoreAlbum(ctx, entry)
+	case entry.Stack != "":
 		return u.restoreCover(ctx, entry)
 	}
 	err := u.removeCreated(ctx, entry)

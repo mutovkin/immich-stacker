@@ -1,0 +1,60 @@
+=== dry run
+assets in scope      178
+intended stacks      45  covering 171 assets; 6 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 create: 41, ok: 1, cover-differs: 1, conflict: 1, regroup: 1
+unmatched file names 1 (left alone)
+shots in >1 album    1 (reported, not merged)
+  [cover-differs] stack other-cover keeps its cover; this tool would pick 20210906-084100-P1004100-a.jxl
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+album Edited photos  new, 11 to add, 0 to take out
+
+dry run: nothing changed. Re-run with --apply to make these changes.
+--- errors
+--- exit code 0
+=== apply
+assets in scope      178
+intended stacks      45  covering 171 assets; 6 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 create: 41, ok: 1, cover-differs: 1, conflict: 1, regroup: 1
+unmatched file names 1 (left alone)
+shots in >1 album    1 (reported, not merged)
+  [cover-differs] stack other-cover keeps its cover; this tool would pick 20210906-084100-P1004100-a.jxl
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+album Edited photos  new, 11 to add, 0 to take out
+
+applied: create: 41, regroup: 1, album created: 1, added to albums: 11; 0 failed
+journal: JOURNAL   (undo with: immich-stacker undo JOURNAL)
+--- errors
+--- exit code 0
+=== albums
+Edited photos: ["2021/2021-09-06 - Größe/20210906-084000-P1004000-a.jxl" "2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-DxO_DeepPRIME_final.jxl" "2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-DxO_DeepPRIME_final.jxl"]
+=== end of the journal
+{"action":"album","begun":true,"cover":"Edited photos","topic":"edited"}
+{"action":"album","album":"album-43","cover":"Edited photos","topic":"edited"}
+{"action":"album","added":["2021/2021-09-06 - Größe/20210906-084000-P1004000-a.jxl","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-DxO_DeepPRIME_final.jxl"],"album":"album-43","begun":true,"cover":"Edited photos","topic":"edited"}
+{"action":"album","added":["2021/2021-09-06 - Größe/20210906-084000-P1004000-a.jxl","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080400-P1000400-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080700-P1000700-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081000-P1001000-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081300-P1001300-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081600-P1001600-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-081900-P1001900-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082200-P1002200-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082500-P1002500-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-082800-P1002800-DxO_DeepPRIME_final.jxl"],"album":"album-43","cover":"Edited photos","topic":"edited"}
+=== second apply
+assets in scope      178
+intended stacks      45  covering 171 assets; 6 singles
+stack sizes          2: 5, 3: 14, 4: 13, 5: 11, 6: 2
+cover by kind        final export: 10, merged DNG: 10, DxO DNG: 11, camera RAW: 11, export: 3
+plan                 ok: 43, cover-differs: 1, conflict: 1
+unmatched file names 1 (left alone)
+shots in >1 album    1 (reported, not merged)
+  [cover-differs] stack other-cover keeps its cover; this tool would pick 20210906-084100-P1004100-a.jxl
+  [conflict] existing stack(s) mixed mix in other files; left alone: 20210906-084200-P1004200-a.jxl
+album Edited photos  0 to add, 0 to take out
+
+applied: nothing to do
+--- errors
+--- exit code 0
+=== undo
+undo: taken out of albums: 11, stack removed: 42, stack restored: 2; 0 failed
+journal: JOURNAL
+--- errors
+--- exit code 0
+=== albums after the undo
+Edited photos: []

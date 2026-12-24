@@ -63,6 +63,14 @@ cover:
   prefer: newest # for several exports of one shot: newest, or format for the order below
   formats: [jxl, jpg, heic, tif, png] # best first
 
+albums:
+  # Names of albums that a run fills with the covers of stacks. Empty: none. The run creates an album
+  # if you have none of that name. It takes out only photos that it added itself, and does not add a
+  # photo again that you took out.
+  edited: "" # JXL and JPEG exports of RAW files and DNGs
+  hdr: "" # merged HDR photos; needs a database
+  panoramas: "" # merged panoramas, and those that find-panoramas finds; needs a database
+
 output:
   log-format: text # text for a report, json for one log event per line
   show: 8 # number of stacks to print

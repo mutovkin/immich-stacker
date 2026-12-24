@@ -16,14 +16,19 @@ type tally struct {
 	counts map[string]int
 }
 
-func (t *tally) add(name string) {
+func (t *tally) add(name string) { t.addN(name, 1) }
+
+func (t *tally) addN(name string, n int) {
+	if n == 0 {
+		return
+	}
 	if t.counts == nil {
 		t.counts = map[string]int{}
 	}
 	if t.counts[name] == 0 {
 		t.names = append(t.names, name)
 	}
-	t.counts[name]++
+	t.counts[name] += n
 }
 
 // or returns the counts as text, or the given text if nothing was counted.
@@ -101,7 +106,28 @@ func report(p plan) string {
 	if n := p.replaceable(RestackAll); n > p.replaceable(RestackOwn) {
 		fmt.Fprintf(&b, "--restack=all would replace %d stack(s), also those that are not from this tool or were changed since\n", n)
 	}
+	for _, album := range p.albums {
+		writeAlbum(&b, album, show)
+	}
 	return b.String()
+}
+
+func writeAlbum(b *strings.Builder, album albumPlan, show int) {
+	state := ""
+	if album.isNew() {
+		state = "new, "
+	}
+	fmt.Fprintf(b, "album %-14s %s%d to add, %d to take out", album.name, state, len(album.add), len(album.take))
+	if album.kept > 0 {
+		fmt.Fprintf(b, " (%d not added again, because somebody took them out)", album.kept)
+	}
+	b.WriteString("\n")
+	for _, photo := range album.add[:min(show, len(album.add))] {
+		fmt.Fprintf(b, "    + %s\n", photo.Path)
+	}
+	for _, photo := range album.take[:min(show, len(album.take))] {
+		fmt.Fprintf(b, "    - %s\n", photo.Path)
+	}
 }
 
 func writeRestack(b *strings.Builder, unit domain.Restack) {

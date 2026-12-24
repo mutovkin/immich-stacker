@@ -54,6 +54,7 @@ type Settings struct {
 	Scan       Scan     `mapstructure:"scan"`
 	Grouping   Grouping `mapstructure:"grouping"`
 	Cover      Cover    `mapstructure:"cover"`
+	Albums     Albums   `mapstructure:"albums"`
 	Output     Output   `mapstructure:"output"`
 	JournalDir string   `mapstructure:"journal-dir"`
 }
@@ -113,6 +114,13 @@ const (
 	PreferFormat = "format"
 )
 
+// Albums holds the names of the albums to fill. An empty one means none.
+type Albums struct {
+	Edited    string `mapstructure:"edited"`
+	HDR       string `mapstructure:"hdr"`
+	Panoramas string `mapstructure:"panoramas"`
+}
+
 // Output says what is printed.
 type Output struct {
 	LogFormat string `mapstructure:"log-format"`
@@ -146,6 +154,9 @@ var defaults = map[string]any{
 	"cover.skip-rejected":         true,
 	"cover.prefer":                PreferNewest,
 	"cover.formats":               domain.ExportFormats,
+	"albums.edited":               "",
+	"albums.hdr":                  "",
+	"albums.panoramas":            "",
 	"output.log-format":           FormatText,
 	"output.show":                 8,
 	"journal-dir":                 "~/.local/state/immich-stack",
@@ -485,7 +496,23 @@ func (s Settings) check() error {
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:
 		return fmt.Errorf("output.log-format must be %s or %s", FormatText, FormatJSON)
 	}
-	return s.Grouping.checkSweeps()
+	return errors.Join(s.Grouping.checkSweeps(), s.Albums.check())
+}
+
+// check refuses names that Immich or a reader could mix up.
+func (a Albums) check() error {
+	used := map[string]bool{}
+	for _, name := range []string{a.Edited, a.HDR, a.Panoramas} {
+		switch {
+		case name == "":
+		case strings.TrimSpace(name) != name:
+			return fmt.Errorf("albums: the name %q must not begin or end with a space", name)
+		case used[name]:
+			return fmt.Errorf("albums: %q must not be the name of two of them", name)
+		}
+		used[name] = true
+	}
+	return nil
 }
 
 // checkSweeps checks the limits for panoramas that are found by their pictures. A text such as nan is a

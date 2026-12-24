@@ -206,6 +206,45 @@ func restackScenario(t *testing.T) string {
 	return regexp.MustCompile(`[^ ]*/2[-0-9a-z]*\.jsonl`).ReplaceAllString(b.String(), "JOURNAL")
 }
 
+// albumScenario fills an album, changes nothing in a second run and undoes the first one.
+func albumScenario(t *testing.T) string {
+	t.Helper()
+	server := immichtest.New(immichtest.Library())
+	web := httptest.NewServer(server)
+	defer web.Close()
+	t.Setenv("IMMICH_STACKER_ALBUMS_EDITED", "Edited photos")
+	journals := t.TempDir()
+	access := []string{"--url", web.URL, "--key-file", keyFile(t, immichtest.Key)}
+	options := append([]string{"run", "--library-id", "photos", "--show", "0", "--journal-dir", journals}, access...)
+
+	var b strings.Builder
+	section := func(name, text string) { fmt.Fprintf(&b, "=== %s\n%s", name, text) }
+	section("dry run", output(t, options...))
+	if n := len(server.Changes()); n != 0 {
+		t.Fatalf("a dry run sent %d changing requests", n)
+	}
+	section("apply", output(t, append(slices.Clone(options), "--apply")...))
+	list := func() string {
+		var lines strings.Builder
+		for _, album := range server.Albums() {
+			fmt.Fprintf(&lines, "%s: %q\n", album.Name, album.Assets)
+		}
+		return lines.String()
+	}
+	section("albums", list())
+	journal := globbed(t, filepath.Join(journals, "*.jsonl"))[0]
+	lines := strings.SplitAfter(readJournal(t, journal), "\n")
+	section("end of the journal", strings.Join(lines[len(lines)-5:], ""))
+	section("second apply", output(t, append(slices.Clone(options), "--apply")...))
+	section("undo", output(t, append([]string{"undo", journal}, access...)...))
+	section("albums after the undo", list())
+	return regexp.MustCompile(`[^ ]*/2[-0-9a-z]*\.jsonl`).ReplaceAllString(b.String(), "JOURNAL")
+}
+
+func TestAlbumScenario(t *testing.T) {
+	wantStored(t, "albums", albumScenario(t))
+}
+
 func globbed(t *testing.T, pattern string) []string {
 	t.Helper()
 	files, err := filepath.Glob(pattern)
