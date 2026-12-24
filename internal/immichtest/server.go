@@ -79,6 +79,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.list(w)
 		return
 	}
+	if r.Method == http.MethodGet {
+		s.get(w, strings.TrimPrefix(route, "GET "))
+		return
+	}
 	s.changes = append(s.changes, strings.TrimSpace(route+" "+compact(body)))
 	if s.fail[len(s.changes)] {
 		reject(w, http.StatusInternalServerError, "simulated failure")
@@ -153,13 +157,40 @@ func (s *Server) search(w http.ResponseWriter, body []byte) {
 func (s *Server) list(w http.ResponseWriter) {
 	stacks := make([]map[string]any, 0, len(s.stacks))
 	for _, stack := range s.stacks {
-		members := make([]map[string]any, 0, len(stack.Assets))
-		for _, id := range stack.Assets {
-			members = append(members, map[string]any{"id": id})
-		}
-		stacks = append(stacks, map[string]any{"id": stack.ID, "primaryAssetId": stack.Cover, "assets": members})
+		stacks = append(stacks, stack.json())
 	}
 	reply(w, http.StatusOK, stacks)
+}
+
+func (s Stack) json() map[string]any {
+	members := make([]map[string]any, 0, len(s.Assets))
+	for _, id := range s.Assets {
+		members = append(members, map[string]any{"id": id})
+	}
+	return map[string]any{"id": s.ID, "primaryAssetId": s.Cover, "assets": members}
+}
+
+// get answers with one stack or one asset.
+func (s *Server) get(w http.ResponseWriter, route string) {
+	if id, ok := strings.CutPrefix(route, "/stacks/"); ok {
+		for _, stack := range s.stacks {
+			if stack.ID == id {
+				reply(w, http.StatusOK, stack.json())
+				return
+			}
+		}
+	}
+	if id, ok := strings.CutPrefix(route, "/assets/"); ok {
+		asset := map[string]any{"id": id, "stack": nil}
+		for _, stack := range s.stacks {
+			if slices.Contains(stack.Assets, id) {
+				asset["stack"] = map[string]any{"id": stack.ID, "primaryAssetId": stack.Cover}
+			}
+		}
+		reply(w, http.StatusOK, asset)
+		return
+	}
+	reject(w, http.StatusBadRequest, "not found")
 }
 
 func (s *Server) create(w http.ResponseWriter, body []byte) {
@@ -170,18 +201,26 @@ func (s *Server) create(w http.ResponseWriter, body []byte) {
 		reject(w, http.StatusBadRequest, "a stack needs two assets")
 		return
 	}
-	for _, stack := range s.stacks {
-		for _, id := range request.AssetIDs {
-			if slices.Contains(stack.Assets, id) {
-				reject(w, http.StatusBadRequest, "asset is already in a stack")
-				return
-			}
-		}
-	}
 	s.created++
 	stack := Stack{ID: fmt.Sprintf("created-%d", s.created), Cover: request.AssetIDs[0], Assets: request.AssetIDs}
-	s.stacks = append(s.stacks, stack)
+	s.stacks = Join(s.stacks, stack)
 	reply(w, http.StatusCreated, map[string]any{"id": stack.ID, "primaryAssetId": stack.Cover})
+}
+
+// Join adds a stack to others like Immich. The new stack takes its files out of the others. It also gets
+// the rest of a stack whose cover it takes.
+func Join(stacks []Stack, added Stack) []Stack {
+	added.Assets = slices.Clone(added.Assets)
+	var list []Stack
+	for _, old := range stacks {
+		rest := slices.DeleteFunc(slices.Clone(old.Assets), func(id string) bool { return slices.Contains(added.Assets, id) })
+		if slices.Contains(added.Assets, old.Cover) {
+			added.Assets = append(added.Assets, rest...)
+			continue
+		}
+		list = append(list, Stack{ID: old.ID, Cover: old.Cover, Assets: rest})
+	}
+	return append(list, added)
 }
 
 func (s *Server) setCover(w http.ResponseWriter, id string, body []byte) {

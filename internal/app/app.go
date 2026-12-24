@@ -26,9 +26,6 @@ var (
 		"no assets in scope: check --path-prefix, --library-id and the permissions of the API key")
 )
 
-// actionUndo names a failed undo in reports.
-const actionUndo = "undo"
-
 // progressStep is the number of actions between two progress messages.
 const progressStep = 500
 
@@ -68,11 +65,24 @@ func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
 	}
 	all := map[string]jsontext.Value{}
 	for _, name := range names {
-		for _, extension := range []string{".xmp", ".XMP"} {
-			maps.Copy(all, t[name+extension])
-		}
+		maps.Copy(all, t[sidecarKey(name)])
 	}
 	return all
+}
+
+// sidecarKey is the same for all ways to write the name of a sidecar, as in A.RW2.xmp and a.rw2.XMP. A
+// real path has no such prefix.
+func sidecarKey(photo string) string { return "sidecar/" + strings.ToLower(photo) }
+
+// indexSidecars adds the sidecars under their key. If two differ only by letter case, the first one in
+// the order of the paths counts.
+func (t tagsByPath) indexSidecars() {
+	for _, file := range slices.Sorted(maps.Keys(t)) {
+		photo, isSidecar := strings.CutSuffix(strings.ToLower(file), ".xmp")
+		if _, exists := t[sidecarKey(photo)]; isSidecar && !exists {
+			t[sidecarKey(photo)] = t[file]
+		}
+	}
 }
 
 // Run plans the stacks and reports the plan. It changes the library only with Apply. With a
@@ -95,6 +105,7 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	for _, file := range unread {
 		delete(tags, file) // from before the file changed
 	}
+	tagsByPath(tags).indexSidecars()
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}
@@ -169,7 +180,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 // that cannot be written does. When the context ends, the change that has begun is completed,
 // because a stack may have been deleted and not yet replaced.
 func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []domain.Stack) (end result, err error) {
-	journal, err := s.Journals.Create()
+	journal, err := s.Journals.Create(false)
 	if err != nil {
 		return result{}, err
 	}
@@ -179,26 +190,23 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 	for _, stack := range stacks {
 		existing[stack.ID] = stack
 	}
+	checked := newCheckedStacks(s.Stacks, stacks)
 	end = result{ending: endApplied, journal: journal.Name()}
 	for i, action := range changes {
 		if ctx.Err() != nil {
 			break
 		}
-		entry := newEntry(action, existing)
-		begun := entry
-		begun.Begun = true
-		if err := journal.Write(begun); err != nil {
-			return end, err
-		}
-		if failure := s.carryOut(context.WithoutCancel(ctx), action, &entry); failure != nil {
-			end.failed++
-			entry.Error = failure.Error()
-			s.Report.failed(string(action.Verb), action.Cover.Name, failure)
-		} else {
+		failure := record(journal, newEntry(action, existing), func(entry *ports.Entry) error {
+			return checked.apply(context.WithoutCancel(ctx), entry)
+		})
+		if failure == nil {
 			end.done.add(string(action.Verb))
-		}
-		if err := journal.Write(entry); err != nil {
-			return end, err
+		} else {
+			end.failed++
+			s.Report.failed(string(action.Verb), action.Cover.Name, failure)
+			if errors.Is(failure, errJournal) {
+				return end, failure
+			}
 		}
 		if (i+1)%progressStep == 0 {
 			s.Report.progress(i+1, len(changes))
@@ -225,7 +233,7 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 	entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name}
 	if action.Verb == domain.VerbRecover {
 		entry.Stack = action.StackIDs[0]
-		entry.OldCover = existing[entry.Stack].Cover
+		entry.OldCover, entry.NewCover = existing[entry.Stack].Cover, action.Cover.ID
 		return entry
 	}
 	entry.Assets = action.OrderedIDs()
@@ -236,22 +244,4 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 		})
 	}
 	return entry
-}
-
-// carryOut makes one change and adds the new stack to the entry.
-func (s Service) carryOut(ctx context.Context, action domain.Action, entry *ports.Entry) error {
-	if action.Verb == domain.VerbRecover {
-		return s.Stacks.SetCover(ctx, entry.Stack, action.Cover.ID)
-	}
-	for _, old := range entry.Removed {
-		if err := s.Stacks.DeleteStack(ctx, old.ID); err != nil {
-			return err
-		}
-	}
-	id, err := s.Stacks.CreateStack(ctx, entry.Assets)
-	if err != nil {
-		return err
-	}
-	entry.Created = id
-	return nil
 }

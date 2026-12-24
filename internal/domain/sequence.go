@@ -54,6 +54,11 @@ func (r Rules) sequences(streams map[stream][]frame, joined joins) {
 				cmp.Compare(len(a.key.shot.Copy), len(b.key.shot.Copy)), cmp.Compare(a.key.shot.Copy, b.key.shot.Copy),
 			)
 		})
+		// A version with a number in its name is a shot of its own with the tags of the first one. The
+		// shortest name is the original. Later, the camera can use the same number for another picture.
+		frames = slices.CompactFunc(slices.Clone(frames), func(a, b frame) bool {
+			return a.number > 0 && a.number == b.number && a.taken.Sub(b.taken).Abs() < time.Minute
+		})
 		start := 0
 		for i := 1; i < len(frames); i++ {
 			if r.continues(frames[start:i], frames[i]) {

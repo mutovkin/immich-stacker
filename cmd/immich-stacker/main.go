@@ -161,6 +161,8 @@ func (p *program) undoCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Its own journal belongs beside this one, so that an undo of an earlier run finds it.
+			service.Journals = journal.Dir(filepath.Dir(name))
 			return service.Undo(ctx, entries)
 		})
 	}

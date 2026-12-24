@@ -70,6 +70,7 @@ type Capture struct {
 	SourceName string    // name of the file that this one was made from
 	DxO        bool      // made by a DxO program
 	PureRAW    int       // version of DxO PureRAW, zero for other programs
+	Edited     bool      // written by an editing program, not by a camera
 	Rating     int       // stars, zero if there are none
 	Rejected   bool
 }
@@ -87,6 +88,7 @@ func NewCapture(tags, sidecar map[string]jsontext.Value) *Capture {
 	}
 	c.Taken, c.Exact = captureTime(text(tags[tagTaken]), text(tags[tagSubSecond]))
 	c.DxO, c.PureRAW = dxo(text(tags[tagSoftware]))
+	c.Edited = editorPattern.MatchString(text(tags[tagSoftware]))
 	c.Rating, c.Rejected = rating(tags, sidecar)
 	burst, position := number(tags[tagBurstMode]), counted(tags[tagPosition])
 	offset := number(tags[tagBracketOffset])
@@ -103,6 +105,12 @@ func NewCapture(tags, sidecar map[string]jsontext.Value) *Capture {
 	}
 	return c
 }
+
+// editorPattern finds the names of editing programs in the software tag. Cameras and phones write the
+// version of their firmware there.
+var editorPattern = regexp.MustCompile(`(?i)\b(?:adobe|lightroom|photoshop|camera raw|dxo|capture one|aperture|bibble|corel|` +
+	`aftershot|luminar|skylum|aurora hdr|topaz|gigapixel|on1|darktable|rawtherapee|gimp|affinity|pixelmator|photomatix|` +
+	`acdsee|exposure x|nik collection|perfectly clear|imagemagick|picasa|snapseed)\b`)
 
 var dxoPattern = regexp.MustCompile(`(?i)^DxO (PureRAW)?(?: (\d+))?`)
 

@@ -41,6 +41,24 @@ func (l *library) Assets(context.Context, string) iter.Seq2[domain.Source, error
 
 func (l *library) Stacks(context.Context) ([]domain.Stack, error) { return l.stacks, nil }
 
+func (l *library) Stack(_ context.Context, id string) (domain.Stack, error) {
+	for _, stack := range l.stacks {
+		if stack.ID == id {
+			return stack, nil
+		}
+	}
+	return domain.Stack{}, ports.ErrNoStack
+}
+
+func (l *library) StackOf(_ context.Context, file string) (string, error) {
+	for _, stack := range l.stacks {
+		if slices.Contains(stack.Assets, file) {
+			return stack.ID, nil
+		}
+	}
+	return "", nil
+}
+
 func (l *library) change(format string, args ...any) error {
 	l.calls = append(l.calls, fmt.Sprintf(format, args...))
 	if len(l.calls) == l.failOn {
@@ -51,7 +69,10 @@ func (l *library) change(format string, args ...any) error {
 
 func (l *library) CreateStack(_ context.Context, ids []string) (string, error) {
 	err := l.change("create %s", strings.Join(ids, " "))
-	return fmt.Sprint("new", len(l.calls)), err
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprint("new", len(l.calls)), nil
 }
 
 func (l *library) SetCover(_ context.Context, stack, asset string) error {
@@ -69,7 +90,11 @@ type memory struct {
 	fail    bool
 }
 
-func (m *memory) Create() (ports.Journal, error) {
+func (m *memory) Journals() iter.Seq2[[]ports.Entry, error] {
+	return func(func([]ports.Entry, error) bool) {}
+}
+
+func (m *memory) Create(bool) (ports.Journal, error) {
 	if m.fail {
 		return nil, errBoom
 	}
@@ -99,13 +124,13 @@ const (
 func sample() *library {
 	return &library{
 		sources: []domain.Source{
-			source(shotA + ".rw2"), source(shotA + ".jxl"),
-			source(shotB + ".rw2"), source(shotB + ".jxl"), source(shotB + "-DxO.dng"),
-			source(shotC + ".rw2"), source(shotC + ".jxl"),
+			source(shotA + ".rw2"), source(shotA + ".jpg"),
+			source(shotB + ".rw2"), source(shotB + ".jpg"), source(shotB + "-DxO.dng"),
+			source(shotC + ".rw2"), source(shotC + ".jpg"),
 		},
 		stacks: []domain.Stack{
-			{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".rw2", shotB + ".jxl"}},
-			{ID: "c", Cover: shotC + ".rw2", Assets: []string{shotC + ".rw2", shotC + ".jxl"}},
+			{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".rw2", shotB + ".jpg"}},
+			{ID: "c", Cover: shotC + ".rw2", Assets: []string{shotC + ".rw2", shotC + ".jpg"}},
 		},
 	}
 }
@@ -158,13 +183,13 @@ shots in >1 album    1 (reported, not merged)
     20210906-130000-P1000200: 2021/A, 2021/B
   [regroup] 3 files, cover: 20210906-120500-P1000050-DxO.dng
       * EV   ?    DxO DNG       20210906-120500-P1000050-DxO.dng
-        EV   ?    camera JPEG   20210906-120500-P1000050.jxl
+        EV   ?    camera JPEG   20210906-120500-P1000050.jpg
         EV   ?    camera RAW    20210906-120500-P1000050.rw2
-  [conflict] 2 files, cover: 20210906-120000-P1000001.jxl
-      * EV   ?    camera JPEG   20210906-120000-P1000001.jxl
+  [conflict] 2 files, cover: 20210906-120000-P1000001.jpg
+      * EV   ?    camera JPEG   20210906-120000-P1000001.jpg
         EV  6.64  camera RAW    20210906-120000-P1000001.rw2
-  [conflict] existing stack(s) a mix in other files; left alone: 20210906-120000-P1000001.jxl
-  [cover-differs] stack c keeps its cover; this tool would pick 20210906-121000-P1000090.jxl
+  [conflict] existing stack(s) a mix in other files; left alone: 20210906-120000-P1000001.jpg
+  [cover-differs] stack c keeps its cover; this tool would pick 20210906-121000-P1000090.jpg
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 `
@@ -182,23 +207,23 @@ func TestApply(t *testing.T) {
 		t.Fatal(got.err)
 	}
 	want := []string{
-		"create " + shotA + ".jxl " + shotA + ".rw2",
+		"create " + shotA + ".jpg " + shotA + ".rw2",
 		"delete b",
-		"create " + shotB + "-DxO.dng " + shotB + ".jxl " + shotB + ".rw2",
-		"cover c " + shotC + ".jxl",
+		"create " + shotB + "-DxO.dng " + shotB + ".jpg " + shotB + ".rw2",
+		"cover c " + shotC + ".jpg",
 	}
 	if !slices.Equal(lib.calls, want) {
 		t.Errorf("calls = %q, want %q", lib.calls, want)
 	}
-	removed := []ports.RemovedStack{{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}}
-	pair, three := []string{shotA + ".jxl", shotA + ".rw2"}, []string{shotB + "-DxO.dng", shotB + ".jxl", shotB + ".rw2"}
+	removed := []ports.RemovedStack{{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".jpg", shotB + ".rw2"}}}
+	pair, three := []string{shotA + ".jpg", shotA + ".rw2"}, []string{shotB + "-DxO.dng", shotB + ".jpg", shotB + ".rw2"}
 	wantJournal := []ports.Entry{ // each change has a line before and one after it
-		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Begun: true},
-		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Created: "new1"},
+		{Action: "create", Cover: shotA + ".jpg", Assets: pair, Begun: true},
+		{Action: "create", Cover: shotA + ".jpg", Assets: pair, Created: "new1"},
 		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Begun: true},
 		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Created: "new3"},
-		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", Begun: true},
-		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2"},
+		{Action: "recover", Cover: shotC + ".jpg", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jpg", Begun: true},
+		{Action: "recover", Cover: shotC + ".jpg", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jpg"},
 	}
 	if !reflect.DeepEqual(got.journal.entries, wantJournal) {
 		t.Errorf("journal = %+v, want %+v", got.journal.entries, wantJournal)
@@ -253,7 +278,7 @@ func TestScope(t *testing.T) {
 	t.Parallel()
 	t.Run("duplicates and other paths are dropped", func(t *testing.T) {
 		t.Parallel()
-		foreign := source(shotA + "-b.jxl")
+		foreign := source(shotA + "-b.jpg")
 		foreign.Path = "/mnt/photos/2022/Other/" + foreign.FileName
 		lib := &library{sources: []domain.Source{source(shotA + ".rw2"), source(shotA + ".rw2"), foreign}}
 		got := run(t, lib, Options{PathPrefix: "/mnt/photos/2021/"})

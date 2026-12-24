@@ -131,16 +131,18 @@ func (v *versions) removeAmbiguous() (removed []*Asset) {
 }
 
 // markCameraJPEGs finds JPEGs written by the camera beside its RAW file. They are not
-// exports of the RAW.
+// exports of the RAW. Often only a DNG made from the RAW file is left. Files in other formats, and those
+// whose tags name an editing program, are exports whatever their name is.
 func markCameraJPEGs(files Group) {
 	fromCamera := slices.ContainsFunc(files, func(a *Asset) bool {
-		return a.Kind == KindRaw || a.Kind == KindDNG || a.BareName && format(a.Name) == "dng"
+		return a.Kind == KindRaw || format(a.Name) == "dng"
 	})
 	if !fromCamera {
 		return
 	}
 	for _, a := range files {
-		if a.Kind == KindExport && a.BareName {
+		edited := a.Capture != nil && a.Capture.Edited
+		if a.Kind == KindExport && a.BareName && cameraFormats[format(a.Name)] && !edited {
 			a.Kind = KindCameraJPEG
 		}
 	}

@@ -65,7 +65,7 @@ func TestLogOfRuns(t *testing.T) {
 		{"failed change", 1, Options{FixCovers: true, Apply: true}, []string{
 			`{"apply":true,"level":"INFO","library_id":"","msg":"run started","path_prefix":""}`,
 			planned,
-			`{"action":"create","cover":"` + shotA + `.jxl","error":"boom","level":"ERROR","msg":"change failed"}`,
+			`{"action":"create","cover":"` + shotA + `.jpg","error":"boom","level":"ERROR","msg":"change failed"}`,
 			`{"changes":{"recover":1,"regroup":1},"failed":1,"journal":"journal.jsonl","level":"ERROR","msg":"changes applied"}`,
 		}},
 	}
@@ -112,5 +112,5 @@ func TestLogOfUndo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantEvents(t, got, `{"changes":{"stack_removed":1},"failed":0,"level":"INFO","msg":"undo finished"}`)
+	wantEvents(t, got, `{"changes":{"stack_removed":1},"failed":0,"journal":"journal.jsonl","level":"INFO","msg":"undo finished"}`)
 }

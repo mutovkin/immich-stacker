@@ -2,6 +2,7 @@ package immich
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/immichtest"
+	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
 func start(t *testing.T, handler http.Handler) *Client {
@@ -92,6 +94,21 @@ func TestStacks(t *testing.T) {
 		t.Fatalf("stacks = %+v", stacks)
 	}
 
+	if stack, err := client.Stack(ctx, "s1"); err != nil || stack.ID != "s1" || stack.Cover != "b" || !slices.Equal(stack.Assets, []string{"a", "b"}) {
+		t.Errorf("Stack = %+v, %v", stack, err)
+	}
+	if _, err := client.Stack(ctx, "s2"); !errors.Is(err, ports.ErrNoStack) {
+		t.Errorf("unknown stack: %v, want %v", err, ports.ErrNoStack)
+	}
+	for asset, want := range map[string]string{"a": "s1", "c": ""} {
+		if id, err := client.StackOf(ctx, asset); err != nil || id != want {
+			t.Errorf("StackOf(%s) = %q, %v, want %q", asset, id, err, want)
+		}
+	}
+	if err := client.SetCover(ctx, "s2", "a"); !errors.Is(err, ports.ErrRefused) {
+		t.Errorf("change of an unknown stack: %v, want %v", err, ports.ErrRefused)
+	}
+
 	if err := client.SetCover(ctx, "s1", "a"); err != nil {
 		t.Error(err)
 	}
@@ -103,6 +120,7 @@ func TestStacks(t *testing.T) {
 		t.Errorf("CreateStack = %q, %v", id, err)
 	}
 	want := []string{
+		`PUT /stacks/s2 {"primaryAssetId":"a"}`,
 		`PUT /stacks/s1 {"primaryAssetId":"a"}`,
 		`DELETE /stacks/s1`,
 		`POST /stacks {"assetIds":["b","a"]}`,
@@ -153,6 +171,31 @@ func TestErrors(t *testing.T) {
 		}
 		if _, err := client.Stacks(t.Context()); err == nil || !strings.HasPrefix(err.Error(), "GET /stacks: ") {
 			t.Errorf("error = %v", err)
+		}
+	})
+	t.Run("which answers leave a stack unknown", func(t *testing.T) {
+		t.Parallel()
+		for status, want := range map[int]struct{ refused, missing bool }{
+			http.StatusBadRequest: {true, true}, http.StatusNotFound: {true, false},
+			http.StatusUnauthorized: {true, false}, http.StatusForbidden: {true, false},
+			http.StatusInternalServerError: {}, http.StatusBadGateway: {}, http.StatusGatewayTimeout: {},
+		} {
+			client := start(t, answer(status, "no"))
+			if err := client.DeleteStack(t.Context(), "s"); err == nil || errors.Is(err, ports.ErrRefused) != want.refused {
+				t.Errorf("HTTP %d: %v, want refused = %t", status, err, want.refused)
+			}
+			if _, err := client.Stack(t.Context(), "s"); err == nil || errors.Is(err, ports.ErrNoStack) != want.missing {
+				t.Errorf("HTTP %d: %v, want missing = %t", status, err, want.missing)
+			}
+			if id, err := client.StackOf(t.Context(), "a"); id != "" || err == nil || errors.Is(err, ports.ErrNoAsset) != want.missing {
+				t.Errorf("HTTP %d: StackOf = %q, %v", status, id, err)
+			}
+		}
+		if _, err := start(t, answer(http.StatusOK, "{}")).Stack(t.Context(), "s"); err == nil {
+			t.Error("no error for a stack without an ID")
+		}
+		if _, err := start(t, answer(http.StatusOK, "{}")).StackOf(t.Context(), "a"); err == nil {
+			t.Error("no error for an asset without an ID")
 		}
 	})
 	t.Run("created stack without an ID", func(t *testing.T) {

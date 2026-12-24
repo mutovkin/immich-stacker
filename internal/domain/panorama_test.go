@@ -45,6 +45,24 @@ func merged(named, last photo, source string) photo {
 	}
 }
 
+// A version with a number in its name is a shot of its own. The panorama must still get all frames.
+func TestPanoramaWithANumberedVersion(t *testing.T) {
+	t.Parallel()
+	byTags := byTags
+	byTags.Panoramas, byTags.PanoramaGap = true, 2*time.Minute
+	var frames []photo
+	for i, second := range []int{0, 3, 3, 6} {
+		name := fmt.Sprintf("20210906-12000%d", second)
+		name += []string{".cr2", ".cr2", "-Lake7.tif", ".cr2"}[i]
+		frames = append(frames, photo{name: name, sec: float64(second), tags: fmt.Sprintf(
+			`{"Composite:FileNumber": %d, "Canon:ContinuousDrive": 0, "ExifIFD:DateTimeOriginal": "2021:09:06 12:00:0%d",
+			"ExifIFD:SubSecTimeOriginal": "000", "XMP-xmpMM:OriginalDocumentID": "DOC%d"}`, 100+second, second, second)})
+	}
+	pano := photo{name: "20210906-120003-Pano.dng", sec: 6, tags: `{"XMP-aux:IsMergedPanorama": true,
+		"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:06", "ExifIFD:SubSecTimeOriginal": "0001", "XMP-xmpMM:OriginalDocumentID": "DOC0"}`}
+	wantSizes(t, BuildGroups(assets(append(frames, pano)...), byTags).Groups, 5)
+}
+
 func TestPanoramas(t *testing.T) {
 	t.Parallel()
 	byTags := byTags

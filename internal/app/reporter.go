@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
+	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
 // Reporter tells the owner what a run does. NewTextReporter and NewLogReporter create one.
@@ -75,7 +76,7 @@ func (r textReporter) planned(p plan) { r.printf("%s", report(p)) }
 func (r textReporter) progress(done, total int) { r.printf("  ... %d/%d\n", done, total) }
 
 func (r textReporter) failed(action, cover string, err error) {
-	if action == actionUndo {
+	if action == ports.ActionUndo {
 		_, _ = fmt.Fprintf(r.err, "  FAILED undo of %s: %v\n", cover, err)
 		return
 	}
@@ -93,6 +94,9 @@ func (r textReporter) finished(end result) {
 		r.printf("journal: %s   (undo with: immich-stacker undo %s)\n", end.journal, end.journal)
 	case endUndone:
 		r.printf("undo: %s; %d failed\n", end.done.or("nothing to do"), end.failed)
+		if end.journal != "" {
+			r.printf("journal: %s\n", end.journal)
+		}
 	}
 }
 
@@ -191,7 +195,7 @@ func (r logReporter) finished(end result) {
 	case endApplied:
 		log("changes applied", end.done.group("changes"), "failed", end.failed, "journal", end.journal, duration)
 	case endUndone:
-		log("undo finished", end.done.group("changes"), "failed", end.failed, duration)
+		log("undo finished", end.done.group("changes"), "failed", end.failed, "journal", end.journal, duration)
 	}
 }
 
