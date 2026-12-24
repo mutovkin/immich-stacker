@@ -100,6 +100,26 @@ func (f *Folder) Stat(name string) (ports.File, error) {
 	return ports.File{Path: name, Size: info.Size(), Modified: info.ModTime()}, nil
 }
 
+// Part returns a part of a file. It fails if the file ends before it.
+func (f *Folder) Part(name string, place domain.Place) ([]byte, error) {
+	if place.Offset < 0 || place.Length < 0 || place.Length > largestPart {
+		return nil, fmt.Errorf("%s: no part of %d bytes can be read", name, place.Length)
+	}
+	file, err := f.root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = file.Close() }()
+	part := make([]byte, place.Length)
+	if _, err := io.ReadFull(io.NewSectionReader(file, place.Offset, place.Length), part); err != nil {
+		return nil, fmt.Errorf("read a part of %s: %w", name, err)
+	}
+	return part, nil
+}
+
+// largestPart keeps a damaged tag from filling the memory. The largest preview seen has 15 MB.
+const largestPart = 64 << 20
+
 // Hash reads the file once and returns its state with the checksum.
 func (f *Folder) Hash(ctx context.Context, name string) (ports.File, error) {
 	file, err := f.root.Open(name)

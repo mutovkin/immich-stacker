@@ -2,11 +2,11 @@
 
 ## 1. Compare pictures
 
-- [ ] 1.1 Read the small picture of a photo from the place that its tags name; verify each kind of
+- [x] 1.1 Read the small picture of a photo from the place that its tags name; verify each kind of
       file, a damaged one and one that is cut off
-- [ ] 1.2 Find the shift between two pictures; verify known shifts, different exposures, different
+- [x] 1.2 Find the shift between two pictures; verify known shifts, different exposures, different
       scenes and plain sky
-- [ ] 1.3 Compare the results with those of the test for at least 10,000 real pairs
+- [x] 1.3 Compare the results with those of the test for at least 10,000 real pairs
 - [ ] 1.4 Store the results; verify the migration of a filled database and that a second run reads
       no picture
 
