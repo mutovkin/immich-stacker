@@ -40,7 +40,8 @@ applies:
   if the clock of one of them is wrong. If a frame between them is missing, the pause must also be
   within `grouping.gap`.
 - **Exposure offset.** Canon cameras write the offset of each frame of an automatic bracket. Frames
-  within `grouping.gap` belong together until an offset is repeated.
+  within `grouping.gap` belong together until an offset is repeated. This also works if neither the
+  names nor the tags have a number.
 - **Single shots.** They are joined only if the pause, from the end of one exposure to the start of
   the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
   apart show one moment, and shots that are seconds apart are different pictures. With 0 they are

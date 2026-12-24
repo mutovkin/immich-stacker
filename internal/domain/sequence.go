@@ -48,12 +48,11 @@ func (r Rules) streams(shots versions) map[stream][]frame {
 // sequences joins the shots of every sequence.
 func (r Rules) sequences(streams map[stream][]frame, joined joins) {
 	for _, frames := range streams {
-		// Without a number, nothing says which shots are next to each other.
-		frames = slices.DeleteFunc(slices.Clone(frames), func(f frame) bool {
-			return f.number == 0 && !f.key.shot.Counted
-		})
 		slices.SortStableFunc(frames, func(a, b frame) int {
-			return cmp.Or(cmp.Compare(a.number, b.number), a.clock.Compare(b.clock))
+			return cmp.Or(
+				cmp.Compare(a.number, b.number), a.clock.Compare(b.clock),
+				cmp.Compare(len(a.key.shot.Copy), len(b.key.shot.Copy)), cmp.Compare(a.key.shot.Copy, b.key.shot.Copy),
+			)
 		})
 		start := 0
 		for i := 1; i < len(frames); i++ {
@@ -65,6 +64,10 @@ func (r Rules) sequences(streams map[stream][]frame, joined joins) {
 		}
 	}
 }
+
+// numbered reports whether the camera or the name gives the shot a number. Without one, nothing says
+// which shots are next to each other.
+func (f frame) numbered() bool { return f.number > 0 || f.key.shot.Counted }
 
 // newFrame describes a shot by its best files. It returns false if there is no file from the
 // camera, or none with tags although the rules need them.
@@ -185,9 +188,15 @@ const seriesPause = 60
 // wins over times and exposures. Frames of which it says different things are not joined.
 func (r Rules) continues(sequence []frame, next frame) bool {
 	prev := sequence[len(sequence)-1]
-	step := steps(prev.number, next.number)
 	a, b := prev.capture, next.capture
-	if step < 1 || a.Drive != b.Drive {
+	if a.Drive != b.Drive || prev.numbered() != next.numbered() {
+		return false
+	}
+	step := steps(prev.number, next.number)
+	if !prev.numbered() && a.Drive == driveBracket {
+		step = 1 // the offsets and the pause tell enough
+	}
+	if step < 1 {
 		return false
 	}
 	if a.Drive == driveSeries {

@@ -12,6 +12,7 @@ What the survey of 124,931 files showed:
 |---|---|
 | Panasonic | `BracketSettings` gives the bracket type, `SequenceNumber` the position, `BurstMode` the drive mode |
 | Canon 7D, 40D | `BracketMode` marks every frame and `AEBBracketValue` its offset; there is no position |
+| Canon Rebel XT | `AutoExposureBracketing` marks every frame, `BracketMode` stays 0; some files have no file number |
 | PureRAW | `Software` is `DxO PureRAW`, `DxO PureRAW 3`, `5` or `6` |
 | Merged files | `IsMergedPanorama` and `IsMergedHDR` are set; 54 of 75 panoramas link to a source sidecar |
 | Ratings | mostly in DNG files and exports, seldom in RAW sidecars |

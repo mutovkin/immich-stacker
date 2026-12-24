@@ -22,6 +22,7 @@ const (
 	tagCanonSerial     = "Canon:SerialNumber"
 	tagCanonDrive      = "Canon:ContinuousDrive"
 	tagCanonBracket    = "Canon:BracketMode"
+	tagCanonAEB        = "Canon:AutoExposureBracketing"
 	tagBracketOffset   = "Canon:AEBBracketValue"
 	tagPanorama        = "XMP-aux:IsMergedPanorama"
 	tagDocument        = "XMP-xmpMM:OriginalDocumentID"
@@ -32,7 +33,7 @@ const (
 func CaptureTags() []string {
 	return []string{
 		tagTaken, tagSubSecond, tagSerial, tagFileNumber, tagBurstMode, tagPosition, tagBracketType,
-		tagPanasonicSerial, tagCanonSerial, tagCanonDrive, tagCanonBracket, tagBracketOffset,
+		tagPanasonicSerial, tagCanonSerial, tagCanonDrive, tagCanonBracket, tagCanonAEB, tagBracketOffset,
 		tagPanorama, tagDocument, tagSourceName,
 	}
 }
@@ -80,7 +81,8 @@ func NewCapture(tags, sidecar map[string]jsontext.Value) *Capture {
 		// Single shots of some models also have a position, but it counts all shots of a day.
 		c.Drive, c.Position = driveSeries, position
 		c.Series = text(tags[tagBurstMode]) + "/" + text(tags[tagBracketType])
-	case number(tags[tagCanonBracket]) > 0 || offset != 0:
+	case number(tags[tagCanonBracket]) > 0 || number(tags[tagCanonAEB]) != 0 || offset != 0:
+		// Older models mark the frame without an offset only with the second tag.
 		c.Drive, c.Offset = driveBracket, offset
 	case isNumber(tags[tagBurstMode]) || isNumber(tags[tagCanonDrive]):
 		c.Drive = driveSingle

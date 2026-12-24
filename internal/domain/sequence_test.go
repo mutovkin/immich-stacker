@@ -227,6 +227,58 @@ func TestStepsBetweenNumbers(t *testing.T) {
 	), byTags).Groups, 3)
 }
 
+// rebel returns the tags of a frame from an older Canon camera. It marks the frame without an offset
+// only with AutoExposureBracketing. Its time has no fraction.
+func rebel(second int, bracketing, offset float64) string {
+	return fmt.Sprintf(`{"Canon:BracketMode": 0, "Canon:AutoExposureBracketing": %g, "Canon:AEBBracketValue": %g,
+		"Canon:ContinuousDrive": 0, "ExifIFD:DateTimeOriginal": "2021:09:06 12:00:%02d"}`, bracketing, offset, second)
+}
+
+func TestBracketsWithoutANumber(t *testing.T) {
+	t.Parallel()
+	const on, off = -1, 0
+	for _, tt := range []struct {
+		name   string
+		photos []photo
+		want   []int
+	}{
+		{"two brackets in a row", []photo{
+			{name: "20210906-120000.cr2", tags: rebel(0, on, 0)},
+			{name: "20210906-120000_1.cr2", tags: rebel(0, on, -1)},
+			{name: "20210906-120000_2.cr2", tags: rebel(0, on, 1)},
+			{name: "20210906-120001.cr2", sec: 1, tags: rebel(1, on, 0)},
+			{name: "20210906-120002.cr2", sec: 2, tags: rebel(2, on, -1)},
+			{name: "20210906-120002_1.cr2", sec: 2, tags: rebel(2, on, 1)},
+		}, []int{3, 3}},
+		{"more than ten pictures in a second", []photo{
+			{name: "20210906-120000_9.cr2", tags: rebel(0, on, 0)},
+			{name: "20210906-120000_10.cr2", tags: rebel(0, on, -1)},
+			{name: "20210906-120000_11.cr2", tags: rebel(0, on, 1)},
+			{name: "20210906-120000_12.cr2", tags: rebel(0, on, 0)},
+		}, []int{3}},
+		{"single shots", []photo{
+			{name: "20210906-120000.cr2", tags: rebel(0, off, 0)},
+			{name: "20210906-120000_1.cr2", tags: rebel(0, off, 0)},
+		}, nil},
+		{"a pause", []photo{
+			{name: "20210906-120000.cr2", tags: rebel(0, on, 0)},
+			{name: "20210906-120009.cr2", sec: 9, tags: rebel(9, on, -1)},
+		}, nil},
+		{"only one of them has a number", []photo{
+			{name: "20210906-120000.cr2", tags: canon(0, 0, 0)},
+			{name: "20210906-120001.cr2", sec: 1, tags: canon(1, -1, 1000)},
+		}, nil},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			wantSizes(t, BuildGroups(assets(tt.photos...), byTags).Groups, tt.want...)
+		})
+	}
+	// With counters in the names.
+	wantSizes(t, BuildGroups(assets(tagged(frames(1000001, 1, "1/100", "1/200", "1/50"),
+		rebel(0, on, 0), rebel(1, on, -1), rebel(2, on, 1))...), byTags).Groups, 3)
+}
+
 func TestSequenceNeedsANumber(t *testing.T) {
 	t.Parallel()
 	wantSizes(t, BuildGroups(assets(

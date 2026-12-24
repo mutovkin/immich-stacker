@@ -19,6 +19,10 @@ frames without such tags.
 - **WHEN** three frames of one automatic bracket have the offsets -2, 0 and +2 and are taken within the gap
 - **THEN** they form one group, and a repeated offset starts the next one
 
+#### Scenario: Canon bracket without any number
+- **WHEN** neither the names nor the tags of three bracketed Canon frames hold a number, and their offsets differ
+- **THEN** they form one group if the pauses are within the limit
+
 #### Scenario: Clock of one frame is wrong
 - **WHEN** the capture time of one frame is hours off, but its position and the time in its name fit
 - **THEN** it stays in the group of its bracket
