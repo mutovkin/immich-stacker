@@ -44,7 +44,7 @@ func runTagged(t *testing.T, lib *library, folder *fakeFolder, store *fakeStore)
 		Assets: lib, Stacks: lib, Journals: journal, Report: report,
 		Scanner: &Scanner{Folder: folder, Store: store, NewReader: func() ports.TagReader { return folder }, Report: report},
 	}.Run(t.Context(), Options{
-		Root: "/mnt/photos", Rules: domain.Rules{Gap: 2, CameraTags: true, QuickShotPause: time.Second / 2},
+		Root: "/mnt/photos", Rules: domain.Rules{Gap: 2, CameraTags: true, QuickShotPause: time.Second / 2, Panoramas: true, PanoramaGap: time.Minute},
 		Apply: true, Scan: ScanOptions{Workers: 2, Show: 8},
 	})
 	return outcome{out.String(), errOut.String(), journal, err}
@@ -59,6 +59,34 @@ func TestRunReadsNewFilesFirst(t *testing.T) {
 	}
 	if !strings.Contains(got.out, "stack sizes          3: 1\n") || !strings.Contains(got.out, "files without tags   0 ") {
 		t.Errorf("output = %s", got.out)
+	}
+}
+
+func TestRunReadsSidecars(t *testing.T) {
+	t.Parallel()
+	const first, last = "20210906-120000-P1000001", "20210906-120020-P1000003"
+	for _, sidecar := range []string{first + ".xmp", first + ".XMP", first + ".rw2.xmp"} {
+		t.Run(sidecar, func(t *testing.T) {
+			t.Parallel()
+			lib, folder, store := bracketed()
+			for path := range store.tags {
+				store.tags[path] = map[string]jsontext.Value{}
+			}
+			album := strings.TrimSuffix(strings.TrimPrefix(lib.sources[0].Path, "/mnt/photos/"), first+".rw2")
+			document := jsontext.Value(`"DOC1"`)
+			lib.sources = append(lib.sources, source(last+"-Pano.dng"))
+			for name, tags := range map[string]map[string]jsontext.Value{
+				sidecar:            {"XMP-xmpMM:OriginalDocumentID": document},
+				last + "-Pano.dng": {"XMP-xmpMM:OriginalDocumentID": document, "XMP-aux:IsMergedPanorama": jsontext.Value("true")},
+			} {
+				folder.files[album+name] = fakeFile{content: name}
+				store.tags[album+name] = tags
+			}
+			got := runTagged(t, lib, folder, store)
+			if got.err != nil || !strings.Contains(got.out, "stack sizes          4: 1\n") {
+				t.Errorf("err = %v, output = %s", got.err, got.out)
+			}
+		})
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 	"time"
@@ -54,6 +55,19 @@ type Service struct {
 
 // tagsByPath are the tags of the files by their path inside the photo folder.
 type tagsByPath map[string]map[string]jsontext.Value
+
+// sidecar returns the tags of the XMP file that belongs to a photo, or nil. Lightroom replaces the
+// extension of the photo, and other programs add one.
+func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
+	for _, name := range []string{strings.TrimSuffix(photo, path.Ext(photo)), photo} {
+		for _, extension := range []string{".xmp", ".XMP"} {
+			if tags, ok := t[name+extension]; ok {
+				return tags
+			}
+		}
+	}
+	return nil
+}
 
 // Run plans the stacks and reports the plan. It changes the library only with Apply. With a
 // Scanner it reads new and changed files first. It returns ErrFailedFiles after its work if some
@@ -129,9 +143,9 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 		}
 		seen[src.ID] = true
 		asset := domain.NewAsset(src, options.Root, options.Names)
-		if path, inside := strings.CutPrefix(src.Path, root); inside {
-			if found, ok := tags[path]; ok {
-				asset.Capture = domain.NewCapture(found)
+		if file, inside := strings.CutPrefix(src.Path, root); inside {
+			if found, ok := tags[file]; ok {
+				asset.Capture = domain.NewCapture(found, tags.sidecar(file))
 			}
 		}
 		assets = append(assets, asset)

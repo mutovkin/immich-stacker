@@ -227,6 +227,21 @@ func TestStepsBetweenNumbers(t *testing.T) {
 	), byTags).Groups, 3)
 }
 
+func TestSequenceNeedsANumber(t *testing.T) {
+	t.Parallel()
+	wantSizes(t, BuildGroups(assets(
+		photo{name: "20210906-120000000.cr2", tags: single(0)},
+		photo{name: "20210906-120000100.cr2", tags: canonSingle(1, 100)},
+		photo{name: "20210906-120000200.cr2", tags: canonSingle(2, 200)},
+	), byTags).Groups, 2)
+}
+
+// canonSingle returns the tags of a single shot with a file number from the camera.
+func canonSingle(number, millis int) string {
+	return fmt.Sprintf(`{"Composite:FileNumber": %d, "Canon:ContinuousDrive": 0,
+		"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": "%03d"}`, number, millis)
+}
+
 func TestUntagged(t *testing.T) {
 	t.Parallel()
 	list := assets(photo{name: "20210906-120000-P1000001.rw2"}, photo{name: "20210906-120000-P1000002.rw2", tags: `{}`})
@@ -241,15 +256,21 @@ func TestUntagged(t *testing.T) {
 func TestCaptureFromUnusualTags(t *testing.T) {
 	t.Parallel()
 	for name, tags := range map[string]string{
-		"text":            `{"Panasonic:BurstMode": "?", "Panasonic:SequenceNumber": "x"}`,
-		"lists":           `{"Panasonic:BurstMode": [1], "Composite:FileNumber": {"a": 1}}`,
-		"bad date":        `{"ExifIFD:DateTimeOriginal": "0000:00:00 00:00:00", "ExifIFD:SubSecTimeOriginal": 5}`,
-		"bad fraction":    `{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": "  "}`,
-		"signed fraction": `{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": -5}`,
+		"text":           `{"Panasonic:BurstMode": "?", "Panasonic:SequenceNumber": "x"}`,
+		"lists":          `{"Panasonic:BurstMode": [1], "Composite:FileNumber": {"a": 1}}`,
+		"bad date":       `{"ExifIFD:DateTimeOriginal": "0000:00:00 00:00:00", "ExifIFD:SubSecTimeOriginal": 5}`,
+		"not a panorama": `{"XMP-aux:IsMergedPanorama": "x", "XMP-xmpMM:OriginalDocumentID": ["a"]}`,
 	} {
 		data := photo{name: "x", tags: tags}.asset().Capture
 		if *data != (Capture{}) {
 			t.Errorf("%s: capture = %+v, want none", name, *data)
+		}
+	}
+	noon := time.Date(2021, 9, 6, 12, 0, 0, 0, time.UTC)
+	for _, fraction := range []string{`"  "`, `-5`, `null`} {
+		tags := `{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": ` + fraction + `}`
+		if got := (photo{name: "x", tags: tags}).asset().Capture; *got != (Capture{Taken: noon}) {
+			t.Errorf("fraction %s: capture = %+v, want a time without a fraction", fraction, *got)
 		}
 	}
 }

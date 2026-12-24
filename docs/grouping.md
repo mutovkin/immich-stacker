@@ -57,6 +57,25 @@ stops, because guessing would plan other stacks than the run before.
 
 `grouping.camera-tags: false` turns these rules off.
 
+#### Panoramas
+
+`grouping.panoramas: true` joins a panorama merged in Lightroom with the frames it was made from,
+and with all their versions. If each position is a bracket, the brackets join as a whole, so an HDR
+panorama is one stack.
+
+The merged file records three of its frames. It is named after one of them, it has the capture time
+of the last one, and it keeps the document identifier or the file name of the first one. Raw files
+have this identifier in their XMP sidecar. All frames of the camera between these three belong to the
+panorama. If two of them are more than `grouping.panorama-gap` apart, 3 minutes by default, the
+panorama stays with the frame it is named after.
+
+This is off by default, because a frame taken in between and left out of the merge joins too. Of 64
+panoramas that had been stacked by hand in Lightroom, 56 gave the same stack. Most of the others
+got additional frames, all from between the first and the last one.
+
+The frames of a panorama that was never merged are not recognised. They look like any other
+pictures taken in a row.
+
 ### Without a database
 
 The capture times and the times in the file names must both be within `--gap` seconds, plus the
@@ -97,4 +116,5 @@ symmetric bracket. Among several files of that shot, the most recently modified 
   exposure range, such as 0 + - ++ -- or - 0 +. Other orders come out as smaller or merged stacks.
 - Without a database, brackets with steps below half a stop can be merged with the next one.
 - Without a database, single shots within `--gap` seconds of each other become one stack.
-- A panorama is not recognised as one. Its frames are grouped only if they pass as a burst.
+- A panorama is recognised only if it was merged and `grouping.panoramas` is on. Otherwise its frames
+  are grouped only if they pass as a burst.

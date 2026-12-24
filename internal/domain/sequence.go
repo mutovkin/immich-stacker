@@ -6,9 +6,11 @@ import (
 	"time"
 )
 
-// frame stands for one shot in sequence detection.
+// frame stands for one shot in the detection of sequences and panoramas.
 type frame struct {
 	key      versionKey
+	files    Group     // without panoramas
+	merged   Group     // panoramas that are named after this frame
 	number   uint64    // counter from the file name, or else the file number of the camera
 	clock    time.Time // from the file name
 	taken    time.Time // EXIF capture date, zero if there is none
@@ -26,8 +28,8 @@ type stream struct {
 	byName bool // whether the number comes from the file name
 }
 
-// sequences maps every shot that continues a sequence to the first shot of that sequence.
-func (r Rules) sequences(shots versions) map[versionKey]versionKey {
+// streams sorts the shots by camera.
+func (r Rules) streams(shots versions) map[stream][]frame {
 	streams := map[stream][]frame{}
 	for _, key := range shots.keys {
 		f, camera, ok := r.newFrame(key, shots.files[key])
@@ -40,39 +42,56 @@ func (r Rules) sequences(shots versions) map[versionKey]versionKey {
 		}
 		streams[id] = append(streams[id], f)
 	}
+	return streams
+}
 
-	first := map[versionKey]versionKey{}
+// sequences joins the shots of every sequence.
+func (r Rules) sequences(streams map[stream][]frame, joined joins) {
 	for _, frames := range streams {
+		// Without a number, nothing says which shots are next to each other.
+		frames = slices.DeleteFunc(slices.Clone(frames), func(f frame) bool {
+			return f.number == 0 && !f.key.shot.Counted
+		})
 		slices.SortStableFunc(frames, func(a, b frame) int {
 			return cmp.Or(cmp.Compare(a.number, b.number), a.clock.Compare(b.clock))
 		})
 		start := 0
 		for i := 1; i < len(frames); i++ {
 			if r.continues(frames[start:i], frames[i]) {
-				first[frames[i].key] = frames[start].key
+				joined.add(frames[start].key, frames[i].key)
 			} else {
 				start = i
 			}
 		}
 	}
-	return first
 }
 
-// newFrame describes a shot by its best files. It returns false for a shot that cannot be part
-// of a sequence, because nothing says which shots are next to it.
+// newFrame describes a shot by its best files. It returns false if there is no file from the
+// camera, or none with tags although the rules need them.
 func (r Rules) newFrame(key versionKey, files Group) (frame, Camera, bool) {
-	best := representative(files)
-	f := frame{key: key, clock: key.shot.clock(), exposure: best.Exposure, ev: best.EV}
+	f := frame{key: key, clock: key.shot.clock()}
+	for _, a := range files {
+		if a.Capture != nil && a.Capture.Panorama {
+			f.merged = append(f.merged, a)
+		} else {
+			f.files = append(f.files, a)
+		}
+	}
+	if len(f.files) == 0 {
+		return frame{}, Camera{}, false
+	}
+	best := representative(f.files)
+	f.exposure, f.ev = best.Exposure, best.EV
 	if best.HasCaptureDate {
 		f.taken = best.Taken
 	}
-	for _, a := range files {
+	for _, a := range f.files {
 		if !f.ev.Known {
 			f.ev = a.EV
 		}
 	}
 	if r.CameraTags {
-		capture := bestCapture(files)
+		capture := bestCapture(f.files)
 		if capture == nil {
 			return frame{}, Camera{}, false
 		}
@@ -82,7 +101,7 @@ func (r Rules) newFrame(key versionKey, files Group) (frame, Camera, bool) {
 	if key.shot.Counted {
 		f.number = key.shot.Counter
 	}
-	return f, best.Camera, key.shot.Counted || f.number > 0
+	return f, best.Camera, true
 }
 
 // representative returns the file closest to the camera original. Files of an unknown type
@@ -198,7 +217,7 @@ func (r Rules) continues(sequence []frame, next frame) bool {
 // lasts from the end of one exposure to the start of the next.
 func (r Rules) quick(prev, next frame) bool {
 	from, to := prev.capture.Taken, next.capture.Taken
-	if r.QuickShotPause <= 0 || from.IsZero() || to.Before(from) {
+	if r.QuickShotPause <= 0 || !prev.capture.Exact || !next.capture.Exact || to.Before(from) {
 		return false
 	}
 	exposure := time.Duration(prev.exposure * float64(time.Second))

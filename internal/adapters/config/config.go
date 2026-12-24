@@ -85,6 +85,8 @@ type Grouping struct {
 	Gap            time.Duration `mapstructure:"gap"`
 	CameraTags     bool          `mapstructure:"camera-tags"`
 	QuickShotPause time.Duration `mapstructure:"quick-shot-pause"`
+	Panoramas      bool          `mapstructure:"panoramas"`
+	PanoramaGap    time.Duration `mapstructure:"panorama-gap"`
 	NamePatterns   []string      `mapstructure:"name-patterns"`
 }
 
@@ -109,6 +111,8 @@ var defaults = map[string]any{
 	"grouping.gap":              2 * time.Second,
 	"grouping.camera-tags":      true,
 	"grouping.quick-shot-pause": 500 * time.Millisecond,
+	"grouping.panoramas":        false,
+	"grouping.panorama-gap":     3 * time.Minute,
 	"output.log-format":         FormatText,
 	"output.show":               8,
 	"journal-dir":               "~/.local/state/immich-stack",
@@ -414,6 +418,8 @@ func (s Settings) check() error {
 		return errors.New("grouping.gap must not be negative")
 	case s.Grouping.QuickShotPause < 0:
 		return errors.New("grouping.quick-shot-pause must not be negative")
+	case s.Grouping.PanoramaGap < 0:
+		return errors.New("grouping.panorama-gap must not be negative")
 	case s.Output.Show < 0:
 		return errors.New("output.show must not be negative")
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:

@@ -57,18 +57,32 @@ pause from the end of one exposure to the start of the next is at most
 - **THEN** they are not joined
 
 ### Requirement: A merged panorama is one stack
-The system SHALL group a file marked as a merged panorama with its source frames and all their
-versions, also when every position is a bracket. The source frames are the frames around the
-linked one with equal camera, focal length and orientation, and pauses within
-`grouping.panorama-gap`.
+If `grouping.panoramas` is on, the system SHALL group a file marked as a merged panorama with its
+source frames and all their versions, also when every position is a bracket. The source frames are
+all frames of the camera between the frame that the panorama is named after, the frame with its
+capture time and the frame with its document identifier or source name. If a pause between two of
+them is longer than `grouping.panorama-gap`, the panorama SHALL stay with the frame it is named
+after. The setting is off by default.
 
 #### Scenario: Panorama of brackets
-- **WHEN** a merged panorama links to a frame in a run of three positions with five bracketed frames each
+- **WHEN** a merged panorama has the name, the time and the document of frames in a run of three positions with five bracketed frames each
 - **THEN** the fifteen frames, their versions and the panorama form one group
 
-#### Scenario: Possible panorama without a merged file
-- **WHEN** a run looks like a panorama and no merged file exists
-- **THEN** the frames are not grouped as a panorama, and the report counts the run
+#### Scenario: Frame of the panorama is known only from a sidecar
+- **WHEN** the document identifier of a RAW file is in its XMP sidecar
+- **THEN** the RAW file is found as a source of the panorama
+
+#### Scenario: Pause that is too long
+- **WHEN** two frames between the ends of a panorama are further apart than `grouping.panorama-gap`
+- **THEN** the panorama forms a group only with the versions of the frame it is named after
+
+#### Scenario: Panorama without a merged file
+- **WHEN** a run of frames was taken for a panorama and no merged file exists
+- **THEN** the frames are not grouped as a panorama
+
+#### Scenario: Switched off
+- **WHEN** `grouping.panoramas` is off
+- **THEN** a panorama forms a group only with the versions of the frame it is named after
 
 ## MODIFIED Requirements
 

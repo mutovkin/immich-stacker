@@ -125,6 +125,8 @@ func (p *program) runCommand() *cobra.Command {
 			}
 			options.Rules.CameraTags = s.Grouping.CameraTags
 			options.Rules.QuickShotPause = s.Grouping.QuickShotPause
+			options.Rules.Panoramas = s.Grouping.Panoramas
+			options.Rules.PanoramaGap = s.Grouping.PanoramaGap
 			return withScanner(ctx, s, report, func(scanner app.Scanner, scan app.ScanOptions) error {
 				service.Scanner, options.Scan = &scanner, scan
 				return service.Run(ctx, options)

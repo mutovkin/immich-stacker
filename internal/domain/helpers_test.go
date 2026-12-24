@@ -73,7 +73,7 @@ func (p photo) asset() *Asset {
 		if err := json.Unmarshal([]byte(p.tags), &tags); err != nil {
 			panic(err)
 		}
-		asset.Capture = NewCapture(tags)
+		asset.Capture = NewCapture(tags, nil)
 	}
 	return asset
 }

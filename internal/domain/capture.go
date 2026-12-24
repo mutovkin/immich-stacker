@@ -23,6 +23,9 @@ const (
 	tagCanonDrive      = "Canon:ContinuousDrive"
 	tagCanonBracket    = "Canon:BracketMode"
 	tagBracketOffset   = "Canon:AEBBracketValue"
+	tagPanorama        = "XMP-aux:IsMergedPanorama"
+	tagDocument        = "XMP-xmpMM:OriginalDocumentID"
+	tagSourceName      = "XMP-xmpMM:PreservedFileName"
 )
 
 // CaptureTags returns the names of the tags that NewCapture reads.
@@ -30,6 +33,7 @@ func CaptureTags() []string {
 	return []string{
 		tagTaken, tagSubSecond, tagSerial, tagFileNumber, tagBurstMode, tagPosition, tagBracketType,
 		tagPanasonicSerial, tagCanonSerial, tagCanonDrive, tagCanonBracket, tagBracketOffset,
+		tagPanorama, tagDocument, tagSourceName,
 	}
 }
 
@@ -51,16 +55,24 @@ type Capture struct {
 	Offset     float64   // exposure offset in a bracket
 	FileNumber uint64    // number that the camera gave the file, zero if unknown
 	Serial     string    // serial number of the camera
-	Taken      time.Time // without a time zone; zero if the camera wrote no fraction of the second
+	Taken      time.Time // without a time zone
+	Exact      bool      // Taken has a fraction of the second
+	Panorama   bool      // merged from several frames
+	Document   string    // identifier that a file shares with the files made from it
+	SourceName string    // name of the file that this one was made from
 }
 
-// NewCapture reads the tags of a file. Values that it does not understand count as absent.
-func NewCapture(tags map[string]jsontext.Value) *Capture {
+// NewCapture reads the tags of a file and of its sidecar, which can be nil. Values that it does not
+// understand count as absent.
+func NewCapture(tags, sidecar map[string]jsontext.Value) *Capture {
 	c := &Capture{
 		FileNumber: counted(tags[tagFileNumber]),
 		Serial:     cmp.Or(text(tags[tagPanasonicSerial]), text(tags[tagCanonSerial]), text(tags[tagSerial])),
-		Taken:      exactTime(text(tags[tagTaken]), text(tags[tagSubSecond])),
+		Panorama:   tags[tagPanorama].Kind() == jsontext.KindTrue,
+		Document:   cmp.Or(text(tags[tagDocument]), text(sidecar[tagDocument])),
+		SourceName: text(tags[tagSourceName]),
 	}
+	c.Taken, c.Exact = captureTime(text(tags[tagTaken]), text(tags[tagSubSecond]))
 	burst, position := number(tags[tagBurstMode]), counted(tags[tagPosition])
 	offset := number(tags[tagBracketOffset])
 	switch {
@@ -114,14 +126,16 @@ func counted(value jsontext.Value) uint64 {
 	return n
 }
 
-// exactTime joins the time and its fraction, whose digits follow the decimal point.
-func exactTime(seconds, fraction string) time.Time {
-	if fraction == "" {
-		return time.Time{}
+// captureTime joins the time and its fraction, whose digits follow the decimal point. It reports
+// whether there is a fraction.
+func captureTime(seconds, fraction string) (taken time.Time, exact bool) {
+	const layout = "2006:01:02 15:04:05"
+	if t, err := time.Parse(layout+".999999999", seconds+"."+fraction); fraction != "" && err == nil {
+		return t, true
 	}
-	t, err := time.Parse("2006:01:02 15:04:05.999999999", seconds+"."+fraction)
+	t, err := time.Parse(layout, seconds)
 	if err != nil {
-		return time.Time{}
+		return time.Time{}, false
 	}
-	return t
+	return t, false
 }

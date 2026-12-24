@@ -23,8 +23,12 @@ type Rules struct {
 	// sequences.
 	CameraTags bool
 	// QuickShotPause is the longest pause between single shots of one sequence. With zero they
-	// are never joined. It needs the tags.
+	// are never joined. It needs CameraTags.
 	QuickShotPause time.Duration
+	// Panoramas says whether a merged panorama is joined with its frames. It needs CameraTags.
+	Panoramas bool
+	// PanoramaGap is the longest pause between two frames of a panorama.
+	PanoramaGap time.Duration
 }
 
 // Grouping is the result of BuildGroups.
@@ -71,7 +75,12 @@ func BuildGroups(assets []*Asset, rules Rules) Grouping {
 		markCameraJPEGs(files)
 	}
 	result.CrossAlbum = shots.crossAlbum()
-	result.Groups = shots.merge(rules.sequences(shots))
+	streams, joined := rules.streams(shots), joins{}
+	rules.sequences(streams, joined)
+	if rules.CameraTags && rules.Panoramas {
+		rules.panoramas(streams, joined)
+	}
+	result.Groups = shots.merge(joined)
 	return result
 }
 
@@ -128,24 +137,42 @@ func (v versions) crossAlbum() []CrossAlbum {
 	return result
 }
 
-// merge joins the files of every sequence and drops groups of one file.
-func (v versions) merge(first map[versionKey]versionKey) []Group {
+// joins maps shots to an earlier member of the group that they belong to.
+type joins map[versionKey]versionKey
+
+// group returns the shot that stands for the group of a shot.
+func (j joins) group(key versionKey) versionKey {
+	for {
+		next, ok := j[key]
+		if !ok {
+			return key
+		}
+		key = next
+	}
+}
+
+// add puts two shots, and all that belong to them, into one group.
+func (j joins) add(a, b versionKey) {
+	if a, b = j.group(a), j.group(b); a != b {
+		j[b] = a
+	}
+}
+
+// merge joins the files of the shots that belong together and drops groups of one file.
+func (v versions) merge(groups joins) []Group {
 	joined := versions{files: map[versionKey]Group{}}
 	for _, key := range v.keys {
-		target, continues := first[key]
-		if !continues {
-			target = key
-		}
+		target := groups.group(key)
 		if _, seen := joined.files[target]; !seen {
 			joined.keys = append(joined.keys, target)
 		}
 		joined.files[target] = append(joined.files[target], v.files[key]...)
 	}
-	var groups []Group
+	var result []Group
 	for _, key := range joined.keys {
 		if files := joined.files[key]; len(files) > 1 {
-			groups = append(groups, files)
+			result = append(result, files)
 		}
 	}
-	return groups
+	return result
 }

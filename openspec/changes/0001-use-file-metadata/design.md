@@ -125,11 +125,27 @@ button again by hand begins. The default is therefore 500 ms, and 0 turns the ru
 
 ### Panoramas
 
-The merged file links to one source frame. Its neighbours belong to it when camera, focal
-length and orientation are equal and the pauses are short. This can take in frames that were
-not part of the merge, and a stack that is too large does not heal. So the rule is checked
-against stacks made in Lightroom before it is on by default. If fewer than 95 % match, it
-ships switched off.
+The merged file records three of its frames: the one it is named after, the last one through its
+capture time, and the first one through `OriginalDocumentID` or `PreservedFileName`. The rule takes
+everything between them. An earlier draft started at one linked frame and took neighbours with
+equal camera, focal length and orientation. Measured against 63 panoramas stacked by hand in
+Lightroom, it gave the same stack for at most 36, because pauses within a panorama reach 142 seconds
+and some panoramas mix focal lengths or orientations. The rule with three frames gives the same
+stack for 56 of 64.
+
+The other eight:
+
+- One stack holds only the merged HDR file of each position. The group has the frames as well.
+- Four groups have 1 to 13 more frames, taken during the panorama but not in the stack.
+- One group also has an older panorama of the same scene.
+- Two groups lack frames, 1 of 23 and 2 of 3.
+
+So 87.5 % match, and fewer than the 95 % that this change set as the limit. The rule ships switched
+off, because a stack that is too large does not heal.
+
+Panoramas without a merged file are not counted in the report. Runs of at least three frames with
+equal exposure, focal length and orientation were tried as a sign. The survey has 4,233 of them, and
+only 60 belong to known panoramas. With at least six portrait frames, 7 of 56 do.
 
 ### Missing metadata must not change stacks silently
 
@@ -162,8 +178,8 @@ grouping:
   gap: 2s
   camera-tags: true
   quick-shot-pause: 500ms  # 0: never stack single shots
-  panoramas: true
-  panorama-gap: 12s
+  panoramas: false
+  panorama-gap: 3m
   name-patterns: []        # empty: the built-in patterns
 cover:
   rating: true             # the highest-rated frame beats the middle exposure
