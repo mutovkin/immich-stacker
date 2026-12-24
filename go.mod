@@ -3,7 +3,7 @@ module github.com/mutovkin/immich-stacker
 go 1.27.5
 
 require (
-	github.com/go-viper/mapstructure/v2 v2.4.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/lbe/go-exiftool-wasm v0.9.0
 	github.com/pressly/goose/v3 v3.30.2
