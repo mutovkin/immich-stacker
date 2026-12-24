@@ -152,10 +152,12 @@ func Tagged() ([]TaggedPhoto, []Stack) {
 		b.add(b.stem(i, 0)+".rw2", "1/60", time.Duration(i)*second/5, panasonic(2, i+1))
 	}
 	b.photos[len(b.photos)-1].Tags = nil
-	// Different pictures of one second: left alone.
+	// Different pictures of one second, each with its converted file: two stacks.
 	b.next()
 	for i := range 2 {
-		b.add(fmt.Sprintf("%s_IMG_%d-DxO.dng", b.start.Format("20060102-150405"), 1234+i), "1/60", 0, software("DxO PureRAW 5"))
+		name := fmt.Sprintf("%s_IMG_%d", b.start.Format("20060102-150405"), 1234+i)
+		b.add(name+".cr2", "1/60", 0, map[string]any{})
+		b.add(name+"-DxO.dng", "1/60", 0, software("DxO PureRAW 5"))
 	}
 	return b.photos, []Stack{old}
 }

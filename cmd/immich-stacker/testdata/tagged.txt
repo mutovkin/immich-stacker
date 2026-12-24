@@ -1,10 +1,10 @@
 === without database
-assets in scope      54
-intended stacks      11  covering 34 assets; 18 singles
-stack sizes          2: 1, 3: 8, 4: 2
-cover by kind        camera RAW: 7, export: 2, camera DNG: 1, merged DNG: 1
-plan                 create: 10, cover-differs: 1
-unmatched file names 2 (left alone)
+assets in scope      56
+intended stacks      13  covering 38 assets; 18 singles
+stack sizes          2: 3, 3: 8, 4: 2
+cover by kind        camera RAW: 7, export: 2, camera DNG: 1, merged DNG: 1, DxO DNG: 2
+plan                 create: 12, cover-differs: 1
+unmatched file names 0 (left alone)
 shots in >1 album    0 (reported, not merged)
   [cover-differs] 4 files, cover: 20210906-090600-P2000600-a.jxl
       * EV  9.88  export        20210906-090600-P2000600-a.jxl
@@ -51,26 +51,32 @@ shots in >1 album    0 (reported, not merged)
   [create] 2 files, cover: 20210906-090700-P2000700.rw2
       * EV  9.88  camera RAW    20210906-090700-P2000700.rw2
         EV  9.88  camera RAW    20210906-090700-P2000701.rw2
+  [create] 2 files, cover: 20210906-091300_IMG_1234-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1234-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1234.cr2
+  [create] 2 files, cover: 20210906-091300_IMG_1235-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1235-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [cover-differs] stack too-large keeps its cover; this tool would pick 20210906-090600-P2000600-a.jxl
 
 dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === with database
-files found          57
-unchanged            57
+files found          59
+unchanged            59
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      54
-intended stacks      17  covering 51 assets; 1 singles
-stack sizes          2: 4, 3: 10, 4: 2, 5: 1
-cover by kind        camera RAW: 12, export: 2, DxO DNG: 2, merged DNG: 1
-plan                 create: 15, conflict: 2
-unmatched file names 2 (left alone)
+assets in scope      56
+intended stacks      19  covering 55 assets; 1 singles
+stack sizes          2: 6, 3: 10, 4: 2, 5: 1
+cover by kind        camera RAW: 12, export: 2, DxO DNG: 4, merged DNG: 1
+plan                 create: 17, conflict: 2
+unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
   [create] 5 files, cover: 20210906-090100-P2000100.rw2
@@ -141,6 +147,12 @@ shots in >1 album    0 (reported, not merged)
   [create] 2 files, cover: 20210906-091200-P2001200.rw2
       * EV  9.88  camera RAW    20210906-091200-P2001200.rw2
         EV  9.88  camera RAW    20210906-091200-P2001201.rw2
+  [create] 2 files, cover: 20210906-091300_IMG_1234-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1234-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1234.cr2
+  [create] 2 files, cover: 20210906-091300_IMG_1235-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1235-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
 
@@ -148,20 +160,20 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === with panoramas
-files found          57
-unchanged            57
+files found          59
+unchanged            59
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      54
-intended stacks      15  covering 51 assets; 1 singles
-stack sizes          2: 4, 3: 8, 4: 1, 5: 1, 10: 1
-cover by kind        camera RAW: 10, export: 2, DxO DNG: 2, merged DNG: 1
-plan                 create: 13, conflict: 2
-unmatched file names 2 (left alone)
+assets in scope      56
+intended stacks      17  covering 55 assets; 1 singles
+stack sizes          2: 6, 3: 8, 4: 1, 5: 1, 10: 1
+cover by kind        camera RAW: 10, export: 2, DxO DNG: 4, merged DNG: 1
+plan                 create: 15, conflict: 2
+unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
   [create] 10 files, cover: 20210906-091108-P2001106-HDR-Pano.dng
@@ -230,6 +242,12 @@ shots in >1 album    0 (reported, not merged)
   [create] 2 files, cover: 20210906-091200-P2001200.rw2
       * EV  9.88  camera RAW    20210906-091200-P2001200.rw2
         EV  9.88  camera RAW    20210906-091200-P2001201.rw2
+  [create] 2 files, cover: 20210906-091300_IMG_1234-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1234-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1234.cr2
+  [create] 2 files, cover: 20210906-091300_IMG_1235-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1235-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
 
@@ -237,20 +255,20 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- errors
 --- exit code 0
 === without ratings
-files found          57
-unchanged            57
+files found          59
+unchanged            59
 new                  0
 changed              0
 only a new date      0
 missing since now    0
 changed, same date   0
 not readable         0
-assets in scope      54
-intended stacks      17  covering 51 assets; 1 singles
-stack sizes          2: 4, 3: 10, 4: 2, 5: 1
-cover by kind        camera RAW: 12, export: 3, DxO DNG: 1, merged DNG: 1
-plan                 create: 15, conflict: 2
-unmatched file names 2 (left alone)
+assets in scope      56
+intended stacks      19  covering 55 assets; 1 singles
+stack sizes          2: 6, 3: 10, 4: 2, 5: 1
+cover by kind        camera RAW: 12, export: 3, DxO DNG: 3, merged DNG: 1
+plan                 create: 17, conflict: 2
+unmatched file names 0 (left alone)
 files without tags   1 (left out of brackets and bursts)
 shots in >1 album    0 (reported, not merged)
   [create] 5 files, cover: 20210906-090100-P2000100.rw2
@@ -321,6 +339,12 @@ shots in >1 album    0 (reported, not merged)
   [create] 2 files, cover: 20210906-091200-P2001200.rw2
       * EV  9.88  camera RAW    20210906-091200-P2001200.rw2
         EV  9.88  camera RAW    20210906-091200-P2001201.rw2
+  [create] 2 files, cover: 20210906-091300_IMG_1234-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1234-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1234.cr2
+  [create] 2 files, cover: 20210906-091300_IMG_1235-DxO.dng
+      * EV  9.88  DxO DNG       20210906-091300_IMG_1235-DxO.dng
+        EV  9.88  camera RAW    20210906-091300_IMG_1235.cr2
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090600-P2000600-a.jxl
   [conflict] existing stack(s) too-large mix in other files; left alone: 20210906-090601-P2000601-a.jxl
 
@@ -329,8 +353,8 @@ dry run: nothing changed. Re-run with --apply to make these changes.
 --- exit code 0
 === outdated
 PureRAW 5  2021/2021-09-07 - Tags/20210906-091000-P2001000.rw2
-PureRAW 5  no RAW file for 2021/2021-09-07 - Tags/20210906-091300_IMG_1234-DxO.dng
-PureRAW 5  no RAW file for 2021/2021-09-07 - Tags/20210906-091300_IMG_1235-DxO.dng
+PureRAW 5  2021/2021-09-07 - Tags/20210906-091300_IMG_1234.cr2
+PureRAW 5  2021/2021-09-07 - Tags/20210906-091300_IMG_1235.cr2
 older than PureRAW 6  3
 --- errors
 --- exit code 0

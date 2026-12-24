@@ -44,6 +44,13 @@ func TestTaggedLibrary(t *testing.T) {
 		}
 	}
 	access := []string{"--database-url", url, "--mount", mount}
+	result := func(args ...string) string {
+		text := output(t, args...)
+		if !strings.HasSuffix(text, "exit code 0\n") {
+			t.Errorf("%q failed", args[0])
+		}
+		return text
+	}
 	if got := output(t, append([]string{"scan"}, access...)...); !strings.HasSuffix(got, "exit code 0\n") {
 		t.Fatalf("scan:\n%s", got)
 	}
@@ -71,9 +78,9 @@ func TestTaggedLibrary(t *testing.T) {
 			writeFile(t, tt.config, file)
 			args = append(args, "--config", file)
 		}
-		b.WriteString("=== " + tt.title + "\n" + output(t, args...))
+		b.WriteString("=== " + tt.title + "\n" + result(args...))
 	}
-	b.WriteString("=== outdated\n" + output(t, append([]string{"outdated", "6"}, access...)...))
+	b.WriteString("=== outdated\n" + result("outdated", "6", "--database-url", url))
 	wantStored(t, "tagged", regexp.MustCompile(`(?m)^duration .*\n`).ReplaceAllString(b.String(), ""))
 }
 
