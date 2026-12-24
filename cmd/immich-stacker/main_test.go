@@ -76,6 +76,7 @@ func TestExitCodes(t *testing.T) {
 		{"outdated without version", []string{"outdated"}, exitUsage, "", "accepts 1 arg"},
 		{"outdated with a name", []string{"outdated", "six"}, exitUsage, "", "must be a whole number"},
 		{"outdated with zero", []string{"outdated", "0"}, exitUsage, "", "must be a whole number"},
+		{"outdated with workers", []string{"outdated", "6", "--workers", "3"}, exitUsage, "", "unknown flag"},
 		{"outdated without database", []string{"outdated", "6"}, exitUsage, "", "database.url is not set"},
 		{"outdated in another folder", []string{"outdated", "6", "--path-prefix", "/other"}, exitUsage, "", "not inside library.root"},
 		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},

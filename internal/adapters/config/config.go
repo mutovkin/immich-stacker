@@ -175,11 +175,15 @@ func AddScopeFlags(flags *pflag.FlagSet) {
 	addText(flags, "path-prefix", "only consider files whose `path` in Immich starts with this")
 }
 
-// AddDatabaseFlags adds the flags for reading the photo folder into the database.
+// AddDatabaseFlags adds the flags for access to the database.
 func AddDatabaseFlags(flags *pflag.FlagSet) {
-	addText(flags, "mount", "library `folder` as this program sees it (default: the same as --root)")
 	addText(flags, "database-url", "`address` of the PostgreSQL database for tags, without a password")
 	addText(flags, "database-password-file", "`file` that holds the password of the database")
+}
+
+// AddFolderFlags adds the flags for reading the photo folder into the database.
+func AddFolderFlags(flags *pflag.FlagSet) {
+	addText(flags, "mount", "library `folder` as this program sees it (default: the same as --root)")
 	addNumber(flags, "workers", "`number` of files to read at the same time, with about 100 MB of memory each")
 }
 

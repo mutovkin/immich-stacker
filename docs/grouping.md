@@ -12,10 +12,14 @@ as unmatched and left alone.
   such as `P` or `IMG_`. The counter has at least three digits.
 - `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. A short number
   after it, as in `20100123-153505_2.CR2`, belongs to the shot, because programs add it to
-  pictures of the same second. A name with another number after the time, such as
-  `20210906-120000_IMG_1234.jpg`, is left alone, because the number may be all that tells two
-  pictures apart. These shots join a sequence only if the camera wrote a file number or marked them
-  as a bracket.
+  pictures of the same second. So does everything up to the last number that may tell two pictures
+  apart, such as `_IMG_1234` in `20210906-120000_IMG_1234-DxO.dng`. A single digit later in the name
+  is a version, as in `-HDR-2`. These shots join a sequence only if the camera wrote a file number or
+  marked them as a bracket.
+
+A counter with more than seven digits is a date, as in `20210906-120000-IMG_20210906_120000.jpg`, and
+one without a prefix before another number is a folder, as in `20210906-120000-100_1234.jpg`. Such
+names follow the second form.
 
 `grouping.name-patterns` replaces these forms with your own.
 
@@ -119,7 +123,10 @@ With a database, the tags of the files add these rules:
 - In a sequence, the shot with the most stars beats the one with the middle exposure. All files and
   sidecars of a shot count, but the kind of file counts more than the stars. `cover.rating: false`
   turns this off.
-- Of two PureRAW files of one shot, the one from the newer version wins.
+- Of two PureRAW files of one shot, the one from the newer version wins. Both beat a DNG from another
+  DxO program.
+- The sidecar `A.xmp` belongs to the RAW file, such as `A.rw2`. The sidecar of another file has its
+  whole name, as in `A.jpg.xmp`.
 
 ## Existing stacks
 

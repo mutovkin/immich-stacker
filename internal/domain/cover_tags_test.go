@@ -170,3 +170,22 @@ func TestCoverFromTags(t *testing.T) {
 		})
 	}
 }
+
+// The camera wrote a JPEG beside its RAW file, and only the converted DNG is left.
+func TestCameraJPEGBesideAConvertedFile(t *testing.T) {
+	t.Parallel()
+	for name, tags := range map[string]string{
+		"converted": `{"IFD0:Software": "DxO PureRAW 5"}`, "merged": `{"XMP-aux:IsMergedHDR": true}`, "camera": `{}`,
+	} {
+		groups := BuildGroups(assets(
+			photo{name: "20210906-120000-P1000001.dng", tags: tags}, photo{name: "20210906-120000-P1000001.jpg", tags: `{}`},
+		), byTags).Groups
+		if len(groups) != 1 {
+			t.Fatalf("%s: %d groups", name, len(groups))
+		}
+		want := "20210906-120000-P1000001.dng"
+		if got := groups[0].Cover(CoverRules{}).Name; got != want {
+			t.Errorf("%s: cover = %s, want %s", name, got, want)
+		}
+	}
+}

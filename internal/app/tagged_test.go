@@ -190,3 +190,32 @@ func TestStopCompletesTheChangeThatHasBegun(t *testing.T) {
 		t.Errorf("undo: err = %v, calls = %q", err, lib.calls[calls:])
 	}
 }
+
+func TestSidecarOf(t *testing.T) {
+	t.Parallel()
+	const rating, document = "XMP-xmp:Rating", "XMP-xmpMM:OriginalDocumentID"
+	value := func(text string) map[string]jsontext.Value {
+		return map[string]jsontext.Value{rating: jsontext.Value(text)}
+	}
+	tags := tagsByPath{
+		"A.xmp":     {rating: jsontext.Value("3"), document: jsontext.Value(`"DOC"`)},
+		"A.rw2.xmp": value("5"), "A.jpg.xmp": value("1"), "B.XMP": value("2"), "C.jpg.XMP": value("4"),
+	}
+	for photo, want := range map[string]string{
+		"A.rw2": "5 \"DOC\"", // both files of the RAW file, and the more exact name wins
+		"A.jpg": "1 ",
+		"A.dng": " ", // A.xmp belongs to the RAW file, and other formats hold their own tags
+		"B.CR2": "2 ",
+		"B.tif": " ",
+		"C.jpg": "4 ",
+		"D.rw2": " ",
+	} {
+		sidecar := tags.sidecar(photo)
+		if got := string(sidecar[rating]) + " " + string(sidecar[document]); got != want {
+			t.Errorf("%s: tags = %q, want %q", photo, got, want)
+		}
+	}
+	if len(tags["A.xmp"]) != 2 || string(tags["A.xmp"][rating]) != "3" {
+		t.Errorf("the tags of the files were changed: %v", tags["A.xmp"])
+	}
+}
