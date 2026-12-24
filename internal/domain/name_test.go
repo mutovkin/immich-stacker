@@ -177,6 +177,16 @@ func TestPicturesOfOneSecond(t *testing.T) {
 		{"-IMAG0049_BURST2.jpg", "-IMAG0049_BURST3.jpg"},
 		{"-2.jpg", " (2).jpg"},
 		{"-HDR-12-7.jpg", "-HDR-12-8.jpg"},
+		{"-NYC_2021_12.cr2", "-NYC_2021_13.cr2"},
+		{"-Paris_1234_12.cr2", "-Paris_1234_13.cr2"},
+		{"-IMG_210906_12.jpg", "-IMG_210906_13.jpg"},
+		{"-IMG_100_12.jpg", "-IMG_100_13.jpg"},
+		{"_V1234.jpg", "_V1235.jpg"},
+		{"_V12.jpg", "_V13.jpg"},
+		{"_HDR_0012.jpg", "_HDR_0013.jpg"},
+		{" Pano 0012.jpg", " Pano 0013.jpg"},
+		{"-Wedding-Edit-0012.jpg", "-Wedding-Edit-0013.jpg"},
+		{"-P1000001-BURST002.jpg", "-P1000001-BURST003.jpg"},
 	} {
 		first, _, ok1 := (Names{}).Parse(start + pair[0])
 		second, _, ok2 := (Names{}).Parse(start + pair[1])
@@ -200,7 +210,7 @@ func TestPicturesOfOneSecond(t *testing.T) {
 		{"-DSC01160.arw", "-DSC01160-359.jpg"},
 		{
 			".rw2", "-rw2_DeepPRIME_XD_3.dng", "-HDR2.jpg", "-Edit2.tif", "-v2.jpg", "-DeepPRIME3.dng", "_Pano_556.jpg",
-			"-Edit-2048px.jpg", "-HDR-Pano-3.dng", "-denoise-gigapixel-2_00x.jpg", "-copy 2.jpg", "-Edit-8bit.tif", "_Perfectly_Clear_3.jpg",
+			"-Edit-2048px.jpg", "-HDR-Pano-3.dng", "-denoise-gigapixel-2_00x.jpg", "-copy 2.jpg", "-Edit-8bit.tif", "-CR2_DxO_DeepPRIME_XD3-1.dng", "-Enhanced-NR-2.dng", "-crop-2.jpg", "-DxO_PL8-2.jpg", "_Perfectly_Clear_3.jpg",
 		},
 	} {
 		first, _, _ := (Names{}).Parse(start + versions[0])

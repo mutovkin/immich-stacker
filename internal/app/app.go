@@ -170,13 +170,14 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 	for _, stack := range stacks {
 		existing[stack.ID] = stack
 	}
+	checked := newCheckedStacks(s.Stacks, stacks)
 	end = result{ending: endApplied, journal: journal.Name()}
 	for i, action := range changes {
 		if ctx.Err() != nil {
 			break
 		}
 		failure := record(journal, newEntry(action, existing), func(entry *ports.Entry) error {
-			return checkedStacks{s.Stacks}.apply(context.WithoutCancel(ctx), entry)
+			return checked.apply(context.WithoutCancel(ctx), entry)
 		})
 		if failure == nil {
 			end.done.add(string(action.Verb))

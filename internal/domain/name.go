@@ -131,18 +131,19 @@ const (
 )
 
 // notPictures finds the parts of a name whose numbers do not count pictures: formats, sizes, and
-// numbers after a word that says how a version was made, as in -CR2_DxO_DeepPRIME XD2s-HDR-2.
+// numbers after a word that says how a version was made, as in -CR2_DxO_DeepPRIME XD2s-HDR-2. A counter
+// often begins with a zero, and a version never does.
 var notPictures = regexp.MustCompile(`(?i)(^|[^\p{L}\d])(?:` +
-	`(?:cr2|cr3|rw2|k25)|` +
+	`cr2|cr3|rw2|k25|` +
 	`\d+(?:[._]\d+)?(?:x|px|mp|bit|dpi)|\d+x\d+|` +
-	`(?:hdr|pano|panorama|edit|edited|copy|final|version|v|dxo|pureraw|deepprime|xd|luminar|clear|denoise|gigapixel|topaz)` +
-	`(?:[-_ ]?\(?\d{1,4}\)?s?)?` +
+	`v[1-9]|(?:xd|pl)\d?s?(?:[-_ ][1-9])?|` +
+	`(?:hdr|pano|panorama|edit|edited|copy|final|version|dxo|pureraw|deepprime|luminar|clear|denoise|gigapixel|topaz|nr|crop|bw|web)` +
+	`(?:[-_ ]?\(?[1-9]\d{0,3}\)?)?` +
 	`)($|[^\p{L}\d])`)
 
 var (
 	anyNumber    = regexp.MustCompile(`\d+\)?`)
 	cameraPrefix = regexp.MustCompile(`^_*[A-Z]{1,4}_?$`) // IMG_, _DSC, P
-	longNumber   = regexp.MustCompile(`\d{3,}`)
 	year         = regexp.MustCompile(`^(?:19|20)\d\d$`)
 	burst        = regexp.MustCompile(`(?i)burst`)
 )
@@ -169,22 +170,18 @@ func identity(rest string) string {
 }
 
 // countsPictures reports whether the counter that a built-in pattern found is one of a camera, and what
-// follows it is a version. A longer number is a date, as in -IMG_20210906_120000. A shorter one before
-// another number can be a folder, a year or a date, as in -100_1234, -Paris_2021_0012 and
-// -IMG_210906_120000. Four or five digits after the letters of a camera are safe, as in -DSC01160-359.
+// follows it is a version, as in -IMG_1234-2 and -DSC01160-359. A longer number is a date, as in
+// -IMG_20210906_120000. Before another number, only four or five digits after the letters of a camera are
+// safe. Others can be a folder, a year or a date, as in -100_1234, -Paris_2021_0012 and -IMG_210906_120000.
 func countsPictures(match []string, rest string) bool {
 	prefix, counter, more := match[3], match[4], identity(rest)
 	switch {
-	case len(counter) >= folderAndFile:
-		return len(counter) == folderAndFile
-	case more == "":
-		return true
-	case !cameraPrefix.MatchString(prefix) || burst.MatchString(more):
+	case len(counter) > folderAndFile || burst.MatchString(more):
 		return false
-	case !longNumber.MatchString(more):
-		return true // as in -IMG_1234-2
+	case len(counter) == folderAndFile || more == "":
+		return true
 	default:
-		return (len(counter) == 4 || len(counter) == 5) && !year.MatchString(counter)
+		return cameraPrefix.MatchString(prefix) && (len(counter) == 4 || len(counter) == 5) && !year.MatchString(counter)
 	}
 }
 

@@ -17,6 +17,9 @@ var errJournal = errors.New("the journal cannot be written")
 // errChanged means that somebody changed the stacks of the library while the program worked.
 var errChanged = errors.New("its stacks were changed in the meantime")
 
+// errGone means that a photo of the plan was deleted.
+var errGone = errors.New("one of its photos no longer exists")
+
 // record makes one change between two lines of the journal. The first one is on the disk before the
 // change. The work adds to the entry what it did.
 func record(journal ports.Journal, entry ports.Entry, work func(*ports.Entry) error) error {
@@ -37,7 +40,44 @@ func record(journal ports.Journal, entry ports.Entry, work func(*ports.Entry) er
 
 // checkedStacks makes changes and checks the state before each of them, because it may have changed since
 // the plan was made. Immich takes a file out of its old stack without a word if a new one gets it.
-type checkedStacks struct{ ports.StackStore }
+type checkedStacks struct {
+	ports.StackStore
+
+	listed map[string]string // stack of each file at the start, and of the files stacked since
+}
+
+func newCheckedStacks(store ports.StackStore, stacks []domain.Stack) checkedStacks {
+	s := checkedStacks{StackStore: store, listed: map[string]string{}}
+	for _, stack := range stacks {
+		s.note(stack.ID, stack.Assets)
+	}
+	return s
+}
+
+func (s checkedStacks) note(id string, files []string) {
+	for _, file := range files {
+		s.listed[file] = id
+	}
+}
+
+// StackOf implements ports.StackStore. If Immich knows no stack, because the files are archived, the
+// list may.
+func (s checkedStacks) StackOf(ctx context.Context, file string) (string, error) {
+	id, err := s.StackStore.StackOf(ctx, file)
+	if id != "" || err != nil || s.listed[file] == "" {
+		return id, err
+	}
+	stack, err := s.Stack(ctx, s.listed[file])
+	switch {
+	case errors.Is(err, ports.ErrNoStack):
+		return "", nil
+	case err != nil:
+		return "", err
+	case !slices.Contains(stack.Assets, file):
+		return "", nil
+	}
+	return stack.ID, nil
+}
 
 // apply makes a change of the plan.
 func (s checkedStacks) apply(ctx context.Context, entry *ports.Entry) error {
@@ -77,6 +117,9 @@ func (s checkedStacks) unchanged(ctx context.Context, planned []ports.RemovedSta
 	}
 	for _, file := range files {
 		id, err := s.StackOf(ctx, file)
+		if errors.Is(err, ports.ErrNoAsset) {
+			return errGone
+		}
 		if err != nil {
 			return err
 		}
@@ -109,6 +152,9 @@ func (s checkedStacks) remove(ctx context.Context, old ports.RemovedStack, entry
 func (s checkedStacks) create(ctx context.Context, entry *ports.Entry) (err error) {
 	entry.Created, err = s.CreateStack(ctx, entry.Assets)
 	entry.Unknown = err != nil && !errors.Is(err, ports.ErrRefused)
+	if err == nil {
+		s.note(entry.Created, entry.Assets)
+	}
 	return err
 }
 

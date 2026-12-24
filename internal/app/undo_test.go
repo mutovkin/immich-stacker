@@ -23,11 +23,13 @@ type server struct {
 
 	listed  func() // called after the stacks were listed, to change them behind the back of the program
 	changes int
-	made    int  // number of stacks ever created, so that no ID is used twice
-	dieAt   int  // the program ends at this change, counted from 1
-	after   bool // it ends, or the answer is lost, after the change instead of before it
-	lose    bool // only the answer is lost
-	refuse  bool // the change is refused
+	made    int             // number of stacks ever created, so that no ID is used twice
+	dieAt   int             // the program ends at this change, counted from 1
+	after   bool            // it ends, or the answer is lost, after the change instead of before it
+	lose    bool            // only the answer is lost
+	refuse  bool            // the change is refused
+	hidden  map[string]bool // archived files
+	missing map[string]bool // files that do not exist, or belong to somebody else
 }
 
 func (s *server) Stacks(ctx context.Context) ([]domain.Stack, error) {
@@ -39,6 +41,19 @@ func (s *server) Stacks(ctx context.Context) ([]domain.Stack, error) {
 }
 
 type crash struct{}
+
+// StackOf hides a stack like Immich: it answers only if a file is visible that is not the cover.
+func (s *server) StackOf(ctx context.Context, file string) (string, error) {
+	if s.missing[file] {
+		return "", ports.ErrNoAsset
+	}
+	id, err := s.library.StackOf(ctx, file)
+	stack, _ := s.Stack(ctx, id)
+	if !slices.ContainsFunc(stack.Assets, func(other string) bool { return other != stack.Cover && !s.hidden[other] }) {
+		return "", err
+	}
+	return id, err
+}
 
 func (s *server) step(change func()) error {
 	s.changes++
@@ -129,12 +144,16 @@ var allChanges = Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply
 // shelf keeps the journals of several runs and undos.
 type shelf struct {
 	journals []*memory
+	damaged  bool
 	failAt   int // number of the line that cannot be written, counted from 1 over all journals
 	lines    int
 }
 
 func (s *shelf) Journals() iter.Seq2[[]ports.Entry, error] {
 	return func(yield func([]ports.Entry, error) bool) {
+		if s.damaged && !yield(nil, errBoom) {
+			return
+		}
 		for _, journal := range s.journals {
 			if !yield(journal.entries, nil) {
 				return
@@ -331,10 +350,16 @@ func TestUndoLeavesChangesOfTheOwnerAlone(t *testing.T) {
 	}{
 		{"other file added", end{}, func(lib *server) {
 			replace(lib, rawA, domain.Stack{ID: newID(lib, rawA), Cover: exportA, Assets: []string{exportA, rawA, "x"}})
-		}, "holds other files", exportA + ": " + exportA + " " + rawA + " x"},
+		}, "changed since", exportA + ": " + exportA + " " + rawA + " x"},
 		{"new stack with one of the files", end{}, func(lib *server) {
 			replace(lib, rawB, domain.Stack{ID: "own", Cover: "x", Assets: []string{"x", rawB}})
 		}, "cannot be restored", "x: " + rawB + " x"},
+		{"another cover of a new stack", end{}, func(lib *server) {
+			replace(lib, rawA, domain.Stack{ID: newID(lib, rawA), Cover: rawA, Assets: []string{exportA, rawA}})
+		}, "changed since", rawA + ": " + exportA + " " + rawA},
+		{"stack of archived files", end{}, func(lib *server) {
+			replace(lib, rawB, domain.Stack{ID: "own", Cover: rawB, Assets: []string{rawB, "x"}})
+		}, "cannot be restored", rawB + ": " + rawB + " x"},
 		{"another cover", end{}, func(lib *server) {
 			replace(lib, rawC, domain.Stack{ID: "c", Cover: "x", Assets: []string{shotC + ".jxl", rawC, "x"}})
 		}, "cover was changed again", "x: " + shotC + ".jxl " + rawC + " x"},
@@ -348,7 +373,7 @@ func TestUndoLeavesChangesOfTheOwnerAlone(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			lib, journals := &server{library: split()}, &shelf{}
+			lib, journals := &server{library: split(), hidden: map[string]bool{"x": true}}, &shelf{}
 			first := strings.Split(lib.state(), "\n")
 			lib.with(tt.runEnd, func() { _ = serviceOf(lib, journals).Run(t.Context(), allChanges) })
 			tt.owner(lib)
@@ -388,6 +413,7 @@ func TestStacksChangedDuringARun(t *testing.T) {
 		"file of a new stack":  func(lib *server) { lib.stacks = append(lib.stacks, own("x", shotA+".jxl")) },
 		"cover of a new stack": func(lib *server) { lib.stacks = append(lib.stacks, own(shotA+".rw2", "x")) },
 		"old stack is larger":  func(lib *server) { lib.stacks[0].Assets = append(slices.Clone(lib.stacks[0].Assets), "x") },
+		"file is gone":         func(lib *server) { lib.missing = map[string]bool{shotB + "-DxO.dng": true} },
 		"old stack is gone":    func(lib *server) { lib.stacks = lib.stacks[1:] },
 		"other cover":          func(lib *server) { lib.stacks[1].Cover = shotC + "-x.jxl" },
 	} {
@@ -464,6 +490,91 @@ func (s *stoppedServer) CreateStack(ctx context.Context, ids []string) (string, 
 	return s.server.CreateStack(ctx, ids)
 }
 
+// Archived files hide a stack from the question which stack holds a file.
+func TestUndoFindsStacksOfArchivedFiles(t *testing.T) {
+	t.Parallel()
+	lib, journals := &server{library: split()}, &shelf{}
+	first := lib.state()
+	lib.hidden = map[string]bool{
+		shotA + ".rw2": true, shotB + ".rw2": true, shotB + "-HDR.dng": true, shotB + ".jxl": true, shotB + "-DxO.dng": true,
+	}
+	lib.with(end{at: 1, after: true}, func() { _ = serviceOf(lib, journals).Run(t.Context(), allChanges) })
+	if err := serviceOf(lib, journals).Undo(t.Context(), journals.last()); err != nil || lib.state() != first {
+		t.Errorf("%v, stacks:\n%s\nwant:\n%s", err, lib.state(), first)
+	}
+	if err := serviceOf(lib, journals).Run(t.Context(), allChanges); err != nil {
+		t.Fatal(err)
+	}
+	run := journals.last()
+	lib.sources = append(slices.Clone(lib.sources), source(shotA+"-DxO.dng"))
+	lib.hidden[shotA+"-DxO.dng"] = true
+	if err := serviceOf(lib, journals).Run(t.Context(), allChanges); err != nil {
+		t.Fatal(err)
+	}
+	wantRefused(t, lib, run, "undo later runs first")
+}
+
+// The key of another user, for example, must not look like a success.
+func TestUndoInAnotherLibrary(t *testing.T) {
+	t.Parallel()
+	lib, journals := &server{library: split()}, &shelf{}
+	if err := serviceOf(lib, journals).Run(t.Context(), allChanges); err != nil {
+		t.Fatal(err)
+	}
+	other := &server{library: &library{}, missing: map[string]bool{}}
+	for _, src := range lib.sources {
+		other.missing[src.ID] = true
+	}
+	wantRefused(t, other, journals.last()[:2], "none of the photos")
+}
+
+// If the owner deleted all photos of one shot, the journal still belongs to this library.
+func TestUndoAfterPhotosWereDeleted(t *testing.T) {
+	t.Parallel()
+	lib, journals := &server{library: split()}, &shelf{}
+	if err := serviceOf(lib, journals).Run(t.Context(), allChanges); err != nil {
+		t.Fatal(err)
+	}
+	lib.missing = map[string]bool{}
+	run := []ports.Entry{}
+	for _, entry := range journals.last() {
+		if entry.Created != "" && len(entry.Removed) == 0 {
+			run = append(run, entry)
+		}
+	}
+	if len(run) != 1 {
+		t.Fatalf("creates = %v, want one", run)
+	}
+	gone := ports.Entry{Action: "create", Cover: "gone", Assets: []string{"gone1", "gone2"}, Created: "gone"}
+	lib.missing["gone1"], lib.missing["gone2"] = true, true
+	if err := serviceOf(lib, journals).Undo(t.Context(), append(run, gone)); err != nil {
+		t.Error(err)
+	}
+}
+
+// The list of the start and the changes since tell about stacks that Immich hides.
+func TestStackOfArchivedFiles(t *testing.T) {
+	t.Parallel()
+	lib := &server{library: &library{stacks: []domain.Stack{
+		{ID: "one", Cover: "a", Assets: []string{"a", "b", "c"}}, {ID: "two", Cover: "d", Assets: []string{"d", "e"}},
+	}}, hidden: map[string]bool{"b": true, "c": true, "e": true, "y": true}}
+	list, err := lib.Stacks(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	stacks := newCheckedStacks(lib, list)
+	entry := ports.Entry{Assets: []string{"x", "y"}}
+	if err := stacks.create(t.Context(), &entry); err != nil {
+		t.Fatal(err)
+	}
+	lib.stacks = []domain.Stack{{ID: "one", Cover: "a", Assets: []string{"a", "b"}}, {ID: entry.Created, Cover: "x", Assets: entry.Assets}}
+	for file, want := range map[string]string{"a": "one", "b": "one", "c": "", "d": "", "e": "", "x": entry.Created, "y": entry.Created, "z": ""} {
+		if got, err := stacks.StackOf(t.Context(), file); got != want || err != nil {
+			t.Errorf("stack of %s = %q, %v, want %q", file, got, err, want)
+		}
+	}
+}
+
 // What other runs and undos did helps to tell whose a stack is.
 func TestUndoKnowsOtherJournals(t *testing.T) {
 	t.Parallel()
@@ -497,6 +608,46 @@ func TestUndoKnowsOtherJournals(t *testing.T) {
 		if err := service.Undo(t.Context(), run); !errors.Is(err, ErrFailedActions) || lib.state() != state {
 			t.Errorf("%v, %s, stacks:\n%s\nwant:\n%s", err, &errOut, lib.state(), state)
 		}
+	})
+	t.Run("undone, brought back and undone again after a run that ended early", func(t *testing.T) {
+		t.Parallel()
+		lib, journals := &server{library: split()}, &shelf{}
+		first := lib.state()
+		run := do(t, lib, journals, end{at: 1, after: true})
+		done := lib.state()
+		undo(t, lib, journals, run, first)
+		undo(t, lib, journals, journals.last(), done)
+		undo(t, lib, journals, run, first)
+	})
+	failing := func(t *testing.T, lib *server, journals *shelf, run []ports.Entry, reason string) {
+		t.Helper()
+		state := lib.state()
+		var errOut strings.Builder
+		service := serviceOf(lib, journals)
+		service.Report = NewTextReporter(io.Discard, &errOut)
+		if err := service.Undo(t.Context(), run); !errors.Is(err, ErrFailedActions) || !strings.Contains(errOut.String(), reason) {
+			t.Errorf("err = %v, output = %s, want %q", err, &errOut, reason)
+		}
+		if !strings.Contains(lib.state(), shotA+".rw2") { // the later stack
+			t.Errorf("stacks:\n%s\nbefore:\n%s", lib.state(), state)
+		}
+	}
+	t.Run("a later run made the stack, and its journal is damaged", func(t *testing.T) {
+		t.Parallel()
+		lib, journals := &server{library: split()}, &shelf{}
+		run := do(t, lib, journals, end{at: 1})
+		do(t, lib, journals, end{})
+		journals.journals, journals.damaged = journals.journals[:1], true
+		failing(t, lib, journals, run, "undo of another run: boom")
+	})
+	t.Run("the undo was refused, then a later run replaced the stack", func(t *testing.T) {
+		t.Parallel()
+		lib, journals := &server{library: split()}, &shelf{}
+		run := do(t, lib, journals, end{})
+		lib.with(end{at: 5, refuse: true}, func() { _ = serviceOf(lib, journals).Undo(t.Context(), run) })
+		lib.sources = append(slices.Clone(lib.sources), source(shotA+"-DxO.dng"))
+		do(t, lib, journals, end{})
+		failing(t, lib, journals, run, "undo later runs first")
 	})
 	t.Run("the owner removed a restored stack", func(t *testing.T) {
 		t.Parallel()
@@ -543,6 +694,21 @@ func TestJournalThatCannotBeWritten(t *testing.T) {
 			if err := serviceOf(lib, journals).Undo(t.Context(), run); err != nil || lib.state() != first {
 				t.Errorf("line %d, undo line %d: %v, stacks:\n%s\nwant:\n%s", failAt, undoFailAt, err, lib.state(), first)
 			}
+		}
+	}
+}
+
+// Journals of earlier versions do not say what is in a stack. If a later run replaced it, the undo says so.
+func TestUndoOfTheEarlierOfTwoOlderJournals(t *testing.T) {
+	t.Parallel()
+	for _, id := range []string{"new1", ""} { // the first versions had no IDs of removed stacks
+		later := []ports.Entry{{Action: "regroup", Removed: []ports.RemovedStack{{ID: id, Cover: "a", Assets: []string{"a", "b"}}}, Created: "new2"}}
+		service := Service{
+			Stacks:   &library{stacks: []domain.Stack{{ID: "new2", Cover: "c", Assets: []string{"a", "b", "c"}}}},
+			Journals: &shelf{journals: []*memory{{entries: later}}}, Report: NewTextReporter(io.Discard, io.Discard),
+		}
+		if err := service.Undo(t.Context(), []ports.Entry{{Action: "create", Created: "new1"}}); !errors.Is(err, ErrFailedActions) {
+			t.Errorf("ID %q: err = %v", id, err)
 		}
 	}
 }

@@ -176,7 +176,7 @@ func TestErrors(t *testing.T) {
 	t.Run("which answers leave a stack unknown", func(t *testing.T) {
 		t.Parallel()
 		for status, want := range map[int]struct{ refused, missing bool }{
-			http.StatusBadRequest: {true, true}, http.StatusNotFound: {true, true},
+			http.StatusBadRequest: {true, true}, http.StatusNotFound: {true, false},
 			http.StatusUnauthorized: {true, false}, http.StatusForbidden: {true, false},
 			http.StatusInternalServerError: {}, http.StatusBadGateway: {}, http.StatusGatewayTimeout: {},
 		} {
@@ -187,7 +187,7 @@ func TestErrors(t *testing.T) {
 			if _, err := client.Stack(t.Context(), "s"); err == nil || errors.Is(err, ports.ErrNoStack) != want.missing {
 				t.Errorf("HTTP %d: %v, want missing = %t", status, err, want.missing)
 			}
-			if id, err := client.StackOf(t.Context(), "a"); id != "" || (err == nil) != want.missing {
+			if id, err := client.StackOf(t.Context(), "a"); id != "" || err == nil || errors.Is(err, ports.ErrNoAsset) != want.missing {
 				t.Errorf("HTTP %d: StackOf = %q, %v", status, id, err)
 			}
 		}

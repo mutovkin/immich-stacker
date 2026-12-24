@@ -14,8 +14,8 @@ as unmatched and left alone.
   up to the last number that may tell two pictures apart belongs to the shot, such as `_2` in
   `20100123-153505_2.CR2` and `_IMG_1234` in `20210906-120000_IMG_1234-DxO.dng`. A number is part of
   the version if it follows a word for one, as in `-HDR-2`, `-Pano-556` and `-Edit-3`, or gives a size,
-  as in `-2048px`. These shots join a sequence only if the camera wrote a file number or marked them as
-  a bracket.
+  as in `-2048px`. With a zero in front, as in `-HDR_0012`, it is a counter. These shots join a sequence
+  only if the camera wrote a file number or marked them as a bracket.
 
 Not every number is a counter. These names follow the second form:
 
