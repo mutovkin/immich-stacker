@@ -10,16 +10,22 @@ as unmatched and left alone.
 
 - `YYYYMMDD-HHMMSS-<prefix><counter>`. The prefix is optional and holds letters or underscores,
   such as `P` or `IMG_`. The counter has at least three digits.
-- `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. A short number
-  after it, as in `20100123-153505_2.CR2`, belongs to the shot, because programs add it to
-  pictures of the same second. So does everything up to the last number that may tell two pictures
-  apart, such as `_IMG_1234` in `20210906-120000_IMG_1234-DxO.dng`. A single digit later in the name
-  is a version, as in `-HDR-2`. These shots join a sequence only if the camera wrote a file number or
-  marked them as a bracket.
+- `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. Everything
+  up to the last number that may tell two pictures apart belongs to the shot, such as `_2` in
+  `20100123-153505_2.CR2` and `_IMG_1234` in `20210906-120000_IMG_1234-DxO.dng`. A number is part of
+  the version if it follows a word for one, as in `-HDR-2`, `-Pano-556` and `-Edit-3`, or gives a size,
+  as in `-2048px`. These shots join a sequence only if the camera wrote a file number or marked them as
+  a bracket.
 
-A counter with more than seven digits is a date, as in `20210906-120000-IMG_20210906_120000.jpg`, and
-one without a prefix before another number is a folder, as in `20210906-120000-100_1234.jpg`. Such
-names follow the second form.
+Not every number is a counter. These names follow the second form:
+
+- more than seven digits, which are a date, as in `20210906-120000-IMG_20210906_120000.jpg`
+- a folder, year or short date before another number, as in `20210906-120000-100_1234.jpg` and
+  `20210906-120000-Paris_2021_0012.jpg`
+- the number of a burst after it, as in `20210906-120000-IMAG0049_BURST002.jpg`
+
+A number after the counter of a camera is a version, as in `20210906-120000-IMG_1234-2.jpg`.
+
 
 `grouping.name-patterns` replaces these forms with your own.
 

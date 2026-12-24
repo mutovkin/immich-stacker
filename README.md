@@ -48,7 +48,8 @@ bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/imm
 The commands are `run`, `undo` and `scan`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
-image); `immich-stacker undo <journal>` reverses that run.
+image); `immich-stacker undo <journal>` reverses that run. To go back over several runs, undo the
+latest one first. The undo writes a journal too, and leaves alone what you changed since.
 
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
 that came out too small heals on the next run; one that came out too large is treated as

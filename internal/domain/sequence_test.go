@@ -3,6 +3,7 @@ package domain
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -364,6 +365,24 @@ func TestOrderOfFilesDoesNotMatter(t *testing.T) {
 	slices.Reverse(copies)
 	if second := BuildGroups(copies, byTime).Groups[0].Cover(); first != second {
 		t.Errorf("cover is %s or %s", first.Path, second.Path)
+	}
+}
+
+// A version with a number in its name counts as a shot of its own. It must not take the place of the
+// RAW file in the bracket.
+func TestVersionBesideAFrame(t *testing.T) {
+	t.Parallel()
+	for frame := range 3 {
+		var photos []photo
+		for i := range 3 {
+			photos = append(photos, photo{name: fmt.Sprintf("20210906-12000%d.cr2", i), sec: float64(i), tags: canon(100+i, []float64{0, -1, 1}[i], 0)})
+		}
+		version := photos[frame]
+		version.name = strings.TrimSuffix(version.name, ".cr2") + "-Lake7.tif"
+		got := BuildGroups(assets(append(photos, version)...), byTags).Groups
+		if len(got) != 1 || len(got[0]) != 3 || slices.ContainsFunc(got[0], func(a *Asset) bool { return a.Kind != KindRaw }) {
+			t.Errorf("version of frame %d: groups = %v, want the three RAW files", frame, got)
+		}
 	}
 }
 

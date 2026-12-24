@@ -125,56 +125,68 @@ var errNoIdentity = errors.New("it must mark a (?P<time>...) or a (?P<counter>..
 
 // The built-in patterns begin with the time as 20210906-120000, and take a counter only after it.
 const (
-	timeLength       = len("20210906-120000")
-	maxCounterDigits = 7 // of cameras, as in P1000001
+	dateLength = len("20210906-")
+	// folderAndFile is the length of a counter such as P1000001, which has the number of the folder too.
+	folderAndFile = 7
 )
 
-// These find the numbers after the time that can tell two pictures of one second apart: numbers right
-// after it as in -20210906_120000_07, one in the first word as in -P12 or _IMG_1234, and any number
-// of three digits. A short number later in the name counts versions, as in -HDR-2.
+// notPictures finds the parts of a name whose numbers do not count pictures: formats, sizes, and
+// numbers after a word that says how a version was made, as in -CR2_DxO_DeepPRIME XD2s-HDR-2.
+var notPictures = regexp.MustCompile(`(?i)(^|[^\p{L}\d])(?:` +
+	`(?:cr2|cr3|rw2|k25)|` +
+	`\d+(?:[._]\d+)?(?:x|px|mp|bit|dpi)|\d+x\d+|` +
+	`(?:hdr|pano|panorama|edit|edited|copy|final|version|v|dxo|pureraw|deepprime|xd|luminar|clear|denoise|gigapixel|topaz)` +
+	`(?:[-_ ]?\(?\d{1,4}\)?s?)?` +
+	`)($|[^\p{L}\d])`)
+
 var (
-	leadingNumbers = regexp.MustCompile(`^(?:[-_ ]*\(?\d+\)?)+`)
-	firstWord      = regexp.MustCompile(`^[-_ .]*\p{L}[\p{L}\d]*?_?\d+(?:[-_ ]*\(?\d+\)?)*(?:[^\p{L}\d]|$)`)
-	longNumber     = regexp.MustCompile(`\d{3,}`)
-	mergeNumber    = regexp.MustCompile(`(?i)[-_ ](?:hdr|pano|panorama)-$`)
+	anyNumber    = regexp.MustCompile(`\d+\)?`)
+	cameraPrefix = regexp.MustCompile(`^_*[A-Z]{1,4}_?$`) // IMG_, _DSC, P
+	longNumber   = regexp.MustCompile(`\d{3,}`)
+	year         = regexp.MustCompile(`^(?:19|20)\d\d$`)
+	burst        = regexp.MustCompile(`(?i)burst`)
 )
 
 // identity returns the start of a rest that belongs to the shot, up to the last number that may tell
-// it from another one.
+// it from another one. Every number may, unless it is known to do something else.
 func identity(rest string) string {
 	stem := strings.TrimSuffix(rest, path.Ext(rest))
-	start := 0 // after the format of the RAW file, as in -CR2_DxO.dng
-	if word := strings.IndexFunc(stem[min(1, len(stem)):], isSeparator) + 1; word > 1 && rawFormats[strings.ToLower(stem[1:word])] {
-		start = word
-	} else if len(stem) > 1 && rawFormats[strings.ToLower(stem[1:])] {
+	for { // neighbours share a separator, so one pass can miss every second part
+		hidden := notPictures.ReplaceAllStringFunc(stem, func(found string) string {
+			parts := notPictures.FindStringSubmatch(found)
+			return parts[1] + strings.Repeat("~", len(found)-len(parts[1])-len(parts[2])) + parts[2]
+		})
+		if hidden == stem {
+			break
+		}
+		stem = hidden
+	}
+	numbers := anyNumber.FindAllStringIndex(stem, -1)
+	if len(numbers) == 0 {
 		return ""
 	}
-	end := 0
-	for _, pattern := range []*regexp.Regexp{leadingNumbers, firstWord} {
-		if found := pattern.FindString(stem[start:]); found != "" {
-			end = max(end, start+strings.LastIndexFunc(found, isDigitOrBracket)+1)
-		}
-	}
-	for _, found := range longNumber.FindAllStringIndex(stem, -1) {
-		if !mergeNumber.MatchString(stem[:found[0]]) {
-			end = max(end, found[1])
-		}
-	}
-	return rest[:end]
+	return rest[:numbers[len(numbers)-1][1]]
 }
 
-func isSeparator(r rune) bool { return strings.ContainsRune("-_ .", r) }
-
-func isDigitOrBracket(r rune) bool { return r >= '0' && r <= '9' || r == ')' }
-
-// countsPictures reports whether the counter that a built-in pattern found is one of a camera. A longer
-// one is a date, as in -IMG_20210906_120000. One before another number is a folder, as in -100_1234.
+// countsPictures reports whether the counter that a built-in pattern found is one of a camera, and what
+// follows it is a version. A longer number is a date, as in -IMG_20210906_120000. A shorter one before
+// another number can be a folder, a year or a date, as in -100_1234, -Paris_2021_0012 and
+// -IMG_210906_120000. Four or five digits after the letters of a camera are safe, as in -DSC01160-359.
 func countsPictures(match []string, rest string) bool {
-	prefix, counter := match[3], match[4]
-	return len(counter) <= maxCounterDigits && (prefix != "" || !folderNumber.MatchString(rest))
+	prefix, counter, more := match[3], match[4], identity(rest)
+	switch {
+	case len(counter) >= folderAndFile:
+		return len(counter) == folderAndFile
+	case more == "":
+		return true
+	case !cameraPrefix.MatchString(prefix) || burst.MatchString(more):
+		return false
+	case !longNumber.MatchString(more):
+		return true // as in -IMG_1234-2
+	default:
+		return (len(counter) == 4 || len(counter) == 5) && !year.MatchString(counter)
+	}
 }
-
-var folderNumber = regexp.MustCompile(`^[-_ ]\d{3,}`)
 
 // Parse returns the shot and the part of the name that tells its versions apart. It reports
 // false for a name that matches no pattern.
@@ -197,17 +209,17 @@ func parseBuiltIn(name string) (shot Shot, rest string, ok bool) {
 	match := counted.FindStringSubmatch(name)
 	switch {
 	case match == nil:
-		if shot, rest, ok = parseName(timed, name); !ok {
+		if shot, _, ok = parseName(timed, name); !ok {
 			return Shot{}, "", false
 		}
 	case countsPictures(match, name[len(match[0]):]):
 		return parseName(counted, name)
 	default:
-		shot, rest = Shot{Date: match[1], Time: match[2]}, name[timeLength:]
+		shot = Shot{Date: match[1], Time: match[2]}
 	}
-	own := identity(rest)
-	shot.Copy += own
-	return shot, rest[len(own):], true
+	rest = name[dateLength+len(shot.Time):]
+	shot.Copy = identity(rest)
+	return shot, rest[len(shot.Copy):], true
 }
 
 func parseName(pattern *regexp.Regexp, name string) (shot Shot, rest string, ok bool) {

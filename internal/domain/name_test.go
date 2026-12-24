@@ -22,9 +22,9 @@ func TestDefaultNames(t *testing.T) {
 		"19991011-122330.jpg":                                {Shot{Date: "19991011", Time: "122330"}, ".jpg"},
 		"20100123-153505000.CR2":                             {Shot{Date: "20100123", Time: "153505000"}, ".CR2"},
 		"20100123-153505000-CR2_DxO_DeepPRIME.dng":           {Shot{Date: "20100123", Time: "153505000"}, "-CR2_DxO_DeepPRIME.dng"},
-		"20100123-153505_2.CR2":                              {Shot{Date: "20100123", Time: "153505", Copy: "2"}, ".CR2"},
-		"20100123-153505_2-CR2_DxO_DeepPRIME.dng":            {Shot{Date: "20100123", Time: "153505", Copy: "2"}, "-CR2_DxO_DeepPRIME.dng"},
-		"20100123-153505 (2).CR2":                            {Shot{Date: "20100123", Time: "153505", Copy: "2"}, ".CR2"},
+		"20100123-153505_2.CR2":                              {Shot{Date: "20100123", Time: "153505", Copy: "_2"}, ".CR2"},
+		"20100123-153505_2-CR2_DxO_DeepPRIME.dng":            {Shot{Date: "20100123", Time: "153505", Copy: "_2"}, "-CR2_DxO_DeepPRIME.dng"},
+		"20100123-153505 (2).CR2":                            {Shot{Date: "20100123", Time: "153505", Copy: " (2)"}, ".CR2"},
 		"20100123-153505_DxO_DeepPRIME_2.jpg":                {Shot{Date: "20100123", Time: "153505"}, "_DxO_DeepPRIME_2.jpg"},
 	} {
 		if shot, rest, ok := (Names{}).Parse(name); shot != want.shot || rest != want.rest || !ok {
@@ -159,6 +159,24 @@ func TestPicturesOfOneSecond(t *testing.T) {
 		{"-20210906120000123.jpg", "-20210906120000124.jpg"},
 		{"-99999999999999999999991.jpg", "-99999999999999999999992.jpg"},
 		{"-Photo_1234.jpg", ".jpg"},
+		{"-WhatsApp Image 2021-09-06 at 12.00.00.jpeg", "-WhatsApp Image 2021-09-06 at 12.00.00 (1).jpeg"},
+		{"-WhatsApp Image 2021-09-06 at 12.00.00 (1).jpeg", "-WhatsApp Image 2021-09-06 at 12.00.00 (2).jpeg"},
+		{"-Paris_2021_0012.jpg", "-Paris_2021_0013.jpg"},
+		{"-Wedding_2021-0012.cr2", "-Wedding_2021-0013.cr2"},
+		{"-Trip_2021_12.jpg", "-Trip_2021_13.jpg"},
+		{"-IMG_210906_120000_01.jpg", "-IMG_210906_120000_02.jpg"},
+		{"-IMG_100_1234.jpg", "-IMG_100_1235.jpg"},
+		{"-IMG_2021_0012.jpg", "-IMG_2021_0013.jpg"},
+		{"-100CANON_IMG_1234.jpg", "-100CANON_IMG_1235.jpg"},
+		{"-Smith-Wedding-12.jpg", "-Smith-Wedding-13.jpg"},
+		{"_New_York_12.jpg", "_New_York_13.jpg"},
+		{"_DSC-12.jpg", "_DSC-13.jpg"},
+		{"-20210906_120000_Burst01.jpg", "-20210906_120000_Burst02.jpg"},
+		{"-IMG_20210906_120000_BURST1.jpg", "-IMG_20210906_120000_BURST2.jpg"},
+		{"-IMAG0049_BURST002.jpg", "-IMAG0049_BURST003.jpg"},
+		{"-IMAG0049_BURST2.jpg", "-IMAG0049_BURST3.jpg"},
+		{"-2.jpg", " (2).jpg"},
+		{"-HDR-12-7.jpg", "-HDR-12-8.jpg"},
 	} {
 		first, _, ok1 := (Names{}).Parse(start + pair[0])
 		second, _, ok2 := (Names{}).Parse(start + pair[1])
@@ -174,7 +192,16 @@ func TestPicturesOfOneSecond(t *testing.T) {
 		{"_2.cr2", "_2-CR2_DxO.dng", "_2-HDR.jpg"},
 		{"_IMG_1234.cr2", "_IMG_1234-DxO.dng", "_IMG_1234-Edit-2.tif", "_IMG_1234 copy.jpg"},
 		{"-20210906_120000.heic", "-20210906_120000-denoise-clear_luminar4.jpeg"},
-		{"-P1000001.rw2", "-P1000001-1234.jpg", "-P1000001_20210906.jpg"},
+		{"-P1000001.rw2", "-P1000001-1234.jpg", "-P1000001_20210906.jpg", "-P1000001-2.jpg"},
+		{
+			"-IMG_1234.cr2", "-IMG_1234-2.jpg", "-IMG_1234 (2).jpg", "-IMG_1234-Pano-556-ProPhotoRGB.jpg",
+			"-IMG_1234-0041-Optimal.tiff", "-IMG_1234_aurora2019_051321_topaz_final.jxl",
+		},
+		{"-DSC01160.arw", "-DSC01160-359.jpg"},
+		{
+			".rw2", "-rw2_DeepPRIME_XD_3.dng", "-HDR2.jpg", "-Edit2.tif", "-v2.jpg", "-DeepPRIME3.dng", "_Pano_556.jpg",
+			"-Edit-2048px.jpg", "-HDR-Pano-3.dng", "-denoise-gigapixel-2_00x.jpg", "-copy 2.jpg", "-Edit-8bit.tif", "_Perfectly_Clear_3.jpg",
+		},
 	} {
 		first, _, _ := (Names{}).Parse(start + versions[0])
 		for _, rest := range versions {
@@ -184,7 +211,7 @@ func TestPicturesOfOneSecond(t *testing.T) {
 		}
 	}
 	// Dates and folder numbers count no pictures, so they must not form sequences.
-	for _, rest := range []string{"-20210906_120000.jpg", "-IMG_20210906_120000.jpg", "-100_1234.jpg"} {
+	for _, rest := range []string{"-20210906_120000.jpg", "-IMG_20210906_120000.jpg", "-100_1234.jpg", "-Paris_2021_0012.jpg"} {
 		if shot, _, _ := (Names{}).Parse(start + rest); shot.Counted {
 			t.Errorf("%s: counter %d", rest, shot.Counter)
 		}

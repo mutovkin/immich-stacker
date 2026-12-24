@@ -58,7 +58,12 @@ func scenario(t *testing.T, failOn int) string {
 	section("undo", output(t, append([]string{"undo", files[0]}, access...)...))
 	section("requests", strings.Join(server.Changes(), "\n")+"\n")
 	section("stacks", stackList(server))
-	return strings.ReplaceAll(b.String(), files[0], "JOURNAL")
+	undone, err := filepath.Glob(filepath.Join(journals, "*-undo.jsonl"))
+	if err != nil || len(undone) != 1 {
+		t.Fatalf("journals of the undo = %q, %v; want one", undone, err)
+	}
+	section("journal of the undo", readJournal(t, undone[0]))
+	return strings.NewReplacer(files[0], "JOURNAL", undone[0], "UNDO-JOURNAL").Replace(b.String())
 }
 
 func readJournal(t *testing.T, name string) string {

@@ -41,7 +41,7 @@ func TestExitCodes(t *testing.T) {
 		wantStderr string
 	}{
 		{"version", []string{"--version"}, exitOK, "dev", ""},
-		{"no command", nil, exitOK, "immich-stacker [command]", ""},
+		{"no command", []string{}, exitOK, "immich-stacker [command]", ""},
 		{"help", []string{"run", "--help"}, exitOK, "--key-file", ""},
 		{"unknown command", []string{"stack"}, exitUsage, "", `unknown command "stack"`},
 		{"option without command", []string{"--apply"}, exitUsage, "", "unknown flag: --apply"},
