@@ -33,6 +33,30 @@ takes longer, the next one starts at once.
 A cron expression was considered. It needs a library, and an hourly run that takes seconds has no
 need for an hour of its own.
 
+### A run without news ends early
+
+A photo is read once. Its tags, its checksum and the comparisons of its picture are in the database,
+and are used again until the file or the method changes. What a run repeats is the list of all
+assets of Immich. For 60,000 assets this is about 80 MB and took half a minute, while the program
+itself worked for 1.4 seconds. With 200,000 assets an hourly run would keep Immich busy for nothing.
+
+So the service first asks two short questions:
+
+1. Has Immich changed an asset after the newest change that the last complete run saw? The search
+   takes such a time (`updatedAfter`), and answered in 0.06 seconds. The times are those of Immich,
+   so the clocks of two computers are not compared.
+2. Has a file in the photo folder another size or date than in the database, or is one new or gone?
+   This took 0.07 seconds for 18,672 files on a local disk.
+
+If both answers are no, the run ends. Stacks that the service makes count as changes in Immich, so
+one more complete run follows them. Some changes are not seen this way, such as a photo that was
+deleted in Immich. A complete run therefore follows after `service.complete-interval`, a day by
+default. A new version of the program and other settings also start with a complete run, because the
+service always does so at its start.
+
+Reading only the changed assets was considered. The rules need the neighbours of each photo as well,
+and a complete run after real news is fast enough.
+
 ### A stack that is gone is not made again
 
 The journals hold the files of every stack the tool made. If a group has exactly the files of such a

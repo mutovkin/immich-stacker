@@ -12,13 +12,15 @@
 
 ## 2. Service
 
-- [ ] 2.1 Add the settings `service.interval` and `service.timeout`; verify all sources, the limits
-      and the example file
+- [ ] 2.1 Add the settings `service.interval`, `service.complete-interval` and `service.timeout`;
+      verify all sources, the limits and the example file
 - [ ] 2.2 Repeat runs; verify the interval, a long run, growing pauses after failures and the
       timeout with a simulated clock
-- [ ] 2.3 Stop in order; verify that the journal of a run that was stopped can be undone
-- [ ] 2.4 Write the status file and add `healthcheck`; verify every row of the table in the design
-- [ ] 2.5 Shorten the log; verify the number of lines of a run with nothing to do and of one with
+- [ ] 2.3 End a run early if there is nothing new; verify every scenario, that no photo and no list
+      of assets is read, and measure it with the test library
+- [ ] 2.4 Stop in order; verify that the journal of a run that was stopped can be undone
+- [ ] 2.5 Write the status file and add `healthcheck`; verify every row of the table in the design
+- [ ] 2.6 Shorten the log; verify the number of lines of a run with nothing to do and of one with
       500 failures
 
 ## 3. Container and documents
