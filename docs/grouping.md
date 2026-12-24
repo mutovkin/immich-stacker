@@ -62,7 +62,10 @@ applies:
   the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
   apart show one moment, and shots that are seconds apart are different pictures. With 0 they are
   never joined. The bursts of cameras that write no position follow the same rule.
-- **Nothing known.** Frames of other cameras are grouped by time and exposure, as below.
+- **Nothing known.** Drones, phones and exports without these tags say nothing about the sequence. Frames
+  with different exposures are grouped by time and exposure, as below, because they can be a bracket.
+  Frames with the same exposure are single shots, for which the pause above counts. If the files do
+  not hold the fraction of the second, they have to be from the same second.
 
 The limits for pauses grow with long exposures, because cameras take a dark frame of the same length
 after them. If the name of a file has no counter, the file number that Canon cameras write takes its
