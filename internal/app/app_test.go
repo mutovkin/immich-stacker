@@ -116,7 +116,7 @@ func run(t *testing.T, lib *library, options Options) outcome {
 	var out, errOut strings.Builder
 	journal := &memory{}
 	service := Service{Assets: lib, Stacks: lib, Journals: journal, Report: NewTextReporter(&out, &errOut)}
-	options.Root, options.Gap = "/mnt/photos", 2
+	options.Root, options.Rules.Gap = "/mnt/photos", 2
 	err := service.Run(t.Context(), options)
 	return outcome{out.String(), errOut.String(), journal, err}
 }
@@ -236,7 +236,7 @@ func TestApplyNeedsAJournal(t *testing.T) {
 	t.Parallel()
 	lib := sample()
 	service := Service{Assets: lib, Stacks: lib, Journals: &memory{fail: true}, Report: NewTextReporter(io.Discard, io.Discard)}
-	err := service.Run(t.Context(), Options{Root: "/mnt/photos", Gap: 2, Apply: true})
+	err := service.Run(t.Context(), Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply: true})
 	if !errors.Is(err, errBoom) || len(lib.calls) != 0 {
 		t.Errorf("err = %v, calls = %q; want no change without a journal", err, lib.calls)
 	}

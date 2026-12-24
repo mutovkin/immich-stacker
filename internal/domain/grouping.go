@@ -1,7 +1,6 @@
 package domain
 
 import (
-	"cmp"
 	"slices"
 	"time"
 )
@@ -15,11 +14,25 @@ type CrossAlbum struct {
 	Albums []string
 }
 
+// Rules are the choices for grouping shots.
+type Rules struct {
+	// Gap is the longest pause in seconds between two frames of a sequence, where the time
+	// decides.
+	Gap float64
+	// CameraTags says that the tags of the files were read. Shots without any then stay out of
+	// sequences.
+	CameraTags bool
+	// QuickShotPause is the longest pause between single shots of one sequence. With zero they
+	// are never joined. It needs the tags.
+	QuickShotPause time.Duration
+}
+
 // Grouping is the result of BuildGroups.
 type Grouping struct {
 	Groups     []Group      // intended stacks of two files or more, in order of appearance
 	Unmatched  []*Asset     // files whose names do not identify a shot
 	CrossAlbum []CrossAlbum // reported only, sorted by shot
+	Untagged   []*Asset     // files without the tags that the rules need
 }
 
 // versionKey identifies the files of one shot within one album.
@@ -34,12 +47,15 @@ type versions struct {
 	files map[versionKey]Group
 }
 
-// BuildGroups sorts files into the stacks they belong in. The gap is the longest pause in
-// seconds between two frames of a sequence. It marks in-camera JPEGs on the given assets.
-func BuildGroups(assets []*Asset, gap float64) Grouping {
+// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
+// assets.
+func BuildGroups(assets []*Asset, rules Rules) Grouping {
 	var result Grouping
 	shots := versions{files: map[versionKey]Group{}}
 	for _, a := range assets {
+		if rules.CameraTags && a.Capture == nil {
+			result.Untagged = append(result.Untagged, a)
+		}
 		if !a.HasShot {
 			result.Unmatched = append(result.Unmatched, a)
 			continue
@@ -55,7 +71,7 @@ func BuildGroups(assets []*Asset, gap float64) Grouping {
 		markCameraJPEGs(files)
 	}
 	result.CrossAlbum = shots.crossAlbum()
-	result.Groups = shots.merge(shots.sequences(gap))
+	result.Groups = shots.merge(rules.sequences(shots))
 	return result
 }
 
@@ -110,129 +126,6 @@ func (v versions) crossAlbum() []CrossAlbum {
 	}
 	slices.SortFunc(result, func(a, b CrossAlbum) int { return a.Shot.compare(b.Shot) })
 	return result
-}
-
-// frame stands for one shot in sequence detection.
-type frame struct {
-	key      versionKey
-	clock    time.Time // from the file name
-	taken    time.Time // EXIF capture date, zero if there is none
-	exposure float64
-	ev       EV
-}
-
-// stream is a run of counters from one camera within an album.
-type stream struct {
-	album  string
-	prefix string
-	camera Camera
-}
-
-// sequences maps every shot that continues a sequence to the first shot of that sequence.
-func (v versions) sequences(gap float64) map[versionKey]versionKey {
-	streams := map[stream][]frame{}
-	for _, key := range v.keys {
-		if !key.shot.Counted {
-			continue // nothing in the name says that two shots follow each other
-		}
-		files := v.files[key]
-		best := representative(files)
-		f := frame{key: key, clock: key.shot.clock(), exposure: best.Exposure, ev: best.EV}
-		if best.HasCaptureDate {
-			f.taken = best.Taken
-		}
-		for _, a := range files {
-			if !f.ev.Known {
-				f.ev = a.EV
-			}
-		}
-		id := stream{album: key.album, prefix: key.shot.Prefix, camera: best.Camera}
-		streams[id] = append(streams[id], f)
-	}
-
-	first := map[versionKey]versionKey{}
-	for _, frames := range streams {
-		slices.SortStableFunc(frames, func(a, b frame) int {
-			return cmp.Or(cmp.Compare(a.key.shot.Counter, b.key.shot.Counter), a.clock.Compare(b.clock))
-		})
-		start := 0
-		for i := 1; i < len(frames); i++ {
-			if follows(frames[i-1], frames[i], gap) && !startsNewBracket(frames[start:i], frames[i].ev) {
-				first[frames[i].key] = frames[start].key
-			} else {
-				start = i
-			}
-		}
-	}
-	return first
-}
-
-// representative returns the file closest to the camera original. Files of an unknown type
-// or without a capture date are a last resort.
-func representative(files Group) *Asset {
-	best := files[0]
-	for _, a := range files[1:] {
-		if cmp.Or(
-			compareBool(a.Kind != KindOther, best.Kind != KindOther),
-			compareBool(a.HasCaptureDate, best.HasCaptureDate),
-			cmp.Compare(a.Kind, best.Kind),
-		) > 0 {
-			best = a
-		}
-	}
-	return best
-}
-
-func compareBool(a, b bool) int {
-	switch {
-	case a == b:
-		return 0
-	case a:
-		return 1
-	default:
-		return -1
-	}
-}
-
-// follows reports whether two frames have consecutive counters and both clocks say they
-// were taken moments apart.
-func follows(prev, next frame, gap float64) bool {
-	if next.key.shot.Counter != prev.key.shot.Counter+1 {
-		return false
-	}
-	if prev.taken.IsZero() || next.taken.IsZero() || prev.clock.IsZero() || next.clock.IsZero() {
-		return false
-	}
-	allowed := gap + prev.exposure
-	byEXIF := next.taken.Sub(prev.taken).Seconds()
-	byName := next.clock.Sub(prev.clock).Seconds()
-	// File names carry whole seconds, hence the extra second.
-	return byEXIF >= 0 && byEXIF <= allowed && byName >= 0 && byName <= allowed+1
-}
-
-const (
-	burstSpread   = 0.45 // exposures of a burst stay within this many EV
-	bracketMargin = 0.15 // tolerance for a base exposure that moves between brackets
-)
-
-// startsNewBracket reports whether an exposure restarts a bracket. In the common orders
-// every frame after the first widens the exposure range. A frame that lands back inside
-// the range is taken as the first of the next bracket.
-func startsNewBracket(sequence []frame, ev EV) bool {
-	var known []float64
-	for _, f := range sequence {
-		if f.ev.Known {
-			known = append(known, f.ev.Value)
-		}
-	}
-	if !ev.Known || len(known) < 2 {
-		return false
-	}
-	low, high := slices.Min(known), slices.Max(known)
-	if high-low <= burstSpread {
-		return false
-	}
-	return low-bracketMargin <= ev.Value && ev.Value <= high+bracketMargin
 }
 
 // merge joins the files of every sequence and drops groups of one file.

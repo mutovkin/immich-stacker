@@ -57,7 +57,8 @@ type Asset struct {
 	Exposure       float64 // seconds, zero if unknown
 	EV             EV
 	Camera         Camera
-	StackID        string // existing stack, empty if there is none
+	Capture        *Capture // from the tags of the file, nil if they were not read
+	StackID        string   // existing stack, empty if there is none
 }
 
 // NewAsset derives an asset from library data. The root is the library folder.

@@ -82,8 +82,10 @@ type Scan struct {
 
 // Grouping holds the choices for the grouping rules.
 type Grouping struct {
-	Gap          time.Duration `mapstructure:"gap"`
-	NamePatterns []string      `mapstructure:"name-patterns"`
+	Gap            time.Duration `mapstructure:"gap"`
+	CameraTags     bool          `mapstructure:"camera-tags"`
+	QuickShotPause time.Duration `mapstructure:"quick-shot-pause"`
+	NamePatterns   []string      `mapstructure:"name-patterns"`
 }
 
 // Output says what is printed.
@@ -94,20 +96,22 @@ type Output struct {
 
 // defaults has every setting. A key that is not in here is unknown.
 var defaults = map[string]any{
-	"immich.url":             "",
-	"immich.key-file":        "",
-	"library.root":           "/mnt/photos",
-	"library.mount":          "",
-	"library.id":             "",
-	"library.path-prefix":    "",
-	"database.url":           "",
-	"database.password-file": "",
-	"scan.workers":           2,
-	"grouping.name-patterns": []string{},
-	"grouping.gap":           2 * time.Second,
-	"output.log-format":      FormatText,
-	"output.show":            8,
-	"journal-dir":            "~/.local/state/immich-stack",
+	"immich.url":                "",
+	"immich.key-file":           "",
+	"library.root":              "/mnt/photos",
+	"library.mount":             "",
+	"library.id":                "",
+	"library.path-prefix":       "",
+	"database.url":              "",
+	"database.password-file":    "",
+	"scan.workers":              2,
+	"grouping.name-patterns":    []string{},
+	"grouping.gap":              2 * time.Second,
+	"grouping.camera-tags":      true,
+	"grouping.quick-shot-pause": 500 * time.Millisecond,
+	"output.log-format":         FormatText,
+	"output.show":               8,
+	"journal-dir":               "~/.local/state/immich-stack",
 }
 
 // flagKeys maps the flags to the settings they change.
@@ -146,12 +150,16 @@ func AddScopeFlags(flags *pflag.FlagSet) {
 	addText(flags, "path-prefix", "only consider files whose `path` in Immich starts with this")
 }
 
-// AddScanFlags adds the flags for reading the photo folder.
-func AddScanFlags(flags *pflag.FlagSet) {
+// AddDatabaseFlags adds the flags for reading the photo folder into the database.
+func AddDatabaseFlags(flags *pflag.FlagSet) {
 	addText(flags, "mount", "library `folder` as this program sees it (default: the same as --root)")
 	addText(flags, "database-url", "`address` of the PostgreSQL database for tags, without a password")
 	addText(flags, "database-password-file", "`file` that holds the password of the database")
 	addNumber(flags, "workers", "`number` of files to read at the same time, with about 100 MB of memory each")
+}
+
+// AddScanFlags adds the flags of the scan alone.
+func AddScanFlags(flags *pflag.FlagSet) {
 	addNumber(flags, "show", "`number` of problems to print")
 }
 
@@ -159,7 +167,7 @@ func AddScanFlags(flags *pflag.FlagSet) {
 func AddRunFlags(flags *pflag.FlagSet) {
 	addText(flags, "library-id", "only consider assets of the library with this `ID`")
 	addText(flags, "gap", "longest `pause` between the frames of a sequence, such as 2s or 500ms")
-	addNumber(flags, "show", "`number` of planned stacks to print")
+	addNumber(flags, "show", "`number` of planned stacks and of problems to print")
 }
 
 func addNumber(flags *pflag.FlagSet, name, usage string) {
@@ -313,6 +321,9 @@ func checkValue(key string, value, example any) error {
 	case int:
 		_, valid = value.(int)
 		want = "a whole number"
+	case bool:
+		_, valid = value.(bool)
+		want = "true or false"
 	case time.Duration:
 		switch value.(type) {
 		case string, int, float64:
@@ -401,6 +412,8 @@ func (s Settings) check() error {
 		return errors.New("scan.workers must be at least 1")
 	case s.Grouping.Gap < 0:
 		return errors.New("grouping.gap must not be negative")
+	case s.Grouping.QuickShotPause < 0:
+		return errors.New("grouping.quick-shot-pause must not be negative")
 	case s.Output.Show < 0:
 		return errors.New("output.show must not be negative")
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:

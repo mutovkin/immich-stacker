@@ -12,7 +12,8 @@ as unmatched and left alone.
 - `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. A short number
   after it, as in `20100123-153505_2.CR2`, belongs to the shot, because programs add it to
   pictures of the same second. Two RAW files with the same name in this form are different
-  pictures, so the files of that name are left alone. These shots never join a sequence.
+  pictures, so the files of that name are left alone. These shots join a sequence only if the
+  camera wrote a file number.
 
 `grouping.name-patterns` replaces these forms with your own.
 
@@ -25,9 +26,41 @@ whatever subfolder they are in. A shot found in several albums is reported, not 
 
 ## Sequences
 
-Brackets and bursts are shots from one camera with consecutive counters. The capture times and
-the times in the file names must both be within `--gap` seconds, plus the exposure time of the
-previous shot. File names hold whole seconds, so they get one extra second.
+Brackets and bursts are shots from one camera with consecutive counters. With a database, the
+camera decides which of them belong together. Without one, the times and exposures do.
+
+### With a database
+
+`run` first reads new and changed files, as `scan` does, and then uses what the camera wrote into
+them. The converted DNG files of DxO PureRAW still hold these tags. The first rule that fits
+applies:
+
+- **Position in a series.** Panasonic cameras number the frames of each bracket and burst. Frames
+  belong together if their positions rise with their counters, in any order of exposures and even
+  if the clock of one of them is wrong. If a frame between them is missing, the pause must also be
+  within `grouping.gap`.
+- **Exposure offset.** Canon cameras write the offset of each frame of an automatic bracket. Frames
+  within `grouping.gap` belong together until an offset is repeated.
+- **Single shots.** They are joined only if the pause, from the end of one exposure to the start of
+  the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
+  apart show one moment, and shots that are seconds apart are different pictures. With 0 they are
+  never joined. The bursts of cameras that write no position follow the same rule.
+- **Nothing known.** Frames of other cameras are grouped by time and exposure, as below.
+
+The limits for pauses grow with long exposures, because cameras take a dark frame of the same length
+after them. If the name of a file has no counter, the file number that Canon cameras write takes its
+place.
+
+A file that is not in the photo folder or cannot be read is reported. If this leaves a shot without
+any tags, it does not join a sequence. If the database or the photo folder cannot be reached, `run`
+stops, because guessing would plan other stacks than the run before.
+
+`grouping.camera-tags: false` turns these rules off.
+
+### Without a database
+
+The capture times and the times in the file names must both be within `--gap` seconds, plus the
+exposure time of the previous shot. File names hold whole seconds, so they get one extra second.
 
 Shots without an EXIF capture date never join a sequence. Immich uses the file date for them,
 and files written in one batch are seconds apart whatever day they were taken.
@@ -53,13 +86,15 @@ symmetric bracket. Among several files of that shot, the most recently modified 
 ## Existing stacks
 
 - A stack that lies wholly inside an intended group is replaced by the larger one.
-- A stack that also holds other files is reported and left alone.
+- A stack that also holds other files is reported and left alone. That includes larger stacks that
+  were made without a database.
 - A stack with the right files but another cover is left alone, because that may be your own
   choice. `--fix-covers` changes it.
 
 ## Known limits
 
-- Splitting repeated brackets works for orders in which each frame widens the exposure range,
-  such as 0 + - ++ -- or - 0 +. Other orders come out as smaller or merged stacks.
-- Brackets with steps below half a stop can be merged with the next one.
+- Without a database, splitting repeated brackets works for orders in which each frame widens the
+  exposure range, such as 0 + - ++ -- or - 0 +. Other orders come out as smaller or merged stacks.
+- Without a database, brackets with steps below half a stop can be merged with the next one.
+- Without a database, single shots within `--gap` seconds of each other become one stack.
 - A panorama is not recognised as one. Its frames are grouped only if they pass as a burst.

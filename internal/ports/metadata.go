@@ -47,6 +47,9 @@ type MetadataStore interface {
 	Touch(ctx context.Context, file File) error
 	// MarkMissing notes that files are gone. Their tags are kept.
 	MarkMissing(ctx context.Context, paths []string) error
+	// Tags returns the chosen tags of every file whose path starts with the prefix, by path.
+	// Missing files are left out. A file without any of the tags has an empty map.
+	Tags(ctx context.Context, prefix string, names []string) (map[string]map[string]jsontext.Value, error)
 	// History returns the contents of a file, oldest first.
 	History(ctx context.Context, path string) ([]Version, error)
 }

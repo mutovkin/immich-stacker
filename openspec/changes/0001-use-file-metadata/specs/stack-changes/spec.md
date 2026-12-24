@@ -31,3 +31,13 @@ journals written before version 1.0.
 #### Scenario: Undo an older journal
 - **WHEN** `undo` is given a journal from an earlier release
 - **THEN** the changes recorded in it are reversed
+
+## ADDED Requirements
+
+### Requirement: A stopped run leaves no half-done change
+When it is asked to stop, the system SHALL complete and journal the change that has begun, start no
+other one, report what was done and exit with code 1. A second request SHALL end it at once.
+
+#### Scenario: Stop during a regroup
+- **WHEN** the program receives SIGTERM after it has deleted a stack that a larger one replaces
+- **THEN** it creates the larger stack, writes it to the journal and stops

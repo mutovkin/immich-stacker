@@ -66,7 +66,7 @@ func TestPlan(t *testing.T) {
 			t.Parallel()
 			list := assets(tt.photos...)
 			AssignStacks(list, tt.stacks)
-			actions := Plan(BuildGroups(list, defaultGap).Groups, tt.stacks, tt.fixCovers)
+			actions := Plan(BuildGroups(list, byTime).Groups, tt.stacks, tt.fixCovers)
 			if len(actions) != 1 {
 				t.Fatalf("got %d actions, want 1", len(actions))
 			}

@@ -1,9 +1,12 @@
 package domain
 
 import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"slices"
 	"testing"
+	"time"
 )
 
 const testRoot = "/mnt/photos"
@@ -22,6 +25,7 @@ type photo struct {
 	noModel   bool
 	noCapture bool    // no EXIF data at all
 	fileSec   float64 // file date in seconds, for photos without a capture date
+	tags      string  // JSON object with the tags of a scan, empty for a file that was not scanned
 }
 
 func (p photo) source() Source {
@@ -62,7 +66,17 @@ func (p photo) source() Source {
 	return src
 }
 
-func (p photo) asset() *Asset { return NewAsset(p.source(), testRoot, Names{}) }
+func (p photo) asset() *Asset {
+	asset := NewAsset(p.source(), testRoot, Names{})
+	if p.tags != "" {
+		var tags map[string]jsontext.Value
+		if err := json.Unmarshal([]byte(p.tags), &tags); err != nil {
+			panic(err)
+		}
+		asset.Capture = NewCapture(tags)
+	}
+	return asset
+}
 
 func assets(photos ...photo) []*Asset {
 	list := make([]*Asset, 0, len(photos))
@@ -75,9 +89,11 @@ func assets(photos ...photo) []*Asset {
 // frames returns consecutive RAW frames, one per shutter speed, step seconds apart.
 func frames(first int, step float64, speeds ...string) []photo {
 	list := make([]photo, 0, len(speeds))
+	noon := time.Date(2021, 9, 6, 12, 0, 0, 0, time.UTC)
 	for i, speed := range speeds {
+		at := time.Duration(float64(i) * step * float64(time.Second))
 		list = append(list, photo{
-			name:    fmt.Sprintf("20210906-120000-P%07d.rw2", first+i),
+			name:    fmt.Sprintf("%s-P%07d.rw2", noon.Add(at).Format("20060102-150405"), first+i),
 			sec:     float64(i) * step,
 			shutter: speed,
 		})

@@ -41,6 +41,16 @@ JOIN file AS f ON f.id = t.file_id
 WHERE f.path = sqlc.arg(path)
 ORDER BY t.first_seen_at, t.sha256;
 
+-- name: CurrentTags :many
+SELECT f.path, coalesce((
+    SELECT jsonb_object_agg(e.key, e.value)
+    FROM jsonb_each(t.tags) AS e
+    WHERE e.key = ANY(sqlc.arg(names)::text[])
+), '{}')::jsonb AS tags
+FROM file AS f
+JOIN file_tags AS t ON t.file_id = f.id AND t.sha256 = f.sha256
+WHERE starts_with(f.path, sqlc.arg(prefix)) AND f.missing_since IS NULL;
+
 -- name: ForeignTables :one
 SELECT count(*)
 FROM pg_catalog.pg_class AS c

@@ -95,6 +95,8 @@ type fakeStore struct {
 	files   map[string]ports.File
 	saved   []string
 	saveErr error
+	tags    map[string]map[string]jsontext.Value // answers of Tags
+	tagsErr error
 }
 
 func (s *fakeStore) Files(_ context.Context, prefix string) (list []ports.File, err error) {
@@ -134,6 +136,18 @@ func (s *fakeStore) MarkMissing(_ context.Context, paths []string) error {
 		s.files[path] = file
 	}
 	return nil
+}
+
+func (s *fakeStore) Tags(
+	_ context.Context, prefix string, _ []string,
+) (map[string]map[string]jsontext.Value, error) {
+	found := map[string]map[string]jsontext.Value{}
+	for path, file := range s.files {
+		if strings.HasPrefix(path, prefix) && !file.Missing {
+			found[path] = s.tags[path]
+		}
+	}
+	return found, s.tagsErr
 }
 
 func (s *fakeStore) History(context.Context, string) ([]ports.Version, error) { return nil, nil }

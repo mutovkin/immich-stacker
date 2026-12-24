@@ -99,6 +99,24 @@ working folder to `/` after it has opened the photo folder.
    frames of one AEB series with distinct offsets close in time.
 3. The rules based on time and exposure, for files whose tags say nothing.
 
+Two frames of which the tags say different things are not joined.
+
+A position counts more than the clock. In 133 of 21,448 pairs of the survey, the capture times
+of two frames of one series are seven or eight hours apart, because a program has corrected the
+time zone of only one of them. The time in the file name was right each time. So one clock
+is enough, and for frames without a gap in their positions it only has to agree within a minute
+and three exposure times. A camera needs up to 2.3 exposure times for its dark frame, and a full
+buffer delayed one frame by 13 seconds.
+
+Single shots of the DC-FZ80 also have a position, which counts on through the day. It is ignored
+unless the burst mode is on. Counters go from 1197343 to 1207344 when the camera starts a new
+folder, so the folder and the file are compared separately. With these rules, 5,679 of the 5,680
+complete brackets of the survey are one group each, against 3,775 with times and exposures. The
+last one also holds a copy of one of its frames, which belongs there.
+
+Files named only by time have no counter, but Canon cameras write a file number that takes its
+place. Canon bursts have no position, so they follow the rule for single shots.
+
 Frames that the camera marked as single are joined only when the pause between them, from the
 end of one exposure to the start of the next, is at most `grouping.quick-shot-pause`. Shots
 seconds apart are separate pictures; shots milliseconds apart are one moment. In the survey,

@@ -19,6 +19,26 @@ frames without such tags.
 - **WHEN** three frames of one automatic bracket have the offsets -2, 0 and +2 and are taken within the gap
 - **THEN** they form one group, and a repeated offset starts the next one
 
+#### Scenario: Clock of one frame is wrong
+- **WHEN** the capture time of one frame is hours off, but its position and the time in its name fit
+- **THEN** it stays in the group of its bracket
+
+#### Scenario: Missing frame
+- **WHEN** the second of five bracketed frames was deleted and the others were taken within the gap
+- **THEN** the four frames form one group
+
+#### Scenario: New folder on the memory card
+- **WHEN** the counters of a bracket go from 1197343 to 1207344 because the camera started a new folder
+- **THEN** the frames form one group
+
+#### Scenario: File name without a counter
+- **WHEN** the names of a Canon bracket hold only the time, and the files hold the file number of the camera
+- **THEN** the frames form one group
+
+#### Scenario: Tags that were not read
+- **WHEN** no file of a shot is in the database
+- **THEN** the shot does not join a sequence, and the report counts its files
+
 ### Requirement: Single shots are joined only within milliseconds
 The system SHALL join consecutive frames that the camera marked as single shots only when the
 pause from the end of one exposure to the start of the next is at most

@@ -1,0 +1,255 @@
+package domain
+
+import (
+	"fmt"
+	"testing"
+	"time"
+)
+
+// byTags are the default rules with a database.
+var byTags = Rules{Gap: 2, CameraTags: true, QuickShotPause: 500 * time.Millisecond}
+
+// panasonic returns the tags of a frame. Position 0 is a single shot.
+func panasonic(burst, bracket, position int) string {
+	return fmt.Sprintf(`{"Panasonic:BurstMode": %d, "Panasonic:BracketSettings": %d, "Panasonic:SequenceNumber": %d}`,
+		burst, bracket, position)
+}
+
+// canon returns the tags of a bracketed frame with a file number from the camera, taken milliseconds after
+// 12:00:00.
+func canon(number int, offset float64, millis int) string {
+	return fmt.Sprintf(`{"Composite:FileNumber": %d, "Canon:BracketMode": 1, "Canon:AEBBracketValue": %g,
+		"Canon:ContinuousDrive": 0, "ExifIFD:DateTimeOriginal": "2021:09:06 12:00:%02d", "ExifIFD:SubSecTimeOriginal": "%03d"}`,
+		number, offset, millis/1000, millis%1000)
+}
+
+// single returns the tags of a single shot, taken milliseconds after 12:00:00.
+func single(millis int) string {
+	return fmt.Sprintf(`{"Panasonic:BurstMode": 0, "Panasonic:SequenceNumber": 0,
+		"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:%02d", "ExifIFD:SubSecTimeOriginal": "%03d"}`,
+		millis/1000, millis%1000)
+}
+
+// tagged gives the photos these tags, in order.
+func tagged(photos []photo, tags ...string) []photo {
+	for i := range photos {
+		photos[i].tags = tags[i]
+	}
+	return photos
+}
+
+func TestSequencesFromCameraTags(t *testing.T) {
+	t.Parallel()
+	const bracket = 3 // five frames
+	five := []string{
+		panasonic(2, bracket, 1), panasonic(2, bracket, 2), panasonic(2, bracket, 3),
+		panasonic(2, bracket, 4), panasonic(2, bracket, 5),
+	}
+
+	tests := []struct {
+		name   string
+		photos []photo
+		want   []int
+	}{
+		{"any exposure order", tagged(frames(1000001, 0.1, "1/25", "1/200", "1/100", "1/50", "1/400"), five...), []int{5}},
+		{
+			"two brackets in a row",
+			tagged(frames(1000001, 0.1, "1/100", "1/50", "1/200", "1/25", "1/400", "1/100", "1/50", "1/200", "1/25", "1/400"),
+				append(five[:5:5], five...)...),
+			[]int{5, 5},
+		},
+		{
+			"position wins over the pause",
+			tagged(frames(1000001, 13, "1/100", "1/50", "1/200"), five...),
+			[]int{3},
+		},
+		{
+			"dark frames after long exposures",
+			tagged(frames(1000001, 125, "60", "30"), five...),
+			[]int{2},
+		},
+		{
+			"a missing frame",
+			tagged([]photo{
+				{name: "20210906-120000-P1000001.rw2"},
+				{name: "20210906-120000-P1000003.rw2", sec: 0.2},
+				{name: "20210906-120000-P1000004.rw2", sec: 0.3},
+			}, five[0], five[2], five[3]),
+			[]int{3},
+		},
+		{
+			"a missing frame and a long pause",
+			tagged([]photo{
+				{name: "20210906-120000-P1000001.rw2"},
+				{name: "20210906-120013-P1000003.rw2", sec: 13},
+			}, five[0], five[2]),
+			nil,
+		},
+		{
+			"the end of one bracket and the start of another",
+			tagged(frames(1000001, 0.1, "1/100", "1/50", "1/200", "1/100"), five[3], five[4], five[0], five[1]),
+			[]int{2, 2},
+		},
+		{
+			"rising positions of another kind of series",
+			tagged(frames(1000001, 0.1, "1/100", "1/100"), panasonic(2, bracket, 1), panasonic(1, 0, 2)),
+			nil,
+		},
+		{
+			"rising positions from two days",
+			tagged([]photo{
+				{name: "20210906-120000-P1000001.rw2"},
+				{name: "20210907-120000-P1000002.rw2", sec: 86400},
+			}, five...),
+			nil,
+		},
+		{
+			"single shots beside a bracket",
+			tagged(frames(1000001, 0.1, "1/100", "1/100", "1/50", "1/100"), single(0), five[0], five[1], single(300)),
+			[]int{2},
+		},
+		{
+			"single shot beside a file whose tags say nothing",
+			tagged(frames(1000001, 0.1, "1/100", "1/100", "1/100"), single(0), `{}`, single(200)),
+			nil,
+		},
+		{"burst", tagged(frames(1000001, 0.1, "1/100", "1/100", "1/100"), panasonic(1, 0, 1), panasonic(1, 0, 2), panasonic(1, 0, 3)), []int{3}},
+		{
+			"position of a single shot has no meaning",
+			tagged(frames(1000001, 0.9, "1/100", "1/100"), panasonic(0, 0, 41), panasonic(0, 0, 42)),
+			nil,
+		},
+		{
+			"two cameras of one model",
+			tagged(frames(1000001, 0.1, "1/100", "1/100"),
+				`{"Panasonic:InternalSerialNumber": "A", "Panasonic:BurstMode": 1, "Panasonic:SequenceNumber": 1}`,
+				`{"Panasonic:InternalSerialNumber": "B", "Panasonic:BurstMode": 1, "Panasonic:SequenceNumber": 2}`),
+			nil,
+		},
+		{
+			"Canon bracket",
+			tagged(frames(1000001, 0.3, "1/100", "1/400", "1/25", "1/100", "1/400"),
+				canon(1, 0, 0), canon(2, -2, 300), canon(3, 2, 600), canon(4, 0, 900), canon(5, -2, 1200)),
+			[]int{2, 3},
+		},
+		{
+			"Canon bracket with a pause",
+			tagged([]photo{
+				{name: "20210906-120000-IMG_0001.cr2"},
+				{name: "20210906-120004-IMG_0002.cr2", sec: 4},
+			}, canon(1, 0, 0), canon(2, -2, 4000)),
+			nil,
+		},
+		{
+			"file number of the camera instead of one in the name",
+			tagged([]photo{
+				{name: "20210906-120000000.cr2"},
+				{name: "20210906-120000170.cr2", sec: 0.17},
+				{name: "20210906-120000570.cr2", sec: 0.57},
+				{name: "20210906-120000900.cr2", sec: 0.9},
+			}, canon(1006749, -2.3, 0), canon(1006750, 0, 170), canon(1006751, 2.3, 570), canon(1006753, -2.3, 900)),
+			[]int{3},
+		},
+		{
+			"other makers are grouped by time",
+			tagged(frames(1000001, 0.3, "1/100", "1/50", "1/200", "1/100"), `{}`, `{}`, `{}`, `{}`),
+			[]int{3},
+		},
+		{
+			"a file that could not be read",
+			tagged(frames(1000001, 0.3, "1/100", "1/50", "1/200"), `{}`, ``, `{}`),
+			nil,
+		},
+		{
+			"tags from another file of the shot",
+			append(
+				tagged(frames(1000001, 0.1, "1/100", "1/50"), "", five[1]),
+				photo{name: "20210906-120000-P1000001-DxO.dng", tags: five[0]},
+				photo{name: "20210906-120000-P1000001.jxl", tags: `{}`},
+			),
+			[]int{4},
+		},
+		{"milliseconds apart", tagged(frames(1000001, 0.2, "1/100", "1/100"), single(0), single(200)), []int{2}},
+		{"one second apart", tagged(frames(1000001, 1, "1/100", "1/100"), single(0), single(1010)), nil},
+		{"pause of exactly the limit", tagged(frames(1000001, 1, "1/2", "1/2"), single(0), single(1000)), []int{2}},
+		{"pause just over the limit", tagged(frames(1000001, 1, "1/2", "1/2"), single(0), single(1001)), nil},
+		{"clock without fractions", tagged(frames(1000001, 0, "1/100", "1/100"),
+			`{"Canon:ContinuousDrive": 0, "ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00"}`,
+			`{"Canon:ContinuousDrive": 0, "ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00"}`), nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			wantSizes(t, BuildGroups(assets(tt.photos...), byTags).Groups, tt.want...)
+		})
+	}
+	t.Run("clock of one frame is hours off", func(t *testing.T) {
+		t.Parallel()
+		list := assets(tagged(frames(1000001, 0.1, "1/100", "1/50", "1/200"), five...)...)
+		list[2].Taken = list[2].Taken.Add(8 * time.Hour)
+		wantSizes(t, BuildGroups(list, byTags).Groups, 3)
+	})
+	t.Run("quick shots turned off", func(t *testing.T) {
+		t.Parallel()
+		rules := byTags
+		rules.QuickShotPause = 0
+		photos := append(tagged(frames(1000001, 0, "1/100", "1/100"), single(0), single(10)),
+			tagged(frames(1000011, 0.1, "1/100", "1/100"), five...)...)
+		wantSizes(t, BuildGroups(assets(photos...), rules).Groups, 2)
+	})
+}
+
+func TestStepsBetweenNumbers(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ from, to, want uint64 }{
+		{1000001, 1000002, 1},
+		{999, 1000, 1},
+		{5, 5, 0},
+		{1197343, 1207344, 1}, // the camera has started folder 120
+		{1197343, 1207346, 3},
+		{1219999, 1220001, 1}, // and here also the numbers of the files start again
+		{1219998, 1220001, 2},
+		{1207344, 1207345, 1},
+		{1197343, 1217344, 20001}, // a folder is missing
+		{1197343, 1207343, 9999},  // a whole round of numbers
+		{197343, 207344, 10001},   // too short to hold a folder
+		{20210906000001, 20210906000002, 1},
+	} {
+		if got := steps(tt.from, tt.to); got != tt.want {
+			t.Errorf("steps(%d, %d) = %d, want %d", tt.from, tt.to, got, tt.want)
+		}
+	}
+	// A bracket during which the camera started a new folder.
+	wantSizes(t, BuildGroups(assets(
+		photo{name: "20210906-120000-P1197342.rw2", tags: panasonic(2, 1, 1)},
+		photo{name: "20210906-120000-P1197343.rw2", tags: panasonic(2, 1, 2)},
+		photo{name: "20210906-120000-P1207344.rw2", tags: panasonic(2, 1, 3)},
+	), byTags).Groups, 3)
+}
+
+func TestUntagged(t *testing.T) {
+	t.Parallel()
+	list := assets(photo{name: "20210906-120000-P1000001.rw2"}, photo{name: "20210906-120000-P1000002.rw2", tags: `{}`})
+	if got := BuildGroups(list, byTags).Untagged; len(got) != 1 || got[0] != list[0] {
+		t.Errorf("untagged = %v, want the first file", got)
+	}
+	if got := BuildGroups(list, byTime).Untagged; len(got) != 0 {
+		t.Errorf("untagged without a database = %v", got)
+	}
+}
+
+func TestCaptureFromUnusualTags(t *testing.T) {
+	t.Parallel()
+	for name, tags := range map[string]string{
+		"text":            `{"Panasonic:BurstMode": "?", "Panasonic:SequenceNumber": "x"}`,
+		"lists":           `{"Panasonic:BurstMode": [1], "Composite:FileNumber": {"a": 1}}`,
+		"bad date":        `{"ExifIFD:DateTimeOriginal": "0000:00:00 00:00:00", "ExifIFD:SubSecTimeOriginal": 5}`,
+		"bad fraction":    `{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": "  "}`,
+		"signed fraction": `{"ExifIFD:DateTimeOriginal": "2021:09:06 12:00:00", "ExifIFD:SubSecTimeOriginal": -5}`,
+	} {
+		data := photo{name: "x", tags: tags}.asset().Capture
+		if *data != (Capture{}) {
+			t.Errorf("%s: capture = %+v, want none", name, *data)
+		}
+	}
+}

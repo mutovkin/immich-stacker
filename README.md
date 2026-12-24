@@ -57,8 +57,10 @@ foreign from then on, so the journal is the way back.
 ## Scan the photo files
 
 `scan` stores the tags of every photo and XMP sidecar in a PostgreSQL database, together with a
-checksum. The grouping does not use them yet. [docs/metadata.md](docs/metadata.md) explains what is
-stored and how to look at it.
+checksum. With the same options, `run` reads new files first and then takes brackets and bursts
+from the camera's own tags instead of guessing them from times and exposures. The first scan of a
+large library takes hours, so start it with `scan`. [docs/metadata.md](docs/metadata.md) explains
+what is stored and how to look at it, and [docs/grouping.md](docs/grouping.md) how it is used.
 
 ```sh
 docker run --rm \

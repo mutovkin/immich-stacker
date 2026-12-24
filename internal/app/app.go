@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"slices"
@@ -31,12 +32,13 @@ const progressStep = 500
 
 // Options are the choices for one run.
 type Options struct {
-	Root       string  // library folder, as the photo library sees it
-	PathPrefix string  // only assets whose path starts with this
-	LibraryID  string  // only assets of this library
-	Gap        float64 // longest pause between sequence frames, in seconds
+	Root       string // library folder, as the photo library sees it
+	PathPrefix string // only assets whose path starts with this
+	LibraryID  string // only assets of this library
 	Names      domain.Names
-	Show       int // number of stacks to list
+	Rules      domain.Rules
+	Scan       ScanOptions // only with a Scanner
+	Show       int         // number of stacks to list
 	Apply      bool
 	FixCovers  bool
 }
@@ -47,13 +49,37 @@ type Service struct {
 	Stacks   ports.StackStore
 	Journals ports.JournalStore
 	Report   Reporter
+	Scanner  *Scanner // reads the tags of the files, nil without a database
 }
 
-// Run plans the stacks and reports the plan. It changes the library only with Apply.
+// tagsByPath are the tags of the files by their path inside the photo folder.
+type tagsByPath map[string]map[string]jsontext.Value
+
+// Run plans the stacks and reports the plan. It changes the library only with Apply. With a
+// Scanner it reads new and changed files first. It returns ErrFailedFiles after its work if some
+// could not be read.
 func (s Service) Run(ctx context.Context, options Options) error {
 	start := time.Now()
 	s.Report.started(options)
-	assets, err := s.load(ctx, options)
+	if s.Scanner == nil {
+		return s.run(ctx, options, nil, start)
+	}
+	unread := s.Scanner.Run(ctx, options.Scan)
+	if unread != nil && !errors.Is(unread, ErrFailedFiles) {
+		return unread
+	}
+	tags, err := s.Scanner.Store.Tags(ctx, options.Scan.Prefix, domain.CaptureTags())
+	if err != nil {
+		return err
+	}
+	if err := s.run(ctx, options, tags, start); err != nil {
+		return err
+	}
+	return unread
+}
+
+func (s Service) run(ctx context.Context, options Options, tags tagsByPath, start time.Time) error {
+	assets, err := s.load(ctx, options, tags)
 	if err != nil {
 		return err
 	}
@@ -65,9 +91,11 @@ func (s Service) Run(ctx context.Context, options Options) error {
 		return ErrEmptyScope
 	}
 	domain.AssignStacks(assets, stacks)
-	grouping := domain.BuildGroups(assets, options.Gap)
+	grouping := domain.BuildGroups(assets, options.Rules)
 	actions := domain.Plan(grouping.Groups, stacks, options.FixCovers)
-	s.Report.planned(plan{assets: len(assets), grouping: grouping, actions: actions, show: options.Show})
+	s.Report.planned(plan{
+		assets: len(assets), grouping: grouping, actions: actions, show: options.Show, tagged: options.Rules.CameraTags,
+	})
 
 	if !options.Apply {
 		s.Report.finished(result{ending: endDryRun, duration: time.Since(start)})
@@ -83,12 +111,13 @@ func (s Service) Run(ctx context.Context, options Options) error {
 		return err
 	}
 	end.duration = time.Since(start)
-	return s.finish(end)
+	return s.finish(ctx, end)
 }
 
-// load reads the assets in scope. An asset can appear twice when the library changes
-// between two result pages.
-func (s Service) load(ctx context.Context, options Options) ([]*domain.Asset, error) {
+// load reads the assets in scope and adds their tags. An asset can appear twice when the library
+// changes between two result pages.
+func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]*domain.Asset, error) {
+	root := strings.TrimRight(options.Root, "/") + "/"
 	var assets []*domain.Asset
 	seen := map[string]bool{}
 	for src, err := range s.Assets.Assets(ctx, options.LibraryID) {
@@ -99,13 +128,20 @@ func (s Service) load(ctx context.Context, options Options) ([]*domain.Asset, er
 			continue
 		}
 		seen[src.ID] = true
-		assets = append(assets, domain.NewAsset(src, options.Root, options.Names))
+		asset := domain.NewAsset(src, options.Root, options.Names)
+		if path, inside := strings.CutPrefix(src.Path, root); inside {
+			if found, ok := tags[path]; ok {
+				asset.Capture = domain.NewCapture(found)
+			}
+		}
+		assets = append(assets, asset)
 	}
 	return assets, nil
 }
 
 // apply carries out the changes. A failed action does not stop the rest, but a journal
-// that cannot be written does.
+// that cannot be written does. When the context ends, the change that has begun is completed,
+// because a stack may have been deleted and not yet replaced.
 func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []domain.Stack) (end result, err error) {
 	journal, err := s.Journals.Create()
 	if err != nil {
@@ -119,7 +155,10 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 	}
 	end = result{ending: endApplied, journal: journal.Name()}
 	for i, action := range changes {
-		entry, failure := s.carryOut(ctx, action, existing)
+		if ctx.Err() != nil {
+			break
+		}
+		entry, failure := s.carryOut(context.WithoutCancel(ctx), action, existing)
 		if failure != nil {
 			end.failed++
 			entry.Error = failure.Error()
@@ -137,9 +176,12 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 	return end, nil
 }
 
-// finish reports the result and turns failed actions into an error.
-func (s Service) finish(end result) error {
+// finish reports the result and turns an early end and failed actions into an error.
+func (s Service) finish(ctx context.Context, end result) error {
 	s.Report.finished(end)
+	if ctx.Err() != nil {
+		return context.Cause(ctx)
+	}
 	if end.failed > 0 {
 		return ErrFailedActions
 	}
@@ -189,13 +231,16 @@ func (s Service) Undo(ctx context.Context, entries []ports.Entry) error {
 	}
 	end := result{ending: endUndone}
 	for _, entry := range slices.Backward(entries) {
-		if err := s.reverse(ctx, entry, present, &end.done); err != nil {
+		if ctx.Err() != nil {
+			break
+		}
+		if err := s.reverse(context.WithoutCancel(ctx), entry, present, &end.done); err != nil {
 			end.failed++
 			s.Report.failed(actionUndo, entry.Cover, err)
 		}
 	}
 	end.duration = time.Since(start)
-	return s.finish(end)
+	return s.finish(ctx, end)
 }
 
 func (s Service) reverse(ctx context.Context, entry ports.Entry, present map[string]bool, done *tally) error {

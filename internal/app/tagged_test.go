@@ -1,0 +1,144 @@
+package app
+
+import (
+	"context"
+	"encoding/json/jsontext"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/mutovkin/immich-stacker/internal/domain"
+	"github.com/mutovkin/immich-stacker/internal/ports"
+)
+
+// bracketed is a library with a bracket of three frames that are ten seconds apart, so only
+// their tags tell that they belong together.
+func bracketed() (*library, *fakeFolder, *fakeStore) {
+	lib := &library{}
+	folder := &fakeFolder{files: map[string]fakeFile{}}
+	store := &fakeStore{files: map[string]ports.File{}, tags: map[string]map[string]jsontext.Value{}}
+	for i := range 3 {
+		name := fmt.Sprintf("20210906-1200%d0-P100000%d.rw2", i, i+1)
+		src := source(name)
+		src.DateTimeOriginal = fmt.Sprintf("2021-09-06T12:00:%d0Z", i)
+		lib.sources = append(lib.sources, src)
+		path := strings.TrimPrefix(src.Path, "/mnt/photos/")
+		folder.files[path] = fakeFile{content: name}
+		store.tags[path] = map[string]jsontext.Value{
+			"Panasonic:BurstMode":      jsontext.Value("2"),
+			"Panasonic:SequenceNumber": jsontext.Value(fmt.Sprint(i + 1)),
+		}
+	}
+	return lib, folder, store
+}
+
+func runTagged(t *testing.T, lib *library, folder *fakeFolder, store *fakeStore) outcome {
+	t.Helper()
+	var out, errOut strings.Builder
+	report := NewTextReporter(&out, &errOut)
+	journal := &memory{}
+	err := Service{
+		Assets: lib, Stacks: lib, Journals: journal, Report: report,
+		Scanner: &Scanner{Folder: folder, Store: store, NewReader: func() ports.TagReader { return folder }, Report: report},
+	}.Run(t.Context(), Options{
+		Root: "/mnt/photos", Rules: domain.Rules{Gap: 2, CameraTags: true, QuickShotPause: time.Second / 2},
+		Apply: true, Scan: ScanOptions{Workers: 2, Show: 8},
+	})
+	return outcome{out.String(), errOut.String(), journal, err}
+}
+
+func TestRunReadsNewFilesFirst(t *testing.T) {
+	t.Parallel()
+	lib, folder, store := bracketed()
+	got := runTagged(t, lib, folder, store)
+	if got.err != nil || len(store.saved) != 3 || len(lib.calls) != 1 {
+		t.Fatalf("err = %v, saved = %q, calls = %q", got.err, store.saved, lib.calls)
+	}
+	if !strings.Contains(got.out, "stack sizes          3: 1\n") || !strings.Contains(got.out, "files without tags   0 ") {
+		t.Errorf("output = %s", got.out)
+	}
+}
+
+func TestRunWithAnUnreadableFile(t *testing.T) {
+	t.Parallel()
+	lib, folder, store := bracketed()
+	for path := range folder.files {
+		if strings.Contains(path, "P1000003") {
+			folder.files[path] = fakeFile{content: "damaged"}
+		}
+	}
+	got := runTagged(t, lib, folder, store)
+	if !errors.Is(got.err, ErrFailedFiles) || len(lib.calls) != 1 {
+		t.Fatalf("err = %v, calls = %q; want a stack of the others and the error", got.err, lib.calls)
+	}
+	if !strings.Contains(got.out, "stack sizes          2: 1\n") || !strings.Contains(got.out, "files without tags   1 ") ||
+		!strings.Contains(got.errOut, "P1000003.rw2: not an image") {
+		t.Errorf("output = %s\n%s", got.out, got.errOut)
+	}
+}
+
+func TestRunStopsWithoutTags(t *testing.T) {
+	t.Parallel()
+	for name, breakIt := range map[string]func(*fakeFolder, *fakeStore){
+		"photo folder not mounted": func(f *fakeFolder, _ *fakeStore) { clear(f.files) },
+		"database fails to save":   func(_ *fakeFolder, s *fakeStore) { s.saveErr = errBoom },
+		"database fails to answer": func(_ *fakeFolder, s *fakeStore) { s.tagsErr = errBoom },
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			lib, folder, store := bracketed()
+			lib.sources = append(lib.sources, source("20210906-120000-P1000001.jxl")) // could be stacked without tags
+			breakIt(folder, store)
+			got := runTagged(t, lib, folder, store)
+			if got.err == nil || errors.Is(got.err, ErrFailedFiles) || len(lib.calls) != 0 || got.journal.created != 0 {
+				t.Errorf("err = %v, calls = %q, journals = %d", got.err, lib.calls, got.journal.created)
+			}
+		})
+	}
+}
+
+// stopping ends the context during one of the changes.
+type stopping struct {
+	*library
+	stop func()
+	seen []error // state of the context after the stop
+}
+
+func (s *stopping) DeleteStack(ctx context.Context, id string) error {
+	s.stop()
+	s.seen = append(s.seen, ctx.Err())
+	return s.library.DeleteStack(ctx, id)
+}
+
+func TestStopCompletesTheChangeThatHasBegun(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(t.Context())
+	lib := &stopping{library: sample(), stop: cancel}
+	journal := &memory{}
+	var out strings.Builder
+	service := Service{Assets: lib, Stacks: lib, Journals: journal, Report: NewTextReporter(&out, &out)}
+	options := Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply: true, FixCovers: true}
+	if err := service.Run(ctx, options); !errors.Is(err, context.Canceled) {
+		t.Errorf("err = %v", err)
+	}
+	want := []string{
+		"create " + shotA + ".jxl " + shotA + ".rw2",
+		"delete b",
+		"create " + shotB + "-DxO.dng " + shotB + ".jxl " + shotB + ".rw2",
+	}
+	if !slices.Equal(lib.calls, want) || len(journal.entries) != 2 || lib.seen[0] != nil {
+		t.Errorf("calls = %q, journal = %+v, context = %v", lib.calls, journal.entries, lib.seen)
+	}
+	if !strings.Contains(out.String(), "applied: create: 1, regroup: 1; 0 failed") {
+		t.Errorf("output = %s", &out)
+	}
+
+	// An undo that is stopped at once changes nothing.
+	calls := len(lib.calls)
+	if err := service.Undo(ctx, journal.entries); !errors.Is(err, context.Canceled) || len(lib.calls) != calls {
+		t.Errorf("undo: err = %v, calls = %q", err, lib.calls[calls:])
+	}
+}

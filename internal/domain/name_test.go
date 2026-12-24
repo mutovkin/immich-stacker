@@ -119,13 +119,13 @@ func TestNamesWithoutCounter(t *testing.T) {
 		for i, file := range test.files {
 			photos = append(photos, photo{name: file, sec: float64(i) / 10})
 		}
-		got := BuildGroups(assets(photos...), 2)
+		got := BuildGroups(assets(photos...), byTime)
 		wantSizes(t, got.Groups, test.groups...)
 		if len(got.Unmatched) != test.unmatched {
 			t.Errorf("%s: %d unmatched, want %d", name, len(got.Unmatched), test.unmatched)
 		}
 	}
-	camera := BuildGroups(assets(photo{name: "20100123-153505.CR2"}, photo{name: "20100123-153505.JPG"}), 2)
+	camera := BuildGroups(assets(photo{name: "20100123-153505.CR2"}, photo{name: "20100123-153505.JPG"}), byTime)
 	wantCover(t, camera.Groups, "20100123-153505.JPG")
 	if kind := camera.Groups[0][1].Kind; kind != KindCameraJPEG {
 		t.Errorf("kind = %v, want %v", kind, KindCameraJPEG)

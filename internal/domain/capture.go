@@ -1,0 +1,127 @@
+package domain
+
+import (
+	"cmp"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// The tags that the rules use, with the names that ExifTool gives them.
+const (
+	tagTaken           = "ExifIFD:DateTimeOriginal"
+	tagSubSecond       = "ExifIFD:SubSecTimeOriginal"
+	tagSerial          = "ExifIFD:SerialNumber"
+	tagFileNumber      = "Composite:FileNumber"
+	tagBurstMode       = "Panasonic:BurstMode"
+	tagPosition        = "Panasonic:SequenceNumber"
+	tagBracketType     = "Panasonic:BracketSettings"
+	tagPanasonicSerial = "Panasonic:InternalSerialNumber"
+	tagCanonSerial     = "Canon:SerialNumber"
+	tagCanonDrive      = "Canon:ContinuousDrive"
+	tagCanonBracket    = "Canon:BracketMode"
+	tagBracketOffset   = "Canon:AEBBracketValue"
+)
+
+// CaptureTags returns the names of the tags that NewCapture reads.
+func CaptureTags() []string {
+	return []string{
+		tagTaken, tagSubSecond, tagSerial, tagFileNumber, tagBurstMode, tagPosition, tagBracketType,
+		tagPanasonicSerial, tagCanonSerial, tagCanonDrive, tagCanonBracket, tagBracketOffset,
+	}
+}
+
+// drive is the way the camera released the shutter.
+type drive int
+
+const (
+	driveUnknown drive = iota
+	driveSingle        // one frame, or a burst whose frames have no position
+	driveSeries        // a bracket or burst in which each frame has a position
+	driveBracket       // a bracket in which each frame has an exposure offset
+)
+
+// Capture is what the camera wrote into a file about the way it was taken.
+type Capture struct {
+	Drive      drive
+	Series     string    // kind of a series, equal for all its frames
+	Position   uint64    // position in a series, from 1
+	Offset     float64   // exposure offset in a bracket
+	FileNumber uint64    // number that the camera gave the file, zero if unknown
+	Serial     string    // serial number of the camera
+	Taken      time.Time // without a time zone; zero if the camera wrote no fraction of the second
+}
+
+// NewCapture reads the tags of a file. Values that it does not understand count as absent.
+func NewCapture(tags map[string]jsontext.Value) *Capture {
+	c := &Capture{
+		FileNumber: counted(tags[tagFileNumber]),
+		Serial:     cmp.Or(text(tags[tagPanasonicSerial]), text(tags[tagCanonSerial]), text(tags[tagSerial])),
+		Taken:      exactTime(text(tags[tagTaken]), text(tags[tagSubSecond])),
+	}
+	burst, position := number(tags[tagBurstMode]), counted(tags[tagPosition])
+	offset := number(tags[tagBracketOffset])
+	switch {
+	case burst > 0 && position > 0:
+		// Single shots of some models also have a position, but it counts all shots of a day.
+		c.Drive, c.Position = driveSeries, position
+		c.Series = text(tags[tagBurstMode]) + "/" + text(tags[tagBracketType])
+	case number(tags[tagCanonBracket]) > 0 || offset != 0:
+		c.Drive, c.Offset = driveBracket, offset
+	case isNumber(tags[tagBurstMode]) || isNumber(tags[tagCanonDrive]):
+		c.Drive = driveSingle
+	}
+	return c
+}
+
+// text returns a string or number as it was written, and nothing for other values.
+func text(value jsontext.Value) string {
+	switch value.Kind() {
+	case jsontext.KindNumber:
+		return string(value)
+	case jsontext.KindString:
+		var s string
+		if err := json.Unmarshal(value, &s); err == nil {
+			return strings.TrimSpace(s)
+		}
+	default:
+	}
+	return ""
+}
+
+func isNumber(value jsontext.Value) bool {
+	_, err := strconv.ParseFloat(text(value), 64)
+	return err == nil
+}
+
+// number returns zero for a value that is not a number.
+func number(value jsontext.Value) float64 {
+	n, err := strconv.ParseFloat(text(value), 64)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
+// counted returns zero for a value that is not a whole number above zero.
+func counted(value jsontext.Value) uint64 {
+	n, err := strconv.ParseUint(text(value), 10, 64)
+	if err != nil {
+		return 0
+	}
+	return n
+}
+
+// exactTime joins the time and its fraction, whose digits follow the decimal point.
+func exactTime(seconds, fraction string) time.Time {
+	if fraction == "" {
+		return time.Time{}
+	}
+	t, err := time.Parse("2006:01:02 15:04:05.999999999", seconds+"."+fraction)
+	if err != nil {
+		return time.Time{}
+	}
+	return t
+}

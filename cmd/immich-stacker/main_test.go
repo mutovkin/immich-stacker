@@ -60,6 +60,15 @@ func TestExitCodes(t *testing.T) {
 		{"scan without database", []string{"scan"}, exitUsage, "", "database.url is not set"},
 		{"pattern without a time", []string{"run", "--config", patternFile}, exitUsage, "", "grouping.name-patterns"},
 		{"scan of another folder", []string{"scan", "--path-prefix", "/other"}, exitUsage, "", "not inside library.root"},
+		{
+			"run without database server", append(slices.Clone(access), "--database-url", "postgres://me@127.0.0.1:1/x"),
+			exitError, "", "127.0.0.1",
+		},
+		{
+			"run with a database and another folder",
+			append(slices.Clone(access), "--database-url", "postgres://me@127.0.0.1:1/x", "--path-prefix", "/other"),
+			exitUsage, "", "not inside library.root",
+		},
 		{"scan without server", []string{"scan", "--database-url", "postgres://me@127.0.0.1:1/x"}, exitError, "", "127.0.0.1"},
 		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},
 		{"missing journal", []string{"undo", good + "x", "--url", server.URL, "--key-file", good}, exitError, "", "read journal"},

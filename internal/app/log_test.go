@@ -74,7 +74,7 @@ func TestLogOfRuns(t *testing.T) {
 			t.Parallel()
 			lib := sample()
 			lib.failOn = tt.failOn
-			tt.options.Root, tt.options.Gap = "/mnt/photos", 2
+			tt.options.Root, tt.options.Rules.Gap = "/mnt/photos", 2
 			got, err := logged(t, lib, func(s Service) error { return s.Run(t.Context(), tt.options) })
 			if (err != nil) != (tt.failOn > 0) {
 				t.Errorf("err = %v", err)
@@ -92,7 +92,7 @@ func TestLogNamesConflictsUpToTheLimit(t *testing.T) {
 			lib.stacks[i].Assets = append(lib.stacks[i].Assets, "foreign")
 		}
 		got, err := logged(t, lib, func(s Service) error {
-			return s.Run(t.Context(), Options{Root: "/mnt/photos", Gap: 2, Show: show})
+			return s.Run(t.Context(), Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Show: show})
 		})
 		if err != nil {
 			t.Fatal(err)

@@ -30,7 +30,8 @@ type plan struct {
 	assets   int
 	grouping domain.Grouping
 	actions  []domain.Action
-	show     int // number of stacks to name
+	show     int  // number of stacks to name
+	tagged   bool // whether sequences need the tags of the files
 }
 
 // counts returns the assets in groups, the single files and the number of actions by verb.
@@ -136,10 +137,15 @@ func (r logReporter) started(options Options) {
 
 func (r logReporter) planned(p plan) {
 	stacked, singles, verbs := p.counts()
-	r.log.Info("plan ready",
+	fields := []any{
 		"assets", p.assets, "stacks", len(p.actions), "stacked_assets", stacked, "singles", singles,
 		"unmatched", len(p.grouping.Unmatched), "shots_in_several_albums", len(p.grouping.CrossAlbum),
-		verbs.group("plan"))
+		verbs.group("plan"),
+	}
+	if p.tagged {
+		fields = append(fields, "untagged", len(p.grouping.Untagged))
+	}
+	r.log.Info("plan ready", fields...)
 	named := 0
 	for _, action := range p.actions {
 		if action.Verb == domain.VerbConflict && named < p.show {

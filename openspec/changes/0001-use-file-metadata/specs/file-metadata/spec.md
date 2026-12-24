@@ -88,6 +88,14 @@ that are gone instead of deleting their records.
 Without a configured database, the system SHALL group files from the data that Immich provides. It
 SHALL NOT read or write the tables of Immich.
 
+#### Scenario: New files before a run
+- **WHEN** a database is configured and photos were added since the last scan
+- **THEN** `run` reads them before it plans the stacks
+
+#### Scenario: Unreadable file before a run
+- **WHEN** one of the new files is damaged
+- **THEN** `run` reports it, carries out its work without the tags of this file and exits with code 1
+
 #### Scenario: Configured database is down
 - **WHEN** a database is configured and cannot be reached
 - **THEN** `run` changes nothing, reports the error and exits with code 1
