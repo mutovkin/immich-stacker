@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
@@ -161,5 +162,26 @@ func TestOpenNeedsAFolder(t *testing.T) {
 	t.Parallel()
 	if _, err := Open(filepath.Join(t.TempDir(), "none")); err == nil {
 		t.Error("no error for a folder that does not exist")
+	}
+}
+
+func TestPart(t *testing.T) {
+	t.Parallel()
+	folder, _ := library(t, "2021/photo.rw2") // the content is this name
+	got, err := folder.Part("2021/photo.rw2", domain.Place{Offset: 5, Length: 5})
+	if err != nil || string(got) != "photo" {
+		t.Errorf("part = %q, %v", got, err)
+	}
+	for name, place := range map[string]domain.Place{
+		"after the end": {Offset: 10, Length: 5},
+		"too long":      {Offset: 0, Length: 1 << 40},
+		"negative":      {Offset: -1, Length: 5},
+	} {
+		if got, err := folder.Part("2021/photo.rw2", place); err == nil {
+			t.Errorf("%s: part = %q without an error", name, got)
+		}
+	}
+	if _, err := folder.Part("../photo.rw2", domain.Place{Length: 1}); err == nil {
+		t.Error("read a file outside the folder")
 	}
 }

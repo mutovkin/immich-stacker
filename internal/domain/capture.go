@@ -37,11 +37,11 @@ const (
 
 // CaptureTags returns the names of the tags that NewCapture reads.
 func CaptureTags() []string {
-	return []string{
+	return append(viewTags(),
 		tagTaken, tagSubSecond, tagSerial, tagFileNumber, tagBurstMode, tagPosition, tagBracketType,
 		tagPanasonicSerial, tagCanonSerial, tagCanonDrive, tagCanonBracket, tagCanonAEB, tagBracketOffset,
 		tagPanorama, tagDocument, tagSourceName, tagSoftware, tagRating, tagPick, tagHDR,
-	}
+	)
 }
 
 // drive is the way the camera released the shutter.
@@ -73,6 +73,7 @@ type Capture struct {
 	Edited     bool      // written by an editing program, not by a camera
 	Rating     int       // stars, zero if there are none
 	Rejected   bool
+	View       View
 }
 
 // NewCapture reads the tags of a file and of its sidecar, which can be nil. Values that it does not
@@ -85,6 +86,7 @@ func NewCapture(tags, sidecar map[string]jsontext.Value) *Capture {
 		Panorama:   tags[tagPanorama].Kind() == jsontext.KindTrue,
 		Document:   cmp.Or(text(tags[tagDocument]), text(sidecar[tagDocument])),
 		SourceName: text(tags[tagSourceName]),
+		View:       newView(tags),
 	}
 	c.Taken, c.Exact = captureTime(text(tags[tagTaken]), text(tags[tagSubSecond]))
 	c.DxO, c.PureRAW = dxo(text(tags[tagSoftware]))
