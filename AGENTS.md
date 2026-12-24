@@ -26,11 +26,13 @@ Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
 
 - `internal/domain` holds the grouping rules and imports nothing from the other
   packages; `internal/ports` holds the interfaces to the outside; `internal/adapters`
-  holds the Immich API client and the journal; `internal/app` carries out a run.
+  holds the Immich API client, the settings, the journal and the database; `internal/app` carries out a run.
 - `internal/immichtest` simulates an Immich server. Add a case to its library for every
   new rule.
 - `cmd/immich-stacker/testdata/` holds the expected results of whole runs. After a
   deliberate change, run `go test ./cmd/immich-stacker -update` and review the difference.
+- After a change of `queries.sql` or a new migration in `internal/adapters/postgres`, run
+  `task generate`. Never edit a migration that has been released.
 - Write the test first. Prefer the standard library.
 - Pin GitHub Actions by commit SHA.
 - Run `task` before committing. Add unknown but correct words to `.cspell/project.txt`.

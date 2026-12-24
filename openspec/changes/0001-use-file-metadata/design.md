@@ -43,16 +43,19 @@ one, and other programs can query it.
 
 Access goes through an interface in `internal/ports`, so the rules do not know the database.
 Queries are written in SQL, `sqlc` turns them into Go for `pgx`, and `goose` applies the
-embedded migrations at the start of a command that uses the database, under a lock.
+embedded migrations at the start of a command that uses the database, under a lock. The tool
+refuses a database that holds tables of another program, so naming the one of Immich by mistake
+changes nothing. It also refuses one that a newer version of the tool has written.
 
 ### Tables
 
-- `file`: path, kind, size, modification time, SHA-256, time of the last scan, whether it is
-  gone, and the few values the rules need as columns: capture time, camera, serial number,
-  bracket type, position and offset, drive mode, exposure, rating, rejected, software, merge
-  type, document and source document IDs.
+- `file`: path, size, modification time, SHA-256, time of the last scan, and since when it is
+  gone. The few values the rules need become columns together with the rules that use them:
+  capture time, camera, serial number, bracket type, position and offset, drive mode, exposure,
+  rating, rejected, software, merge type, document and source document IDs.
 - `file_tags`: all tags of a file as `jsonb`, one row for every content seen, with its checksum
-  and time. The newest row is current. The difference between two rows shows what changed.
+  and time. The row with the checksum of the file is current, so content that comes back needs no new
+  row. The difference between two rows shows what changed.
 
 A sidecar is a file of its own and is linked to its original by path. Large binary tags such
 as previews are left out. The columns can be filled again from `file_tags` without reading

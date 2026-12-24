@@ -51,6 +51,14 @@ SHALL NOT read or write the tables of Immich.
 - **WHEN** a database is configured and cannot be reached
 - **THEN** `run` changes nothing, reports the error and exits with code 1
 
+#### Scenario: Database of another program
+- **WHEN** the configured database already holds tables of Immich
+- **THEN** the command creates no table, explains that it needs a database of its own and exits with code 1
+
+#### Scenario: Database of a newer version
+- **WHEN** a newer version of the tool has updated the database
+- **THEN** the command changes nothing and exits with code 1
+
 ### Requirement: Outdated conversions can be listed
 The `outdated` command SHALL list shots whose newest DxO PureRAW file was made by a version older
 than the given one. It SHALL take the version from the software tag, and SHALL treat
