@@ -165,7 +165,7 @@ func TestGroupOrderIsStable(t *testing.T) {
 	var photos []photo
 	for i := range 20 {
 		name := fmt.Sprintf("20210906-12%02d00-P%07d", i, 1000000+i*10)
-		photos = append(photos, photo{name: name + ".rw2"}, photo{name: name + ".jxl"})
+		photos = append(photos, photo{name: name + ".jxl"}, photo{name: name + ".rw2"})
 	}
 	got := BuildGroups(assets(photos...), byTime).Groups
 	for i, g := range got {

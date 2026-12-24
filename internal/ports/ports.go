@@ -31,10 +31,11 @@ type Entry struct {
 	Stack    string         `json:"stack,omitempty"`       // stack that got another cover
 	OldCover string         `json:"old_primary,omitempty"` // its previous cover
 	Removed  []RemovedStack `json:"removed,omitempty"`
+	Assets   []string       `json:"assets,omitempty"` // files of the new stack, cover first; older journals lack them
 	Created  string         `json:"created,omitempty"`
 	Error    string         `json:"error,omitempty"`
-	// Begun marks a line that was written before the change. The line after it holds the outcome,
-	// so it counts only if it is the last one: then the program was ended in between.
+	// Begun marks a line that was written before the change. The next line holds the outcome, so this
+	// one counts only if it is the last. Then the program ended in between.
 	Begun bool `json:"begun,omitzero"`
 }
 

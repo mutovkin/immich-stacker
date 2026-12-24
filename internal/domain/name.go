@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -17,12 +18,12 @@ type Shot struct {
 	Prefix  string // letters before the counter, such as P or IMG_
 	Counter uint64
 	Counted bool   // the name has a counter
-	Copy    string // number of a further shot with the same time, for names without a counter
+	Copy    string // what tells shots with the same time apart, for names without a counter
 }
 
 func (s Shot) String() string {
 	parts := make([]string, 0, 3)
-	for _, part := range []string{s.Date, s.Time, s.Copy} {
+	for _, part := range []string{s.Date, s.Time, strings.TrimLeft(s.Copy, "-_ ")} {
 		if part != "" {
 			parts = append(parts, part)
 		}
@@ -122,34 +123,91 @@ func NewNames(patterns []string) (Names, error) {
 
 var errNoIdentity = errors.New("it must mark a (?P<time>...) or a (?P<counter>...)")
 
-// ownNumber finds the number in names such as 20210906-120000-P12-DxO.dng, _IMG_1234.jpg or
-// -IMG-1234.jpg. The default patterns take no counter from them, but it may be all that tells two
-// pictures of one second apart. A short number after a hyphen counts versions, as in -HDR-2.jpg.
-var ownNumber = regexp.MustCompile(`^[-_ ](?:[A-Za-z][A-Za-z0-9]*?(?:_?\d+|-\d{3,})|\d{3,})(?:[^A-Za-z0-9]|$)`)
+// The built-in patterns begin with the time as 20210906-120000, and take a counter only after it.
+const (
+	timeLength       = len("20210906-120000")
+	maxCounterDigits = 7 // of cameras, as in P1000001
+)
 
-// hasOwnNumber looks at the rest of a name without a counter. The format of the RAW file can come
-// first, as in -CR2_DxO.dng.
-func hasOwnNumber(rest string) bool {
-	if end := strings.IndexFunc(rest[min(1, len(rest)):], isSeparator) + 1; end > 1 && rawFormats[strings.ToLower(rest[1:end])] {
-		rest = rest[end:]
+// These find the numbers after the time that can tell two pictures of one second apart: numbers right
+// after it as in -20210906_120000_07, one in the first word as in -P12 or _IMG_1234, and any number
+// of three digits. A short number later in the name counts versions, as in -HDR-2.
+var (
+	leadingNumbers = regexp.MustCompile(`^(?:[-_ ]*\(?\d+\)?)+`)
+	firstWord      = regexp.MustCompile(`^[-_ .]*\p{L}[\p{L}\d]*?_?\d+(?:[-_ ]*\(?\d+\)?)*(?:[^\p{L}\d]|$)`)
+	longNumber     = regexp.MustCompile(`\d{3,}`)
+	mergeNumber    = regexp.MustCompile(`(?i)[-_ ](?:hdr|pano|panorama)-$`)
+)
+
+// identity returns the start of a rest that belongs to the shot, up to the last number that may tell
+// it from another one.
+func identity(rest string) string {
+	stem := strings.TrimSuffix(rest, path.Ext(rest))
+	start := 0 // after the format of the RAW file, as in -CR2_DxO.dng
+	if word := strings.IndexFunc(stem[min(1, len(stem)):], isSeparator) + 1; word > 1 && rawFormats[strings.ToLower(stem[1:word])] {
+		start = word
+	} else if len(stem) > 1 && rawFormats[strings.ToLower(stem[1:])] {
+		return ""
 	}
-	return ownNumber.MatchString(rest)
+	end := 0
+	for _, pattern := range []*regexp.Regexp{leadingNumbers, firstWord} {
+		if found := pattern.FindString(stem[start:]); found != "" {
+			end = max(end, start+strings.LastIndexFunc(found, isDigitOrBracket)+1)
+		}
+	}
+	for _, found := range longNumber.FindAllStringIndex(stem, -1) {
+		if !mergeNumber.MatchString(stem[:found[0]]) {
+			end = max(end, found[1])
+		}
+	}
+	return rest[:end]
 }
 
 func isSeparator(r rune) bool { return strings.ContainsRune("-_ .", r) }
+
+func isDigitOrBracket(r rune) bool { return r >= '0' && r <= '9' || r == ')' }
+
+// countsPictures reports whether the counter that a built-in pattern found is one of a camera. A longer
+// one is a date, as in -IMG_20210906_120000. One before another number is a folder, as in -100_1234.
+func countsPictures(match []string, rest string) bool {
+	prefix, counter := match[3], match[4]
+	return len(counter) <= maxCounterDigits && (prefix != "" || !folderNumber.MatchString(rest))
+}
+
+var folderNumber = regexp.MustCompile(`^[-_ ]\d{3,}`)
 
 // Parse returns the shot and the part of the name that tells its versions apart. It reports
 // false for a name that matches no pattern.
 func (n Names) Parse(name string) (shot Shot, rest string, ok bool) {
 	if n.patterns == nil {
-		n = defaultNames
+		return parseBuiltIn(name)
 	}
 	for _, pattern := range n.patterns {
 		if shot, rest, ok = parseName(pattern, name); ok {
-			return shot, rest, shot.Counted || !hasOwnNumber(rest)
+			return shot, rest, true
 		}
 	}
 	return Shot{}, "", false
+}
+
+// parseBuiltIn uses the built-in patterns. A shot without a camera counter gets every number that may
+// tell it from others, so that different pictures of one second stay apart.
+func parseBuiltIn(name string) (shot Shot, rest string, ok bool) {
+	counted, timed := defaultNames.patterns[0], defaultNames.patterns[1]
+	match := counted.FindStringSubmatch(name)
+	switch {
+	case match == nil:
+		if shot, rest, ok = parseName(timed, name); !ok {
+			return Shot{}, "", false
+		}
+	case countsPictures(match, name[len(match[0]):]):
+		return parseName(counted, name)
+	default:
+		shot, rest = Shot{Date: match[1], Time: match[2]}, name[timeLength:]
+	}
+	own := identity(rest)
+	shot.Copy += own
+	return shot, rest[len(own):], true
 }
 
 func parseName(pattern *regexp.Regexp, name string) (shot Shot, rest string, ok bool) {

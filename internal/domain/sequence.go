@@ -107,9 +107,10 @@ func (r Rules) newFrame(key versionKey, files Group) (frame, Camera, bool) {
 	return f, best.Camera, true
 }
 
-// unreadOriginal reports whether a file from the camera has no tags. It may say more than the others.
+// unreadOriginal reports whether a file with the tags of the camera was not read. It may say more than
+// the others. A DNG keeps these tags when a program converts the RAW file.
 func unreadOriginal(a *Asset) bool {
-	return a.Capture == nil && (a.Kind == KindRaw || a.Kind == KindDNG)
+	return a.Capture == nil && (a.Kind == KindRaw || format(a.Name) == "dng")
 }
 
 // representative returns the file closest to the camera original. Files of an unknown type

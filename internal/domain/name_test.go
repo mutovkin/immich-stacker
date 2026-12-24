@@ -33,8 +33,6 @@ func TestDefaultNames(t *testing.T) {
 	}
 	for _, name := range []string{
 		"DSCF1799.jpg", "20210906.jpg", "20210906-1200.jpg", "x20210906-120000.jpg", "20210906-120000", "",
-		// The number may tell different pictures apart.
-		"20210906-120000-P12.rw2", "20210906-120000-IMG_12.jpg", "20210906-120000-P99999999999999999999999.rw2",
 		"20210906-12000012-130000-P1000001.jpg", "20210906-1200001234567890.jpg", "20210906-120000x.jpg",
 	} {
 		if shot, _, ok := (Names{}).Parse(name); ok {
@@ -132,25 +130,78 @@ func TestNamesWithoutCounter(t *testing.T) {
 	}
 }
 
-// Names without a counter that hold a number of their own, which may be the only difference
-// between two pictures of one second.
-func TestNumbersAfterTheTime(t *testing.T) {
+// The number after the time may be the only difference between two pictures of one second.
+func TestPicturesOfOneSecond(t *testing.T) {
 	t.Parallel()
 	const start = "20210906-120000"
-	for _, rest := range []string{
-		"-P12.jpg", "-P12-DxO.dng", "_IMG_1234.cr2", "_IMG_1234-DxO.dng", "-IMG-1234.jpg", "-IMG-1234-Edit.tif",
-		"-G9_1000.jpg", "_DJI_0051-Pano.dng", " DSC01234.arw", "-CR2_1234.jpg", "-v2.jpg", "_IMG_1234 copy.jpg", "_IMG_1234(1).jpg",
+	for _, pair := range [][2]string{
+		{"-P12.jpg", "-P13.jpg"},
+		{"-P12-DxO.dng", "-P13-DxO.dng"},
+		{"_IMG_1234.jpg", "_IMG_1235.jpg"},
+		{"_IMG_1234-DxO.dng", "_IMG_1235-DxO.dng"},
+		{"-IMG-1234.jpg", "-IMG-1235.jpg"},
+		{"-G9_1000.jpg", "-G9_1001.jpg"},
+		{"__DSC1234.jpg", "__DSC1235.jpg"},
+		{"_IMG_E1234.jpg", "_IMG_E1235.jpg"},
+		{"-Smith-Wedding-1234.jpg", "-Smith-Wedding-1235.jpg"},
+		{"_New_York_0123.jpg", "_New_York_0124.jpg"},
+		{" - 1234.jpg", " - 1235.jpg"},
+		{"-Größe1234.jpg", "-Größe1235.jpg"},
+		{".IMG_1234.jpg", ".IMG_1235.jpg"},
+		{"-CR2_1234.jpg", "-CR2_1235.jpg"},
+		{"-100_1234.jpg", "-100_1235.jpg"},
+		{"-100-1234.cr2", "-100-1235.cr2"},
+		{"-20210906_120000_07.jpg", "-20210906_120000_08.jpg"},
+		{"-20210906_120000(0).jpg", "-20210906_120000(1).jpg"},
+		{"-20210906_120000.jpg", "-20210906_120000(1).jpg"},
+		{"-IMG_20210906_120000_00_004.jpg", "-IMG_20210906_120000_00_005.jpg"},
+		{"-20210906-120000-IMG_1097.jpg", "-20210906-120000-IMG_1098.jpg"},
+		{"-20210906120000123.jpg", "-20210906120000124.jpg"},
+		{"-99999999999999999999991.jpg", "-99999999999999999999992.jpg"},
+		{"-Photo_1234.jpg", ".jpg"},
 	} {
-		if shot, _, ok := (Names{}).Parse(start + rest); ok {
-			t.Errorf("%s: shot = %v, want none", rest, shot)
+		first, _, ok1 := (Names{}).Parse(start + pair[0])
+		second, _, ok2 := (Names{}).Parse(start + pair[1])
+		if !ok1 || !ok2 || first == second {
+			t.Errorf("%q: shots = %v, %t and %v, %t; want two", pair, first, ok1, second, ok2)
 		}
 	}
-	for _, rest := range []string{
-		".cr2", "-CR2_DxO_DeepPRIME.dng", "_RW2-DxO.dng", "-cr2.dng", "-Pano.dng", "-HDR-2.jpg", "-Edit-3.tif", "-denoise-gigapixel-2_00x.jpg",
-		"_2.cr2", "_2-CR2_DxO.dng", "-DxO_DeepPRIME XD2s-HDR.dng", "-CR2_DxO_DeepPRIME-Pano-556-ProPhotoRGB.jpg",
+	for _, versions := range [][]string{
+		{
+			".cr2", ".jpg", "-CR2_DxO_DeepPRIME.dng", "_RW2-DxO.dng", "-cr2.dng", "-Pano.dng", "-HDR-2.jpg", "-Edit-3.tif",
+			"-DxO_DeepPRIME XD2s-HDR.dng", "-CR2_DxO_DeepPRIME-Pano-556-ProPhotoRGB.jpg", "-clear_luminar4.jpeg",
+		},
+		{"_2.cr2", "_2-CR2_DxO.dng", "_2-HDR.jpg"},
+		{"_IMG_1234.cr2", "_IMG_1234-DxO.dng", "_IMG_1234-Edit-2.tif", "_IMG_1234 copy.jpg"},
+		{"-20210906_120000.heic", "-20210906_120000-denoise-clear_luminar4.jpeg"},
+		{"-P1000001.rw2", "-P1000001-1234.jpg", "-P1000001_20210906.jpg"},
 	} {
-		if shot, _, ok := (Names{}).Parse(start + rest); !ok || shot.Counted {
-			t.Errorf("%s: shot = %v, %t, want one without a counter", rest, shot, ok)
+		first, _, _ := (Names{}).Parse(start + versions[0])
+		for _, rest := range versions {
+			if shot, _, ok := (Names{}).Parse(start + rest); !ok || shot != first {
+				t.Errorf("%s: shot = %q, %t, want %q as for %s", rest, shot.Copy, ok, first.Copy, versions[0])
+			}
+		}
+	}
+	// Dates and folder numbers count no pictures, so they must not form sequences.
+	for _, rest := range []string{"-20210906_120000.jpg", "-IMG_20210906_120000.jpg", "-100_1234.jpg"} {
+		if shot, _, _ := (Names{}).Parse(start + rest); shot.Counted {
+			t.Errorf("%s: counter %d", rest, shot.Counter)
+		}
+	}
+}
+
+// An own pattern decides alone what belongs to a shot.
+func TestOwnPatternIsNotOverruled(t *testing.T) {
+	t.Parallel()
+	names, err := NewNames([]string{`(?P<date>\d{8})_(?P<time>\d{6})`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, _, _ := names.Parse("20210906_120000.cr2")
+	for _, name := range []string{"20210906_120000-Edit2.jpg", "20210906_120000_1234.jpg"} {
+		if shot, _, ok := names.Parse(name); !ok || shot != first {
+			t.Errorf("%s: shot = %v, %t, want %v", name, shot, ok, first)
 		}
 	}
 }

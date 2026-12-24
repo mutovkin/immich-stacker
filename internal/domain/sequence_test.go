@@ -331,10 +331,40 @@ func TestUnreadRawFile(t *testing.T) {
 		photo{name: first + ".rw2"}, photo{name: first + "-DxO.dng", tags: panasonic(2, 1, 1)},
 		photo{name: second + ".rw2", sec: 1}, photo{name: second + "-DxO.dng", sec: 1, tags: panasonic(2, 1, 2)},
 	), byTags).Groups, 4)
+	// So does one with DxO in its name, if the RAW file was deleted.
+	for _, conversion := range []string{"-DxO.dng", "-HDR.dng"} {
+		wantSizes(t, BuildGroups(assets(
+			photo{name: first + conversion}, photo{name: first + "-a.jxl", tags: `{}`},
+			photo{name: second + conversion, sec: 1}, photo{name: second + "-a.jxl", sec: 1, tags: `{}`},
+		), byTags).Groups, 2, 2)
+	}
 	wantSizes(t, BuildGroups(assets(
 		photo{name: first + ".dng"}, photo{name: first + "-a.jpg", tags: `{}`},
 		photo{name: second + ".dng", sec: 1}, photo{name: second + "-a.jpg", sec: 1, tags: `{}`},
 	), byTags).Groups, 2, 2)
+}
+
+// Files of one shot can have different times. Which one counts must not depend on their order.
+func TestOrderOfFilesDoesNotMatter(t *testing.T) {
+	t.Parallel()
+	list := assets(
+		photo{name: "20210906-120000-P1000001-a.jpg", tags: canon(1, 0, 0)},
+		photo{name: "20210906-120000-P1000001-b.tif", sec: 40, tags: canon(1, 1, 0)},
+		photo{name: "20210906-120001-P1000002.jpg", sec: 1, tags: canon(2, 1, 0)},
+	)
+	for _, rules := range []Rules{byTime, byTags} {
+		first := len(BuildGroups(list, rules).Groups[0])
+		slices.Reverse(list)
+		if second := len(BuildGroups(list, rules).Groups[0]); first != second {
+			t.Errorf("first group has %d or %d files", first, second)
+		}
+	}
+	copies := assets(photo{name: "20210906-120000-P1000001.jxl", sub: "a"}, photo{name: "20210906-120000-P1000001.jxl", sub: "b"})
+	first := BuildGroups(copies, byTime).Groups[0].Cover()
+	slices.Reverse(copies)
+	if second := BuildGroups(copies, byTime).Groups[0].Cover(); first != second {
+		t.Errorf("cover is %s or %s", first.Path, second.Path)
+	}
 }
 
 func TestSequenceNeedsANumber(t *testing.T) {

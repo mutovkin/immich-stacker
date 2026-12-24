@@ -179,12 +179,10 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 			break
 		}
 		entry := newEntry(action, existing)
-		if len(entry.Removed) > 0 {
-			begun := entry
-			begun.Begun = true
-			if err := journal.Write(begun); err != nil {
-				return end, err
-			}
+		begun := entry
+		begun.Begun = true
+		if err := journal.Write(begun); err != nil {
+			return end, err
 		}
 		if failure := s.carryOut(context.WithoutCancel(ctx), action, &entry); failure != nil {
 			end.failed++
@@ -224,6 +222,7 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 		entry.OldCover = existing[entry.Stack].Cover
 		return entry
 	}
+	entry.Assets = action.OrderedIDs()
 	for _, id := range action.StackIDs { // only a regroup has existing stacks
 		old := existing[id]
 		entry.Removed = append(entry.Removed, ports.RemovedStack{
@@ -243,84 +242,10 @@ func (s Service) carryOut(ctx context.Context, action domain.Action, entry *port
 			return err
 		}
 	}
-	id, err := s.Stacks.CreateStack(ctx, action.OrderedIDs())
+	id, err := s.Stacks.CreateStack(ctx, entry.Assets)
 	if err != nil {
 		return err
 	}
 	entry.Created = id
-	return nil
-}
-
-// Undo reverses a journalled run, newest change first.
-func (s Service) Undo(ctx context.Context, entries []ports.Entry) error {
-	start := time.Now()
-	stacks, err := s.Stacks.Stacks(ctx)
-	if err != nil {
-		return fmt.Errorf("Immich API: %w", err) //nolint:staticcheck // Immich is a name
-	}
-	present := make(map[string]domain.Stack, len(stacks))
-	for _, stack := range stacks {
-		present[stack.ID] = stack
-	}
-	end := result{ending: endUndone}
-	for i, entry := range slices.Backward(entries) {
-		if ctx.Err() != nil {
-			break
-		}
-		if entry.Begun {
-			if i < len(entries)-1 {
-				continue
-			}
-			entry.Created = replacement(entry.Removed, stacks)
-		}
-		if err := s.reverse(context.WithoutCancel(ctx), entry, present, &end.done); err != nil {
-			end.failed++
-			s.Report.failed(actionUndo, entry.Cover, err)
-		}
-	}
-	end.duration = time.Since(start)
-	return s.finish(ctx, end)
-}
-
-// replacement returns the stack that a change made in place of others, if the program was ended
-// before it wrote down the ID.
-func replacement(removed []ports.RemovedStack, stacks []domain.Stack) string {
-	for _, stack := range stacks {
-		if !slices.ContainsFunc(removed, func(old ports.RemovedStack) bool { return old.ID == stack.ID }) &&
-			slices.ContainsFunc(removed, func(old ports.RemovedStack) bool { return slices.Contains(stack.Assets, old.Cover) }) {
-			return stack.ID
-		}
-	}
-	return ""
-}
-
-func (s Service) reverse(ctx context.Context, entry ports.Entry, present map[string]domain.Stack, done *tally) error {
-	if _, exists := present[entry.Created]; exists {
-		if err := s.Stacks.DeleteStack(ctx, entry.Created); err != nil {
-			return err
-		}
-		done.add("stack removed")
-	}
-	for _, old := range entry.Removed {
-		if _, exists := present[old.ID]; exists {
-			continue // the change failed before it was deleted
-		}
-		ids := []string{old.Cover}
-		for _, id := range old.Assets {
-			if id != old.Cover {
-				ids = append(ids, id)
-			}
-		}
-		if _, err := s.Stacks.CreateStack(ctx, ids); err != nil {
-			return err
-		}
-		done.add("stack restored")
-	}
-	if _, exists := present[entry.Stack]; exists && entry.Action == string(domain.VerbRecover) && entry.Error == "" {
-		if err := s.Stacks.SetCover(ctx, entry.Stack, entry.OldCover); err != nil {
-			return err
-		}
-		done.add("cover restored")
-	}
 	return nil
 }
