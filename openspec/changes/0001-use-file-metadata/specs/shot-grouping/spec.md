@@ -62,11 +62,9 @@ pause from the end of one exposure to the start of the next is at most
 
 ### Requirement: A merged panorama is one stack
 If `grouping.panoramas` is on, the system SHALL group a file marked as a merged panorama with its
-source frames and all their versions, also when every position is a bracket. The source frames are
-all frames of the camera between the frame that the panorama is named after, the frame with its
-capture time and the frame with its document identifier or source name. If a pause between two of
-them is longer than `grouping.panorama-gap`, the panorama SHALL stay with the frame it is named
-after. The setting is off by default.
+source frames and all their versions, also when every position is a bracket. The setting is off by
+default. The source frames are all frames of the camera between the frame that the panorama is named
+after, the frame with its capture time and the frame with its document identifier or source name.
 
 #### Scenario: Panorama of brackets
 - **WHEN** a merged panorama has the name, the time and the document of frames in a run of three positions with five bracketed frames each

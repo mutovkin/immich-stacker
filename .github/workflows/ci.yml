@@ -56,6 +56,9 @@ jobs:
         with:
           node-version: "24"
       - run: npx --yes cspell@10.7.0 lint --dot --no-progress .
+      - run: npx --yes @fission-ai/openspec@2.4.2 validate --all --strict --no-interactive
+        env:
+          OPENSPEC_TELEMETRY: "0"
 
   image:
     needs: go

@@ -3,6 +3,7 @@ version: "3"
 vars:
   ACTIONLINT_VERSION: v1.7.12
   CSPELL_VERSION: 10.7.0
+  OPENSPEC_VERSION: 2.4.2
 
 tasks:
   default:
@@ -53,9 +54,11 @@ tasks:
       - npx --yes cspell@{{.CSPELL_VERSION}} lint --dot --no-progress .
 
   spec:
-    desc: Validate the OpenSpec specs and changes (needs openspec)
+    desc: Validate the OpenSpec specs and changes (needs Node.js)
+    env:
+      OPENSPEC_TELEMETRY: "0"
     cmds:
-      - openspec validate --all --strict --no-interactive
+      - npx --yes @fission-ai/openspec@{{.OPENSPEC_VERSION}} validate --all --strict --no-interactive
 
   test:
     desc: Run the tests with a temporary PostgreSQL server
