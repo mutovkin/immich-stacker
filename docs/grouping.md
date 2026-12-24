@@ -125,7 +125,8 @@ their own.
 
 If the brackets are stacks already, a run with `--apply` replaces them with the panorama. The
 results of the comparisons are kept in the database, and a second run reads no pictures. The report
-counts the shots whose picture is missing or damaged. They join no panorama.
+counts the shots whose picture is missing or damaged, such as HEIC photos of phones. They join no
+panorama.
 
 ### Without a database
 
