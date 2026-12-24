@@ -25,6 +25,6 @@
 - [x] 4.1 Add the three settings; verify all sources
 - [x] 4.2 Describe the albums and the permissions in `README.md`, `docs/albums.md` and
       `config.example.yaml`; record the decision in `docs/adr/`
-- [ ] 4.3 Dry-run the test library, look at the photos of each album, then apply; verify that a
+- [x] 4.3 Dry-run the test library, look at the photos of each album, then apply; verify that a
       second run has nothing to do
-- [ ] 4.4 Run `task`; verify every check passes
+- [x] 4.4 Run `task`; verify every check passes
