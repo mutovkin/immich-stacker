@@ -68,6 +68,9 @@ func HasTags(name string) bool {
 	return slices.Contains(ExportFormats, ext) || rawFormats[ext] || otherImages[ext]
 }
 
+// IsRaw reports whether a file with this name comes straight from a camera.
+func IsRaw(name string) bool { return rawFormats[format(name)] }
+
 func kindOf(name string) Kind {
 	stem := strings.TrimSuffix(name, path.Ext(name))
 	ext := format(name)

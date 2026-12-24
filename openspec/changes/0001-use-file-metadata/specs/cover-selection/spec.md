@@ -5,7 +5,8 @@
 ### Requirement: Tags identify the kind of a file
 When tags are stored, the system SHALL recognise DxO files by their software tag and merged files
 by their merge tag, and use the file name only without such tags. Among
-PureRAW files of one shot, the newer version SHALL beat the newer date.
+PureRAW files of one shot, the newer version SHALL beat the newer date. A PureRAW file SHALL beat one
+of another DxO program.
 
 #### Scenario: PureRAW file without DxO in its name
 - **WHEN** a DNG named `20250406-141528-P1055793-rw2_DeepPRIME_XD_3.dng` has the software tag `DxO PureRAW 5`
@@ -35,6 +36,10 @@ capture time, then the name, SHALL decide between equally near shots.
 #### Scenario: Rated frame
 - **WHEN** a five-frame bracket has only RAW files and the +1 frame is rated 4
 - **THEN** the +1 frame is the cover
+
+#### Scenario: Sidecar of the RAW file
+- **WHEN** `A.xmp` beside `A.rw2` rejects the photo, and `A.dng` is rated 5
+- **THEN** the sidecar counts for the RAW file only, and the DNG is not rejected
 
 #### Scenario: Final export and a rated frame
 - **WHEN** the 0 frame has a final export and the +1 RAW file is rated 5

@@ -93,6 +93,7 @@ func (p *program) runCommand() *cobra.Command {
 	config.AddImmichFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
 	config.AddDatabaseFlags(cmd.Flags())
+	config.AddFolderFlags(cmd.Flags())
 	config.AddRunFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: dry run)")
 	cmd.Flags().BoolVar(&fixCovers, "fix-covers", false,
@@ -177,6 +178,7 @@ func (p *program) scanCommand() *cobra.Command {
 	config.AddCommonFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
 	config.AddDatabaseFlags(cmd.Flags())
+	config.AddFolderFlags(cmd.Flags())
 	config.AddScanFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&verify, "verify", false, "read every file, to find changes that kept the size and date")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {

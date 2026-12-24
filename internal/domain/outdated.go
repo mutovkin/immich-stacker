@@ -45,8 +45,8 @@ func (g Group) conversion() Conversion {
 		if newest.Raw == nil && a.Kind == KindRaw {
 			newest.Raw = a
 		}
-		if a.pureRAW() > newest.Version {
-			newest.File, newest.Version = a, a.pureRAW()
+		if a.Capture != nil && a.Capture.PureRAW > newest.Version {
+			newest.File, newest.Version = a, a.Capture.PureRAW
 		}
 	}
 	return newest

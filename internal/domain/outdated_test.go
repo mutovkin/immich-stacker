@@ -26,7 +26,15 @@ func TestOutdated(t *testing.T) {
 		},
 		{"no RAW file", []photo{{name: shot + "-a.dng", tags: made(" 3")}}, []string{"3  " + shot + "-a.dng"}},
 		{"no conversion", []photo{raw, {name: shot + ".jpg", tags: `{}`}}, nil},
-		{"export of a conversion", []photo{raw, {name: shot + "-a.jpg", tags: made(" 3")}}, nil},
+		{"JPEG of an old version", []photo{raw, {name: shot + "-a.jpg", tags: made(" 3")}}, []string{"3 " + shot + ".rw2 " + shot + "-a.jpg"}},
+		{"TIFF of the newer version", []photo{raw, {name: shot + "-a.dng", tags: made(" 3")}, {name: shot + "-b.tif", tags: made(" 6")}}, nil},
+		{"numbers after the time", []photo{
+			{name: "20210906-120000_IMG_1234.cr2", tags: `{}`},
+			{name: "20210906-120000_IMG_1234-a.dng", tags: made(" 3")},
+			{name: "20210906-120000_IMG_1234-b.dng", tags: made(" 6")},
+			{name: "20210906-120000_IMG_1235.cr2", tags: `{}`},
+			{name: "20210906-120000_IMG_1235-a.dng", tags: made(" 3")},
+		}, []string{"3 20210906-120000_IMG_1235.cr2 20210906-120000_IMG_1235-a.dng"}},
 		{
 			"strange names",
 			[]photo{{name: "b.dng", tags: made(" 3")}, {name: "a.dng", tags: made(" 5")}, {name: "c.dng", tags: made(" 6")}},

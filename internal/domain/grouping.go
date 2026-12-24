@@ -134,7 +134,7 @@ func (v *versions) removeAmbiguous() (removed []*Asset) {
 // exports of the RAW.
 func markCameraJPEGs(files Group) {
 	fromCamera := slices.ContainsFunc(files, func(a *Asset) bool {
-		return a.Kind == KindRaw || a.Kind == KindDNG
+		return a.Kind == KindRaw || a.Kind == KindDNG || a.BareName && format(a.Name) == "dng"
 	})
 	if !fromCamera {
 		return

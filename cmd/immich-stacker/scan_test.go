@@ -109,7 +109,7 @@ func TestRunWithADatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	writeFile(t, string(stars), mount, immichtest.Album, "20210906-120002-P1000002.xmp")
+	writeFile(t, string(stars), mount, immichtest.Album, "20210906-120002-P1000002.jpg.xmp")
 	web := httptest.NewServer(immichtest.New(assets, nil))
 	defer web.Close()
 	config := filepath.Join(home, "config.yaml")
@@ -145,12 +145,12 @@ func TestOutdated(t *testing.T) {
 	for _, name := range []string{"20210906-120000-P1000001-DxO.dng", "20210906-120100-P1000002-DxO.dng"} {
 		writeFile(t, string(photo), mount, album, name)
 	}
-	access := []string{"--database-url", url, "--mount", mount, "--path-prefix", "/mnt/photos/2021/"}
+	access := []string{"--database-url", url, "--path-prefix", "/mnt/photos/2021/"}
 	outdated := append([]string{"outdated", "6"}, access...)
 	if got := output(t, outdated...); !strings.Contains(got, "run scan first") || !strings.Contains(got, "exit code 1") {
 		t.Errorf("output before the scan:\n%s", got)
 	}
-	if got := output(t, append([]string{"scan"}, access...)...); !strings.Contains(got, "exit code 0") {
+	if got := output(t, append([]string{"scan", "--mount", mount}, access...)...); !strings.Contains(got, "exit code 0") {
 		t.Fatalf("scan:\n%s", got)
 	}
 	conn, err := pgx.Connect(t.Context(), url)

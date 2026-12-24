@@ -123,7 +123,10 @@ With a database, the tags of the files add these rules:
 - In a sequence, the shot with the most stars beats the one with the middle exposure. All files and
   sidecars of a shot count, but the kind of file counts more than the stars. `cover.rating: false`
   turns this off.
-- Of two PureRAW files of one shot, the one from the newer version wins.
+- Of two PureRAW files of one shot, the one from the newer version wins. Both beat a DNG from another
+  DxO program.
+- The sidecar `A.xmp` belongs to the RAW file, such as `A.rw2`. The sidecar of another file has its
+  whole name, as in `A.jpg.xmp`.
 
 ## Existing stacks
 

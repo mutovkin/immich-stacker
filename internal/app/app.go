@@ -7,6 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -57,17 +58,21 @@ type Service struct {
 // tagsByPath are the tags of the files by their path inside the photo folder.
 type tagsByPath map[string]map[string]jsontext.Value
 
-// sidecar returns the tags of the XMP file that belongs to a photo, or nil. Lightroom replaces the
-// extension of the photo, and other programs add one.
+// sidecar returns the tags of the XMP files that belong to a photo. Lightroom replaces the extension
+// of a RAW file, and writes into files of other formats. Other programs add an extension, which says
+// more exactly what the file belongs to.
 func (t tagsByPath) sidecar(photo string) map[string]jsontext.Value {
-	for _, name := range []string{strings.TrimSuffix(photo, path.Ext(photo)), photo} {
+	names := []string{photo}
+	if domain.IsRaw(photo) {
+		names = []string{strings.TrimSuffix(photo, path.Ext(photo)), photo}
+	}
+	all := map[string]jsontext.Value{}
+	for _, name := range names {
 		for _, extension := range []string{".xmp", ".XMP"} {
-			if tags, ok := t[name+extension]; ok {
-				return tags
-			}
+			maps.Copy(all, t[name+extension])
 		}
 	}
-	return nil
+	return all
 }
 
 // Run plans the stacks and reports the plan. It changes the library only with Apply. With a

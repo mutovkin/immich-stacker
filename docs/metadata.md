@@ -57,7 +57,7 @@ by a version before 6:
 immich-stacker outdated 6
 ```
 
-It prints the version found and the RAW file, or the DNG if there is no RAW file. It only reads the
+It prints the version found and the RAW file, or the file from PureRAW if there is no RAW file. It only reads the
 database, so run `scan` first. `--path-prefix` limits it to a folder.
 
 ## Time and memory
