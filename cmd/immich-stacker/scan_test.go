@@ -2,14 +2,18 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/mutovkin/immich-stacker/internal/immichtest"
 	"github.com/mutovkin/immich-stacker/internal/postgrestest"
 )
 
@@ -77,6 +81,50 @@ func TestScan(t *testing.T) {
 		SELECT string_agg(tags->>'XMP-xmp:Rating', ',' ORDER BY first_seen_at)
 		FROM file_tags JOIN file ON id = file_id WHERE path LIKE '%sidecar.xmp'`).Scan(&ratings); err != nil || ratings != "4,1" {
 		t.Errorf("ratings = %q, %v, want the old and the new one", ratings, err)
+	}
+}
+
+// TestRunWithADatabase finds the files of the simulated library in the photo folder.
+func TestRunWithADatabase(t *testing.T) {
+	t.Parallel()
+	mount, home := t.TempDir(), t.TempDir()
+	plain, err := os.ReadFile("../../internal/adapters/exif/testdata/plain.jpg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var assets []map[string]any
+	for i := range 4 {
+		taken := time.Date(2021, 9, 6, 12, 0, i, 0, time.UTC)
+		photo := immichtest.Photo{
+			Name:  fmt.Sprintf("%s-P100000%d.jpg", taken.Format("20060102-150405"), i),
+			Taken: taken, Exposure: "1/60", Model: "DC-G9",
+		}
+		assets = append(assets, photo.JSON())
+		if i < 3 { // the photo folder lacks the last one
+			writeFile(t, string(plain), mount, immichtest.Album, photo.Name)
+		}
+	}
+	web := httptest.NewServer(immichtest.New(assets, nil))
+	defer web.Close()
+	config := filepath.Join(home, "config.yaml")
+	writeFile(t, "journal-dir: journals\ndatabase: {url: '"+postgrestest.Database(t)+"'}\nlibrary: {mount: '"+mount+"'}\n"+
+		"immich: {url: '"+web.URL+"', key-file: '"+keyFile(t, immichtest.Key)+"'}\n", config)
+
+	command := programIn(t, home, "run", "--config", config, "--apply")
+	got, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, got)
+	}
+	for _, want := range []string{
+		"new                  3\n", "stack sizes          3: 1\n", "files without tags   1 ", "applied: create: 1; 0 failed\n",
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("output lacks %q:\n%s", want, got)
+		}
+	}
+	// The scan leaves the working folder, but the journal belongs into the one of the call.
+	if journals, err := filepath.Glob(filepath.Join(home, "journals", "*.jsonl")); err != nil || len(journals) != 1 {
+		t.Errorf("journals = %q, %v", journals, err)
 	}
 }
 

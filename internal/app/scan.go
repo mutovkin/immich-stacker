@@ -64,12 +64,22 @@ type scan struct {
 	mutex        sync.Mutex
 	counts       scanCounts
 	named        int
+	unread       []string // paths of the files that failed
 	lastProgress time.Time
 }
 
 // Run reads every new or changed file in the scope. Each file is stored at once, so a scan
 // that was interrupted continues with the rest.
 func (s Scanner) Run(ctx context.Context, options ScanOptions) error {
+	unread, err := s.scan(ctx, options)
+	if err == nil && len(unread) > 0 {
+		return ErrFailedFiles
+	}
+	return err
+}
+
+// scan returns the files that could not be read. The tags in the database are not theirs any more.
+func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread []string, err error) {
 	if s.pause == 0 {
 		s.pause = progressPause
 	}
@@ -78,14 +88,14 @@ func (s Scanner) Run(ctx context.Context, options ScanOptions) error {
 	s.Report.scanStarted(options)
 	stored, err := s.Store.Files(ctx, options.Prefix)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	files, incomplete := s.Folder.List(ctx, options.Prefix)
 	if err := ctx.Err(); err != nil {
-		return err
+		return nil, err
 	}
 	if len(files) == 0 {
-		return errors.Join(emptyScope(stored), incomplete)
+		return nil, errors.Join(emptyScope(stored), incomplete)
 	}
 	r.counts.found = len(files)
 	r.known = make(map[string]ports.File, len(stored))
@@ -96,16 +106,13 @@ func (s Scanner) Run(ctx context.Context, options ScanOptions) error {
 		// Files in an unreadable folder are not gone.
 		r.fail("part of the photo folder", incomplete)
 	} else if err := r.markMissing(ctx, files); err != nil {
-		return err
+		return nil, err
 	}
 	if err := r.readAll(ctx, r.todo(files)); err != nil {
-		return err
+		return nil, err
 	}
 	s.Report.scanned(r.counts, time.Since(r.start))
-	if r.counts.failed > 0 {
-		return ErrFailedFiles
-	}
-	return nil
+	return r.unread, nil
 }
 
 // emptyScope explains why nothing was found. A network drive that is not mounted looks like
@@ -281,6 +288,9 @@ func (r *scan) count(counter *int) {
 func (r *scan) fail(path string, err error) {
 	r.count(&r.counts.failed)
 	r.name(func() { r.Report.unreadable(path, err) })
+	r.mutex.Lock()
+	defer r.mutex.Unlock()
+	r.unread = append(r.unread, path)
 }
 
 // altered always names the file. It may be damaged, and no later scan reports it again.

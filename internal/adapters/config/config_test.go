@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -48,11 +49,11 @@ func TestDefaults(t *testing.T) {
 		Immich:     Immich{URL: "http://immich.example.com", KeyFile: "/key"},
 		Library:    Library{Root: "/mnt/photos", Mount: "/mnt/photos"},
 		Scan:       Scan{Workers: 2},
-		Grouping:   Grouping{Gap: 2 * time.Second},
+		Grouping:   Grouping{Gap: 2 * time.Second, CameraTags: true, QuickShotPause: 500 * time.Millisecond, PanoramaGap: 3 * time.Minute, NamePatterns: []string{}},
 		Output:     Output{LogFormat: "text", Show: 8},
 		JournalDir: filepath.Join(os.Getenv("HOME"), ".local/state/immich-stack"),
 	}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("settings = %+v, want %+v", got, want)
 	}
 }
@@ -81,19 +82,24 @@ func TestOrderOfSources(t *testing.T) {
 
 func TestEverySettingFromTheEnvironment(t *testing.T) {
 	got, err := load(t, "", map[string]string{
-		"IMMICH_STACKER_IMMICH_URL":             "http://a",
-		"IMMICH_STACKER_IMMICH_KEY_FILE":        "~/key",
-		"IMMICH_STACKER_LIBRARY_ROOT":           "/photos",
-		"IMMICH_STACKER_LIBRARY_ID":             "lib",
-		"IMMICH_STACKER_LIBRARY_MOUNT":          "~/photos",
-		"IMMICH_STACKER_DATABASE_URL":           "postgres://me@db/tags",
-		"IMMICH_STACKER_DATABASE_PASSWORD_FILE": "/password",
-		"IMMICH_STACKER_SCAN_WORKERS":           "5",
-		"IMMICH_STACKER_LIBRARY_PATH_PREFIX":    "/photos/2021",
-		"IMMICH_STACKER_GROUPING_GAP":           "500ms",
-		"IMMICH_STACKER_OUTPUT_LOG_FORMAT":      "json",
-		"IMMICH_STACKER_OUTPUT_SHOW":            "3",
-		"IMMICH_STACKER_JOURNAL_DIR":            "/journals",
+		"IMMICH_STACKER_IMMICH_URL":                "http://a",
+		"IMMICH_STACKER_IMMICH_KEY_FILE":           "~/key",
+		"IMMICH_STACKER_LIBRARY_ROOT":              "/photos",
+		"IMMICH_STACKER_LIBRARY_ID":                "lib",
+		"IMMICH_STACKER_LIBRARY_MOUNT":             "~/photos",
+		"IMMICH_STACKER_DATABASE_URL":              "postgres://me@db/tags",
+		"IMMICH_STACKER_DATABASE_PASSWORD_FILE":    "/password",
+		"IMMICH_STACKER_GROUPING_NAME_PATTERNS":    `(?P<counter>\d{3,5}), x`,
+		"IMMICH_STACKER_SCAN_WORKERS":              "5",
+		"IMMICH_STACKER_LIBRARY_PATH_PREFIX":       "/photos/2021",
+		"IMMICH_STACKER_GROUPING_GAP":              "500ms",
+		"IMMICH_STACKER_GROUPING_CAMERA_TAGS":      "false",
+		"IMMICH_STACKER_GROUPING_QUICK_SHOT_PAUSE": "0.2",
+		"IMMICH_STACKER_GROUPING_PANORAMAS":        "true",
+		"IMMICH_STACKER_GROUPING_PANORAMA_GAP":     "1m",
+		"IMMICH_STACKER_OUTPUT_LOG_FORMAT":         "json",
+		"IMMICH_STACKER_OUTPUT_SHOW":               "3",
+		"IMMICH_STACKER_JOURNAL_DIR":               "/journals",
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -103,11 +109,11 @@ func TestEverySettingFromTheEnvironment(t *testing.T) {
 		Library:    Library{Root: "/photos", ID: "lib", PathPrefix: "/photos/2021", Mount: filepath.Join(os.Getenv("HOME"), "photos")},
 		Database:   Database{URL: "postgres://me@db/tags", PasswordFile: "/password"},
 		Scan:       Scan{Workers: 5},
-		Grouping:   Grouping{Gap: 500 * time.Millisecond},
+		Grouping:   Grouping{Gap: 500 * time.Millisecond, QuickShotPause: 200 * time.Millisecond, Panoramas: true, PanoramaGap: time.Minute, NamePatterns: []string{`(?P<counter>\d{3,5}), x`}},
 		Output:     Output{LogFormat: "json", Show: 3},
 		JournalDir: "/journals",
 	}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("settings = %+v, want %+v", got, want)
 	}
 }
@@ -176,7 +182,14 @@ func TestMistakes(t *testing.T) {
 		{"value instead of a section", required + "grouping: 2s\n", nil, "grouping"},
 		{"no duration", required + "grouping: {gap: long}\n", nil, "grouping.gap"},
 		{"not a number", required + "grouping: {gap: .nan}\n", nil, "grouping.gap"},
+		{"pattern without a list", required + "grouping: {name-patterns: x}\n", nil, "name-patterns must be a list"},
+		{"pattern as a number", required + "grouping: {name-patterns: [1]}\n", nil, "name-patterns must be a list"},
+		{"empty pattern", required + "grouping: {name-patterns: ['']}\n", nil, "name-patterns must be a list"},
 		{"endless gap", required + "grouping: {gap: 1e300}\n", nil, "grouping.gap"},
+		{"negative pause", required + "grouping: {quick-shot-pause: -1ms}\n", nil, "grouping.quick-shot-pause"},
+		{"negative panorama gap", required + "grouping: {panorama-gap: -1s}\n", nil, "grouping.panorama-gap"},
+		{"text instead of a switch", required + "grouping: {camera-tags: 'false'}\n", nil, "camera-tags must be true or false"},
+		{"number instead of a switch", required + "grouping: {camera-tags: 0}\n", nil, "camera-tags must be true or false"},
 		{"negative gap", required + "grouping: {gap: -1s}\n", nil, "grouping.gap"},
 		{"no number", required + "output: {show: many}\n", nil, "output.show"},
 		{"negative number", required, []string{"--show", "-1"}, "output.show"},
@@ -345,7 +358,7 @@ func TestExampleFileHoldsTheDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	got.JournalDir, want.JournalDir = "", "" // each call has its own home folder
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("example = %+v, defaults = %+v", got, want)
 	}
 	for key := range defaults {

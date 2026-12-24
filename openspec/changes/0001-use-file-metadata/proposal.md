@@ -26,7 +26,8 @@ grouped at all.
 - **Single shots:** frames that the camera marked as single are stacked only when they are at
   most 500 milliseconds apart, instead of 2 seconds. The limit is a setting.
 - **Panoramas:** the frames of a panorama merged in Lightroom form one stack with it, also when
-  every position is a bracket.
+  every position is a bracket. This is off by default, because 87.5 % of the results match stacks
+  made by hand, and the limit was 95 %.
 - **Covers:** the final export stays first. In a sequence, the highest-rated frame then beats
   the middle exposure. A rejected file is never a cover while another file can be.
 - **DxO versions:** the software tag identifies PureRAW files and their version. A new
@@ -47,7 +48,8 @@ The database is optional. Without one, the tool works as it does now.
   configuration.
 - Writing to photos, sidecars or Immich tags. Only stacks change.
 - Reading the Lightroom catalog. It serves as test evidence only.
-- Recognising panoramas that were never merged. They are listed, not stacked.
+- Recognising panoramas that were never merged. Nothing in the files tells them from other pictures
+  taken in a row.
 - Databases other than PostgreSQL.
 
 ### Effect on existing stacks

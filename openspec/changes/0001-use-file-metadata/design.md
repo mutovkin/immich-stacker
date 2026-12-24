@@ -12,6 +12,7 @@ What the survey of 124,931 files showed:
 |---|---|
 | Panasonic | `BracketSettings` gives the bracket type, `SequenceNumber` the position, `BurstMode` the drive mode |
 | Canon 7D, 40D | `BracketMode` marks every frame and `AEBBracketValue` its offset; there is no position |
+| Canon Rebel XT | `AutoExposureBracketing` marks every frame, `BracketMode` stays 0; some files have no file number |
 | PureRAW | `Software` is `DxO PureRAW`, `DxO PureRAW 3`, `5` or `6` |
 | Merged files | `IsMergedPanorama` and `IsMergedHDR` are set; 54 of 75 panoramas link to a source sidecar |
 | Ratings | mostly in DNG files and exports, seldom in RAW sidecars |
@@ -99,6 +100,24 @@ working folder to `/` after it has opened the photo folder.
    frames of one AEB series with distinct offsets close in time.
 3. The rules based on time and exposure, for files whose tags say nothing.
 
+Two frames of which the tags say different things are not joined.
+
+A position counts more than the clock. In 133 of 21,448 pairs of the survey, the capture times
+of two frames of one series are seven or eight hours apart, because a program has corrected the
+time zone of only one of them. The time in the file name was right each time. So one clock
+is enough, and for frames without a gap in their positions it only has to agree within a minute
+and three exposure times. A camera needs up to 2.3 exposure times for its dark frame, and a full
+buffer delayed one frame by 13 seconds.
+
+Single shots of the DC-FZ80 also have a position, which counts on through the day. It is ignored
+unless the burst mode is on. Counters go from 1197343 to 1207344 when the camera starts a new
+folder, so the folder and the file are compared separately. With these rules, 5,679 of the 5,680
+complete brackets of the survey are one group each, against 3,775 with times and exposures. The
+last one also holds a copy of one of its frames, which belongs there.
+
+Files named only by time have no counter, but Canon cameras write a file number that takes its
+place. Canon bursts have no position, so they follow the rule for single shots.
+
 Frames that the camera marked as single are joined only when the pause between them, from the
 end of one exposure to the start of the next, is at most `grouping.quick-shot-pause`. Shots
 seconds apart are separate pictures; shots milliseconds apart are one moment. In the survey,
@@ -107,11 +126,27 @@ button again by hand begins. The default is therefore 500 ms, and 0 turns the ru
 
 ### Panoramas
 
-The merged file links to one source frame. Its neighbours belong to it when camera, focal
-length and orientation are equal and the pauses are short. This can take in frames that were
-not part of the merge, and a stack that is too large does not heal. So the rule is checked
-against stacks made in Lightroom before it is on by default. If fewer than 95 % match, it
-ships switched off.
+The merged file records three of its frames: the one it is named after, the last one through its
+capture time, and the first one through `OriginalDocumentID` or `PreservedFileName`. The rule takes
+everything between them. An earlier draft started at one linked frame and took neighbours with
+equal camera, focal length and orientation. Measured against 63 panoramas stacked by hand in
+Lightroom, it gave the same stack for at most 36, because pauses within a panorama reach 142 seconds
+and some panoramas mix focal lengths or orientations. The rule with three frames gives the same
+stack for 56 of 64.
+
+The other eight:
+
+- One stack holds only the merged HDR file of each position. The group has the frames as well.
+- Four groups have 1 to 13 more frames, taken during the panorama but not in the stack.
+- One group also has an older panorama of the same scene.
+- Two groups lack frames, 1 of 23 and 2 of 3.
+
+So 87.5 % match, and fewer than the 95 % that this change set as the limit. The rule ships switched
+off, because a stack that is too large does not heal.
+
+Panoramas without a merged file are not counted in the report. Runs of at least three frames with
+equal exposure, focal length and orientation were tried as a sign. The survey has 4,233 of them, and
+only 60 belong to known panoramas. With at least six portrait frames, 7 of 56 do.
 
 ### Missing metadata must not change stacks silently
 
@@ -144,8 +179,8 @@ grouping:
   gap: 2s
   camera-tags: true
   quick-shot-pause: 500ms  # 0: never stack single shots
-  panoramas: true
-  panorama-gap: 12s
+  panoramas: false
+  panorama-gap: 3m
   name-patterns: []        # empty: the built-in patterns
 cover:
   rating: true             # the highest-rated frame beats the middle exposure

@@ -28,6 +28,11 @@ func TestExitCodes(t *testing.T) {
 	good, empty := keyFile(t, immichtest.Key+"\n"), keyFile(t, " \n")
 	access := []string{"run", "--url", server.URL, "--key-file", good}
 
+	patternFile := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(patternFile, []byte("grouping: {name-patterns: ['[0-9]+']}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
 	tests := []struct {
 		name       string
 		args       []string
@@ -36,7 +41,7 @@ func TestExitCodes(t *testing.T) {
 		wantStderr string
 	}{
 		{"version", []string{"--version"}, exitOK, "dev", ""},
-		{"no command", nil, exitOK, "immich-stacker [command]", ""},
+		{"no command", []string{}, exitOK, "immich-stacker [command]", ""},
 		{"help", []string{"run", "--help"}, exitOK, "--key-file", ""},
 		{"unknown command", []string{"stack"}, exitUsage, "", `unknown command "stack"`},
 		{"option without command", []string{"--apply"}, exitUsage, "", "unknown flag: --apply"},
@@ -53,7 +58,17 @@ func TestExitCodes(t *testing.T) {
 		{"nothing in scope", access, exitError, "", "no assets in scope"},
 		{"no server", []string{"run", "--url", "http://127.0.0.1:1", "--key-file", good}, exitError, "", "Immich API: "},
 		{"scan without database", []string{"scan"}, exitUsage, "", "database.url is not set"},
+		{"pattern without a time", []string{"run", "--config", patternFile}, exitUsage, "", "grouping.name-patterns"},
 		{"scan of another folder", []string{"scan", "--path-prefix", "/other"}, exitUsage, "", "not inside library.root"},
+		{
+			"run without database server", append(slices.Clone(access), "--database-url", "postgres://me@127.0.0.1:1/x"),
+			exitError, "", "127.0.0.1",
+		},
+		{
+			"run with a database and another folder",
+			append(slices.Clone(access), "--database-url", "postgres://me@127.0.0.1:1/x", "--path-prefix", "/other"),
+			exitUsage, "", "not inside library.root",
+		},
 		{"scan without server", []string{"scan", "--database-url", "postgres://me@127.0.0.1:1/x"}, exitError, "", "127.0.0.1"},
 		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},
 		{"missing journal", []string{"undo", good + "x", "--url", server.URL, "--key-file", good}, exitError, "", "read journal"},

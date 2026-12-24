@@ -83,7 +83,7 @@ func TestCover(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			wantCover(t, BuildGroups(assets(tt.photos...), defaultGap).Groups, tt.want)
+			wantCover(t, BuildGroups(assets(tt.photos...), byTime).Groups, tt.want)
 		})
 	}
 }

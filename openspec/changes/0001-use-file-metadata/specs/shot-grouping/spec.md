@@ -19,6 +19,30 @@ frames without such tags.
 - **WHEN** three frames of one automatic bracket have the offsets -2, 0 and +2 and are taken within the gap
 - **THEN** they form one group, and a repeated offset starts the next one
 
+#### Scenario: Canon bracket without any number
+- **WHEN** neither the names nor the tags of three bracketed Canon frames hold a number, and their offsets differ
+- **THEN** they form one group if the pauses are within the limit
+
+#### Scenario: Clock of one frame is wrong
+- **WHEN** the capture time of one frame is hours off, but its position and the time in its name fit
+- **THEN** it stays in the group of its bracket
+
+#### Scenario: Missing frame
+- **WHEN** the second of five bracketed frames was deleted and the others were taken within the gap
+- **THEN** the four frames form one group
+
+#### Scenario: New folder on the memory card
+- **WHEN** the counters of a bracket go from 1197343 to 1207344 because the camera started a new folder
+- **THEN** the frames form one group
+
+#### Scenario: File name without a counter
+- **WHEN** the names of a Canon bracket hold only the time, and the files hold the file number of the camera
+- **THEN** the frames form one group
+
+#### Scenario: Tags that were not read
+- **WHEN** no file of a shot is in the database, or its RAW file is missing there and the tags of the others say nothing about a sequence
+- **THEN** the shot does not join a sequence, and the report counts its files
+
 ### Requirement: Single shots are joined only within milliseconds
 The system SHALL join consecutive frames that the camera marked as single shots only when the
 pause from the end of one exposure to the start of the next is at most
@@ -37,18 +61,32 @@ pause from the end of one exposure to the start of the next is at most
 - **THEN** they are not joined
 
 ### Requirement: A merged panorama is one stack
-The system SHALL group a file marked as a merged panorama with its source frames and all their
-versions, also when every position is a bracket. The source frames are the frames around the
-linked one with equal camera, focal length and orientation, and pauses within
-`grouping.panorama-gap`.
+If `grouping.panoramas` is on, the system SHALL group a file marked as a merged panorama with its
+source frames and all their versions, also when every position is a bracket. The source frames are
+all frames of the camera between the frame that the panorama is named after, the frame with its
+capture time and the frame with its document identifier or source name. If a pause between two of
+them is longer than `grouping.panorama-gap`, the panorama SHALL stay with the frame it is named
+after. The setting is off by default.
 
 #### Scenario: Panorama of brackets
-- **WHEN** a merged panorama links to a frame in a run of three positions with five bracketed frames each
+- **WHEN** a merged panorama has the name, the time and the document of frames in a run of three positions with five bracketed frames each
 - **THEN** the fifteen frames, their versions and the panorama form one group
 
-#### Scenario: Possible panorama without a merged file
-- **WHEN** a run looks like a panorama and no merged file exists
-- **THEN** the frames are not grouped as a panorama, and the report counts the run
+#### Scenario: Frame of the panorama is known only from a sidecar
+- **WHEN** the document identifier of a RAW file is in its XMP sidecar
+- **THEN** the RAW file is found as a source of the panorama
+
+#### Scenario: Pause that is too long
+- **WHEN** two frames between the ends of a panorama are further apart than `grouping.panorama-gap`
+- **THEN** the panorama forms a group only with the versions of the frame it is named after
+
+#### Scenario: Panorama without a merged file
+- **WHEN** a run of frames was taken for a panorama and no merged file exists
+- **THEN** the frames are not grouped as a panorama
+
+#### Scenario: Switched off
+- **WHEN** `grouping.panoramas` is off
+- **THEN** a panorama forms a group only with the versions of the frame it is named after
 
 ## MODIFIED Requirements
 
@@ -65,6 +103,34 @@ counter. It SHALL leave every other file out of all groups and count it as unmat
 #### Scenario: Name without a counter
 - **WHEN** the files are named `20100123-153505000.CR2` and `20100123-153505000-CR2_DxO_DeepPRIME.dng`
 - **THEN** both belong to one shot
+
+#### Scenario: Two pictures of the same second
+- **WHEN** the files are named `20100123-153505.CR2`, `20100123-153505_2.CR2` and `20100123-153505_2-CR2_DxO_DeepPRIME.dng`
+- **THEN** the last two form one group, and the first stays single
+
+#### Scenario: Several RAW files with one name
+- **WHEN** a name with only a time or only a counter has two RAW files, or two DNG files from the camera
+- **THEN** its files are counted as unmatched and appear in no group
+
+#### Scenario: Another number after the time
+- **WHEN** the files `20210906-120000_IMG_1234.cr2`, `20210906-120000_IMG_1234-DxO.dng` and `20210906-120000_IMG_1235.cr2` are matched with the built-in patterns
+- **THEN** the first two are versions of one shot, and the third is another shot
+
+#### Scenario: Date instead of a counter
+- **WHEN** a phone burst has the files `20210704-132630-20210704_132630_07.jpg` and `20210704-132630-20210704_132630_08.jpg`
+- **THEN** they are two shots
+
+#### Scenario: Counter after a word for a version
+- **WHEN** the files `20210906-120000_HDR_0012.jpg` and `20210906-120000_HDR_0013.jpg` are matched with the built-in patterns
+- **THEN** they are two shots, because the number of a version does not begin with a zero
+
+#### Scenario: Configured pattern
+- **WHEN** `grouping.name-patterns` holds only `(?P<prefix>DSCF)(?P<counter>\d{4})`
+- **THEN** `DSCF1799.raf` and `DSCF1799-Edit.jpg` form one group, and the built-in patterns do not apply
+
+#### Scenario: Invalid pattern
+- **WHEN** a pattern marks neither a time nor a counter
+- **THEN** the command names the pattern and exits with code 2
 
 #### Scenario: Other naming schemes
 - **WHEN** a file is named `DSCF1799.jpg`

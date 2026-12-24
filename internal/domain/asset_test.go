@@ -6,33 +6,6 @@ import (
 	"time"
 )
 
-func TestParseShot(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name string
-		want Shot
-		ok   bool
-	}{
-		{"20210906-155821-P1220530.rw2", Shot{"20210906", "155821", "P", 1220530}, true},
-		{"20210906-120000-P1000001-DxO_DeepPRIME XD2s_XD.dng", Shot{"20210906", "120000", "P", 1000001}, true},
-		{"20210906-120000-IMG_1234.cr2", Shot{"20210906", "120000", "IMG_", 1234}, true},
-		{"20210906-120000-0042.jpg", Shot{"20210906", "120000", "", 42}, true},
-		{"20210906-120000-P12.rw2", Shot{}, false},
-		{"19991011-122330.jpg", Shot{}, false},
-		{"DSCF1799.jpg", Shot{}, false},
-		{"20210906-120000-P99999999999999999999999.rw2", Shot{}, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got, ok := ParseShot(tt.name)
-			if got != tt.want || ok != tt.ok {
-				t.Errorf("ParseShot = %v, %v, want %v, %v", got, ok, tt.want, tt.ok)
-			}
-		})
-	}
-}
-
 func TestKindOf(t *testing.T) {
 	t.Parallel()
 	tests := map[string]Kind{
@@ -121,7 +94,7 @@ func TestExposure(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			a := NewAsset(tt.src, testRoot)
+			a := NewAsset(tt.src, testRoot, Names{})
 			if a.Exposure != tt.wantSeconds {
 				t.Errorf("Exposure = %v, want %v", a.Exposure, tt.wantSeconds)
 			}
@@ -136,7 +109,7 @@ func TestNewAsset(t *testing.T) {
 	t.Parallel()
 	t.Run("file name falls back to the path", func(t *testing.T) {
 		t.Parallel()
-		a := NewAsset(Source{Path: "/mnt/photos/2021/X/20210906-120000-P1000001.rw2"}, testRoot)
+		a := NewAsset(Source{Path: "/mnt/photos/2021/X/20210906-120000-P1000001.rw2"}, testRoot, Names{})
 		if a.Name != "20210906-120000-P1000001.rw2" || !a.HasShot || a.Kind != KindRaw {
 			t.Errorf("asset = %+v", a)
 		}

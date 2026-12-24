@@ -6,7 +6,8 @@ import (
 	"testing"
 )
 
-const defaultGap = 2.0
+// byTime are the rules without a database.
+var byTime = Rules{Gap: 2}
 
 func TestVersionsAcrossSubfolders(t *testing.T) {
 	t.Parallel()
@@ -15,7 +16,7 @@ func TestVersionsAcrossSubfolders(t *testing.T) {
 		photo{name: "20210906-120000-P1000001-DxO_DeepPRIME XD2s_XD.dng", sub: "DxO"},
 		photo{name: "20210906-120000-P1000001-DxO_DeepPRIME XD2s_XD_final.jxl", sub: "DxO"},
 		photo{name: "20210906-120000-P1000001-DxO_DeepPRIME XD2s_XD.jpg", sub: "DxO", modified: "2026-01-01T00:00:00Z"},
-	), defaultGap)
+	), byTime)
 	wantSizes(t, got.Groups, 4)
 	wantCover(t, got.Groups, "20210906-120000-P1000001-DxO_DeepPRIME XD2s_XD_final.jxl")
 	if len(got.Unmatched) != 0 || len(got.CrossAlbum) != 0 {
@@ -29,10 +30,10 @@ func TestSingleFilesAndOtherNames(t *testing.T) {
 		photo{name: "20210906-120000-P1000001.rw2"},
 		photo{name: "19991011-122330.jpg"},
 		photo{name: "DSCF1799.jpg"},
-	), defaultGap)
+	), byTime)
 	wantSizes(t, got.Groups)
-	if len(got.Unmatched) != 2 {
-		t.Errorf("unmatched = %d, want 2", len(got.Unmatched))
+	if len(got.Unmatched) != 1 {
+		t.Errorf("unmatched = %d, want 1", len(got.Unmatched))
 	}
 }
 
@@ -41,7 +42,7 @@ func TestSameShotInTwoAlbums(t *testing.T) {
 	got := BuildGroups(assets(
 		photo{name: "20210906-120000-P1000001.rw2", album: "2021/B"},
 		photo{name: "20210906-120000-P1000001.rw2", album: "2021/A"},
-	), defaultGap)
+	), byTime)
 	wantSizes(t, got.Groups)
 	if len(got.CrossAlbum) != 1 || !slices.Equal(got.CrossAlbum[0].Albums, []string{"2021/A", "2021/B"}) {
 		t.Errorf("cross album = %v", got.CrossAlbum)
@@ -136,7 +137,7 @@ func TestSequences(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			wantSizes(t, BuildGroups(assets(tt.photos...), defaultGap).Groups, tt.want...)
+			wantSizes(t, BuildGroups(assets(tt.photos...), byTime).Groups, tt.want...)
 		})
 	}
 }
@@ -150,13 +151,13 @@ func TestFilesWithoutCaptureDateAreNotChained(t *testing.T) {
 			name: fmt.Sprintf("2005010%d-1%d0000-IMG_100%d.jpg", d, d, d), noCapture: true, fileSec: float64(d),
 		})
 	}
-	wantSizes(t, BuildGroups(assets(scans...), defaultGap).Groups)
+	wantSizes(t, BuildGroups(assets(scans...), byTime).Groups)
 
 	// The same names and dates a moment apart still need an EXIF date.
 	wantSizes(t, BuildGroups(assets(
 		photo{name: "20050101-120000-IMG_1001.jpg", noCapture: true},
 		photo{name: "20050101-120000-IMG_1002.jpg", noCapture: true, fileSec: 0.1},
-	), defaultGap).Groups)
+	), byTime).Groups)
 }
 
 func TestGroupOrderIsStable(t *testing.T) {
@@ -164,9 +165,9 @@ func TestGroupOrderIsStable(t *testing.T) {
 	var photos []photo
 	for i := range 20 {
 		name := fmt.Sprintf("20210906-12%02d00-P%07d", i, 1000000+i*10)
-		photos = append(photos, photo{name: name + ".rw2"}, photo{name: name + ".jxl"})
+		photos = append(photos, photo{name: name + ".jxl"}, photo{name: name + ".rw2"})
 	}
-	got := BuildGroups(assets(photos...), defaultGap).Groups
+	got := BuildGroups(assets(photos...), byTime).Groups
 	for i, g := range got {
 		if want := photos[2*i].name; g[0].Name != want {
 			t.Fatalf("group %d starts with %q, want %q", i, g[0].Name, want)

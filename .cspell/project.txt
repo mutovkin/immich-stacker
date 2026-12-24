@@ -4,6 +4,8 @@ bodyclose
 buildx
 camjpeg
 coverprofile
+deepprime
+denoise
 distroless
 DSCF
 enduml
@@ -32,6 +34,7 @@ noctx
 noext
 nolint
 nspname
+omitzero
 openspec
 pano
 pathprefix
@@ -39,10 +42,12 @@ pflag
 pgconn
 PGPASSFILE
 pgxpool
+Pixelmator
 plantuml
 postgresdb
 postgrestest
 pressly
+pureraw
 relkind
 relname
 relnamespace
@@ -57,6 +62,7 @@ trimpath
 tsvg
 Übersicht
 unconvert
+undos
 unparam
 webp
 xmpmeta

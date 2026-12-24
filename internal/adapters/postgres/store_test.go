@@ -212,6 +212,27 @@ func TestMissingFile(t *testing.T) {
 	wantFiles(t, store, "", a, b)
 }
 
+func TestTagsOfPresentFiles(t *testing.T) {
+	t.Parallel()
+	store, _ := newStore(t)
+	save(t, store, file("a/x.rw2", "old"), `{"A": 1, "B": "old"}`)
+	save(t, store, file("a/x.rw2", "new"), `{"A": 2, "B": "012", "C": {"d": [1]}, "D": 4}`)
+	save(t, store, file("a/y.jpg", "y"), `{"D": 1}`)
+	save(t, store, file("a/gone.jpg", "gone"), `{"A": 1}`)
+	save(t, store, file("b/z.jpg", "z"), `{"A": 1}`)
+	if err := store.MarkMissing(t.Context(), []string{"a/gone.jpg"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := store.Tags(t.Context(), "a/", []string{"A", "B", "C", "E"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `map[a/x.rw2:map[A:2 B:"012" C:{"d": [1]}] a/y.jpg:map[]]`
+	if text := fmt.Sprint(got); text != want {
+		t.Errorf("tags = %s, want %s", text, want)
+	}
+}
+
 func TestUnusualTags(t *testing.T) {
 	t.Parallel()
 	store, _ := newStore(t)

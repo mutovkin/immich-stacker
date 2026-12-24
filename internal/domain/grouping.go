@@ -15,11 +15,29 @@ type CrossAlbum struct {
 	Albums []string
 }
 
+// Rules are the choices for grouping shots.
+type Rules struct {
+	// Gap is the longest pause in seconds between two frames of a sequence, where the time
+	// decides.
+	Gap float64
+	// CameraTags says that the tags of the files were read. Shots without any then stay out of
+	// sequences.
+	CameraTags bool
+	// QuickShotPause is the longest pause between single shots of one sequence. With zero they
+	// are never joined. It needs CameraTags.
+	QuickShotPause time.Duration
+	// Panoramas says whether a merged panorama is joined with its frames. It needs CameraTags.
+	Panoramas bool
+	// PanoramaGap is the longest pause between two frames of a panorama.
+	PanoramaGap time.Duration
+}
+
 // Grouping is the result of BuildGroups.
 type Grouping struct {
 	Groups     []Group      // intended stacks of two files or more, in order of appearance
-	Unmatched  []*Asset     // files whose names do not follow the shot naming scheme
+	Unmatched  []*Asset     // files whose names do not identify a shot
 	CrossAlbum []CrossAlbum // reported only, sorted by shot
+	Untagged   []*Asset     // files without the tags that the rules need
 }
 
 // versionKey identifies the files of one shot within one album.
@@ -34,12 +52,19 @@ type versions struct {
 	files map[versionKey]Group
 }
 
-// BuildGroups sorts files into the stacks they belong in. The gap is the longest pause in
-// seconds between two frames of a sequence. It marks in-camera JPEGs on the given assets.
-func BuildGroups(assets []*Asset, gap float64) Grouping {
+// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
+// assets.
+func BuildGroups(assets []*Asset, rules Rules) Grouping {
+	// In a fixed order, so that equal files are always chosen in the same way.
+	assets = slices.SortedFunc(slices.Values(assets), func(a, b *Asset) int {
+		return cmp.Or(cmp.Compare(a.Path, b.Path), cmp.Compare(a.ID, b.ID))
+	})
 	var result Grouping
 	shots := versions{files: map[versionKey]Group{}}
 	for _, a := range assets {
+		if rules.CameraTags && a.Capture == nil {
+			result.Untagged = append(result.Untagged, a)
+		}
 		if !a.HasShot {
 			result.Unmatched = append(result.Unmatched, a)
 			continue
@@ -50,12 +75,41 @@ func BuildGroups(assets []*Asset, gap float64) Grouping {
 		}
 		shots.files[key] = append(shots.files[key], a)
 	}
+	result.Unmatched = append(result.Unmatched, shots.removeAmbiguous()...)
 	for _, files := range shots.files {
 		markCameraJPEGs(files)
 	}
 	result.CrossAlbum = shots.crossAlbum()
-	result.Groups = shots.merge(shots.sequences(gap))
+	streams, joined := rules.streams(shots), joins{}
+	rules.sequences(streams, joined)
+	if rules.CameraTags && rules.Panoramas {
+		rules.panoramas(streams, joined)
+	}
+	result.Groups = shots.merge(joined)
 	return result
+}
+
+// removeAmbiguous takes out the files of names with only a time or only a counter that have several
+// originals. These are different pictures, and nothing tells whose versions the other files are.
+func (v *versions) removeAmbiguous() (removed []*Asset) {
+	v.keys = slices.DeleteFunc(v.keys, func(key versionKey) bool {
+		raws, negatives := 0, 0
+		for _, a := range v.files[key] {
+			switch {
+			case a.Kind == KindRaw:
+				raws++
+			case a.Kind == KindDNG && a.BareName: // from the camera, or converted from the RAW file
+				negatives++
+			}
+		}
+		if key.shot.Counted && key.shot.Time != "" || max(raws, negatives) < 2 {
+			return false
+		}
+		removed = append(removed, v.files[key]...)
+		delete(v.files, key)
+		return true
+	})
+	return removed
 }
 
 // markCameraJPEGs finds JPEGs written by the camera beside its RAW file. They are not
@@ -68,7 +122,7 @@ func markCameraJPEGs(files Group) {
 		return
 	}
 	for _, a := range files {
-		if a.Kind == KindExport && isBareShotName(a.Name) {
+		if a.Kind == KindExport && a.BareName {
 			a.Kind = KindCameraJPEG
 		}
 	}
@@ -90,144 +144,42 @@ func (v versions) crossAlbum() []CrossAlbum {
 	return result
 }
 
-// frame stands for one shot in sequence detection.
-type frame struct {
-	key      versionKey
-	clock    time.Time // from the file name
-	taken    time.Time // EXIF capture date, zero if there is none
-	exposure float64
-	ev       EV
-}
+// joins maps shots to an earlier member of the group that they belong to.
+type joins map[versionKey]versionKey
 
-// stream is a run of counters from one camera within an album.
-type stream struct {
-	album  string
-	prefix string
-	camera Camera
-}
-
-// sequences maps every shot that continues a sequence to the first shot of that sequence.
-func (v versions) sequences(gap float64) map[versionKey]versionKey {
-	streams := map[stream][]frame{}
-	for _, key := range v.keys {
-		files := v.files[key]
-		best := representative(files)
-		f := frame{key: key, clock: key.shot.clock(), exposure: best.Exposure, ev: best.EV}
-		if best.HasCaptureDate {
-			f.taken = best.Taken
+// group returns the shot that stands for the group of a shot.
+func (j joins) group(key versionKey) versionKey {
+	for {
+		next, ok := j[key]
+		if !ok {
+			return key
 		}
-		for _, a := range files {
-			if !f.ev.Known {
-				f.ev = a.EV
-			}
-		}
-		id := stream{album: key.album, prefix: key.shot.Prefix, camera: best.Camera}
-		streams[id] = append(streams[id], f)
-	}
-
-	first := map[versionKey]versionKey{}
-	for _, frames := range streams {
-		slices.SortStableFunc(frames, func(a, b frame) int {
-			return cmp.Or(cmp.Compare(a.key.shot.Counter, b.key.shot.Counter), a.clock.Compare(b.clock))
-		})
-		start := 0
-		for i := 1; i < len(frames); i++ {
-			if follows(frames[i-1], frames[i], gap) && !startsNewBracket(frames[start:i], frames[i].ev) {
-				first[frames[i].key] = frames[start].key
-			} else {
-				start = i
-			}
-		}
-	}
-	return first
-}
-
-// representative returns the file closest to the camera original. Files of an unknown type
-// or without a capture date are a last resort.
-func representative(files Group) *Asset {
-	best := files[0]
-	for _, a := range files[1:] {
-		if cmp.Or(
-			compareBool(a.Kind != KindOther, best.Kind != KindOther),
-			compareBool(a.HasCaptureDate, best.HasCaptureDate),
-			cmp.Compare(a.Kind, best.Kind),
-		) > 0 {
-			best = a
-		}
-	}
-	return best
-}
-
-func compareBool(a, b bool) int {
-	switch {
-	case a == b:
-		return 0
-	case a:
-		return 1
-	default:
-		return -1
+		key = next
 	}
 }
 
-// follows reports whether two frames have consecutive counters and both clocks say they
-// were taken moments apart.
-func follows(prev, next frame, gap float64) bool {
-	if next.key.shot.Counter != prev.key.shot.Counter+1 {
-		return false
+// add puts two shots, and all that belong to them, into one group.
+func (j joins) add(a, b versionKey) {
+	if a, b = j.group(a), j.group(b); a != b {
+		j[b] = a
 	}
-	if prev.taken.IsZero() || next.taken.IsZero() || prev.clock.IsZero() || next.clock.IsZero() {
-		return false
-	}
-	allowed := gap + prev.exposure
-	byEXIF := next.taken.Sub(prev.taken).Seconds()
-	byName := next.clock.Sub(prev.clock).Seconds()
-	// File names carry whole seconds, hence the extra second.
-	return byEXIF >= 0 && byEXIF <= allowed && byName >= 0 && byName <= allowed+1
 }
 
-const (
-	burstSpread   = 0.45 // exposures of a burst stay within this many EV
-	bracketMargin = 0.15 // tolerance for a base exposure that moves between brackets
-)
-
-// startsNewBracket reports whether an exposure restarts a bracket. In the common orders
-// every frame after the first widens the exposure range. A frame that lands back inside
-// the range is taken as the first of the next bracket.
-func startsNewBracket(sequence []frame, ev EV) bool {
-	var known []float64
-	for _, f := range sequence {
-		if f.ev.Known {
-			known = append(known, f.ev.Value)
-		}
-	}
-	if !ev.Known || len(known) < 2 {
-		return false
-	}
-	low, high := slices.Min(known), slices.Max(known)
-	if high-low <= burstSpread {
-		return false
-	}
-	return low-bracketMargin <= ev.Value && ev.Value <= high+bracketMargin
-}
-
-// merge joins the files of every sequence and drops groups of one file.
-func (v versions) merge(first map[versionKey]versionKey) []Group {
+// merge joins the files of the shots that belong together and drops groups of one file.
+func (v versions) merge(groups joins) []Group {
 	joined := versions{files: map[versionKey]Group{}}
 	for _, key := range v.keys {
-		target, continues := first[key]
-		if !continues {
-			target = key
-		}
+		target := groups.group(key)
 		if _, seen := joined.files[target]; !seen {
 			joined.keys = append(joined.keys, target)
 		}
 		joined.files[target] = append(joined.files[target], v.files[key]...)
 	}
-	var groups []Group
+	var result []Group
 	for _, key := range joined.keys {
 		if files := joined.files[key]; len(files) > 1 {
-			groups = append(groups, files)
+			result = append(result, files)
 		}
 	}
-	return groups
+	return result
 }

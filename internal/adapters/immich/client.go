@@ -103,12 +103,26 @@ func (c *Client) send(ctx context.Context, route string, body any) ([]byte, erro
 	}
 	switch {
 	case response.StatusCode >= http.StatusBadRequest:
-		return nil, fmt.Errorf("HTTP %d %s", response.StatusCode, c.shorten(reply))
+		return nil, statusError{response.StatusCode, c.shorten(reply)}
 	case response.StatusCode >= http.StatusMultipleChoices:
 		return nil, fmt.Errorf("HTTP %d: the server redirects, which is not followed; use its final address",
 			response.StatusCode)
 	}
 	return reply, nil
+}
+
+// statusError is an answer that reports a failure.
+type statusError struct {
+	code int
+	text string
+}
+
+func (e statusError) Error() string { return fmt.Sprintf("HTTP %d %s", e.code, e.text) }
+
+// Is reports whether the server refused the request. After an error of its own, or of a proxy before
+// it, the request may have been carried out.
+func (e statusError) Is(target error) bool {
+	return target == ports.ErrRefused && e.code < http.StatusInternalServerError
 }
 
 // shorten makes a server error fit for display. A server or proxy may echo the key.
@@ -214,27 +228,75 @@ func (c *Client) Assets(ctx context.Context, libraryID string) iter.Seq2[domain.
 	}
 }
 
+type stackReply struct {
+	ID     string `json:"id"`
+	Cover  string `json:"primaryAssetId"`
+	Assets []struct {
+		ID string `json:"id"`
+	} `json:"assets"`
+}
+
+func (r stackReply) stack() domain.Stack {
+	stack := domain.Stack{ID: r.ID, Cover: r.Cover}
+	for _, asset := range r.Assets {
+		stack.Assets = append(stack.Assets, asset.ID)
+	}
+	return stack
+}
+
 // Stacks implements ports.StackStore.
 func (c *Client) Stacks(ctx context.Context) ([]domain.Stack, error) {
-	var reply []struct {
-		ID     string `json:"id"`
-		Cover  string `json:"primaryAssetId"`
-		Assets []struct {
-			ID string `json:"id"`
-		} `json:"assets"`
-	}
+	var reply []stackReply
 	if err := c.call(ctx, "GET /stacks", nil, &reply); err != nil {
 		return nil, err
 	}
 	stacks := make([]domain.Stack, 0, len(reply))
 	for _, item := range reply {
-		stack := domain.Stack{ID: item.ID, Cover: item.Cover}
-		for _, asset := range item.Assets {
-			stack.Assets = append(stack.Assets, asset.ID)
-		}
-		stacks = append(stacks, stack)
+		stacks = append(stacks, item.stack())
 	}
 	return stacks, nil
+}
+
+// isMissing reports whether an object does not exist, or belongs to somebody else. Immich calls that a
+// bad request. "Not found" would mean that the address is wrong.
+func isMissing(err error) bool {
+	status, ok := errors.AsType[statusError](err)
+	return ok && status.code == http.StatusBadRequest
+}
+
+// Stack implements ports.StackStore.
+func (c *Client) Stack(ctx context.Context, stackID string) (domain.Stack, error) {
+	var reply stackReply
+	route := "GET /stacks/" + url.PathEscape(stackID)
+	err := c.call(ctx, route, nil, &reply)
+	if isMissing(err) {
+		return domain.Stack{}, ports.ErrNoStack
+	}
+	if err == nil && reply.ID != stackID {
+		err = fmt.Errorf("%s: unexpected reply: another stack", route)
+	}
+	return reply.stack(), err
+}
+
+// StackOf implements ports.StackStore.
+func (c *Client) StackOf(ctx context.Context, assetID string) (string, error) {
+	var reply struct {
+		ID    string `json:"id"`
+		Stack struct {
+			ID string `json:"id"`
+		} `json:"stack"`
+	}
+	route := "GET /assets/" + url.PathEscape(assetID)
+	if err := c.call(ctx, route, nil, &reply); err != nil {
+		if isMissing(err) {
+			err = ports.ErrNoAsset
+		}
+		return "", err
+	}
+	if reply.ID != assetID {
+		return "", fmt.Errorf("%s: unexpected reply: another asset", route)
+	}
+	return reply.Stack.ID, nil
 }
 
 // CreateStack implements ports.StackStore.

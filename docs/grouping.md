@@ -1,12 +1,36 @@
 # Grouping rules
 
 How `immich-stacker` decides which files form a stack and which file is the cover.
+[tag-findings.md](tag-findings.md) has the evidence from real photos behind these rules.
 
 ## File names
 
-Only files named `YYYYMMDD-HHMMSS-<prefix><counter>` are grouped. The prefix is optional and
-holds letters or underscores, such as `P` or `IMG_`. The counter has at least three digits.
-Anything may follow it. Files with other names are counted as unmatched and left alone.
+Two forms of names are recognised. Anything may follow them. Files with other names are counted
+as unmatched and left alone.
+
+- `YYYYMMDD-HHMMSS-<prefix><counter>`. The prefix is optional and holds letters or underscores,
+  such as `P` or `IMG_`. The counter has at least three digits.
+- `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. Everything
+  up to the last number that may tell two pictures apart belongs to the shot, such as `_2` in
+  `20100123-153505_2.CR2` and `_IMG_1234` in `20210906-120000_IMG_1234-DxO.dng`. A number is part of
+  the version if it follows a word for one, as in `-HDR-2`, `-Pano-556` and `-Edit-3`, or gives a size,
+  as in `-2048px`. With a zero in front, as in `-HDR_0012`, it is a counter. These shots join a sequence
+  only if the camera wrote a file number or marked them as a bracket.
+
+Not every number is a counter. These names follow the second form:
+
+- more than seven digits, which are a date, as in `20210906-120000-IMG_20210906_120000.jpg`
+- a folder, year or short date before another number, as in `20210906-120000-100_1234.jpg` and
+  `20210906-120000-Paris_2021_0012.jpg`
+- the number of a burst after it, as in `20210906-120000-IMAG0049_BURST002.jpg`
+
+A number after the counter of a camera is a version, as in `20210906-120000-IMG_1234-2.jpg`.
+
+
+`grouping.name-patterns` replaces these forms with your own.
+
+If a name has only a time or only a counter, two RAW files with this name are different pictures, and
+so are two DNG files from the camera. All files of that name are left alone.
 
 An album is the first two folders below the library root: `<year>/<album>`.
 
@@ -17,9 +41,62 @@ whatever subfolder they are in. A shot found in several albums is reported, not 
 
 ## Sequences
 
-Brackets and bursts are shots from one camera with consecutive counters. The capture times and
-the times in the file names must both be within `--gap` seconds, plus the exposure time of the
-previous shot. File names hold whole seconds, so they get one extra second.
+Brackets and bursts are shots from one camera with consecutive counters. With a database, the
+camera decides which of them belong together. Without one, the times and exposures do.
+
+### With a database
+
+`run` first reads new and changed files, as `scan` does, and then uses what the camera wrote into
+them. The converted DNG files of DxO PureRAW still hold these tags. The first rule that fits
+applies:
+
+- **Position in a series.** Panasonic cameras number the frames of each bracket and burst. Frames
+  belong together if their positions rise with their counters, in any order of exposures and even
+  if the clock of one of them is wrong. If a frame between them is missing, the pause must also be
+  within `grouping.gap`.
+- **Exposure offset.** Canon cameras write the offset of each frame of an automatic bracket. Frames
+  within `grouping.gap` belong together until an offset is repeated, or until a frame without an
+  offset follows a shorter and a longer exposure. This also works if neither the
+  names nor the tags have a number.
+- **Single shots.** They are joined only if the pause, from the end of one exposure to the start of
+  the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
+  apart show one moment, and shots that are seconds apart are different pictures. With 0 they are
+  never joined. The bursts of cameras that write no position follow the same rule.
+- **Nothing known.** Frames of other cameras are grouped by time and exposure, as below.
+
+The limits for pauses grow with long exposures, because cameras take a dark frame of the same length
+after them. If the name of a file has no counter, the file number that Canon cameras write takes its
+place.
+
+A file that is not in the photo folder or cannot be read is reported. If this leaves a shot without
+any tags, or only with those of an export that say nothing about the sequence, it does not join one. If the database or the photo folder cannot be reached, `run`
+stops, because guessing would plan other stacks than the run before.
+
+`grouping.camera-tags: false` turns these rules off.
+
+#### Panoramas
+
+`grouping.panoramas: true` joins a panorama merged in Lightroom with the frames it was made from,
+and with all their versions. If each position is a bracket, the brackets join as a whole, so an HDR
+panorama is one stack.
+
+The merged file records three of its frames. It is named after one of them, it has the capture time
+of the last one, and it keeps the document identifier or the file name of the first one. Raw files
+have this identifier in their XMP sidecar. All frames of the camera between these three belong to the
+panorama. If two of them are more than `grouping.panorama-gap` apart, 3 minutes by default, the
+panorama stays with the frame it is named after.
+
+This is off by default, because a frame taken in between and left out of the merge joins too. Of 64
+panoramas that had been stacked by hand in Lightroom, 56 gave the same stack. Most of the others
+got additional frames, all from between the first and the last one.
+
+The frames of a panorama that was never merged are not recognised. They look like any other
+pictures taken in a row.
+
+### Without a database
+
+The capture times and the times in the file names must both be within `--gap` seconds, plus the
+exposure time of the previous shot. File names hold whole seconds, so they get one extra second.
 
 Shots without an EXIF capture date never join a sequence. Immich uses the file date for them,
 and files written in one batch are seconds apart whatever day they were taken.
@@ -45,13 +122,16 @@ symmetric bracket. Among several files of that shot, the most recently modified 
 ## Existing stacks
 
 - A stack that lies wholly inside an intended group is replaced by the larger one.
-- A stack that also holds other files is reported and left alone.
+- A stack that also holds other files is reported and left alone. That includes larger stacks that
+  were made without a database.
 - A stack with the right files but another cover is left alone, because that may be your own
   choice. `--fix-covers` changes it.
 
 ## Known limits
 
-- Splitting repeated brackets works for orders in which each frame widens the exposure range,
-  such as 0 + - ++ -- or - 0 +. Other orders come out as smaller or merged stacks.
-- Brackets with steps below half a stop can be merged with the next one.
-- A panorama is not recognised as one. Its frames are grouped only if they pass as a burst.
+- Without a database, splitting repeated brackets works for orders in which each frame widens the
+  exposure range, such as 0 + - ++ -- or - 0 +. Other orders come out as smaller or merged stacks.
+- Without a database, brackets with steps below half a stop can be merged with the next one.
+- Without a database, single shots within `--gap` seconds of each other become one stack.
+- A panorama is recognised only if it was merged and `grouping.panoramas` is on. Otherwise its frames
+  are grouped only if they pass as a burst.

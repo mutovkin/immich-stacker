@@ -41,6 +41,24 @@ func (l *library) Assets(context.Context, string) iter.Seq2[domain.Source, error
 
 func (l *library) Stacks(context.Context) ([]domain.Stack, error) { return l.stacks, nil }
 
+func (l *library) Stack(_ context.Context, id string) (domain.Stack, error) {
+	for _, stack := range l.stacks {
+		if stack.ID == id {
+			return stack, nil
+		}
+	}
+	return domain.Stack{}, ports.ErrNoStack
+}
+
+func (l *library) StackOf(_ context.Context, file string) (string, error) {
+	for _, stack := range l.stacks {
+		if slices.Contains(stack.Assets, file) {
+			return stack.ID, nil
+		}
+	}
+	return "", nil
+}
+
 func (l *library) change(format string, args ...any) error {
 	l.calls = append(l.calls, fmt.Sprintf(format, args...))
 	if len(l.calls) == l.failOn {
@@ -51,7 +69,10 @@ func (l *library) change(format string, args ...any) error {
 
 func (l *library) CreateStack(_ context.Context, ids []string) (string, error) {
 	err := l.change("create %s", strings.Join(ids, " "))
-	return fmt.Sprint("new", len(l.calls)), err
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprint("new", len(l.calls)), nil
 }
 
 func (l *library) SetCover(_ context.Context, stack, asset string) error {
@@ -69,7 +90,11 @@ type memory struct {
 	fail    bool
 }
 
-func (m *memory) Create() (ports.Journal, error) {
+func (m *memory) Journals() iter.Seq2[[]ports.Entry, error] {
+	return func(func([]ports.Entry, error) bool) {}
+}
+
+func (m *memory) Create(bool) (ports.Journal, error) {
 	if m.fail {
 		return nil, errBoom
 	}
@@ -79,6 +104,11 @@ func (m *memory) Create() (ports.Journal, error) {
 func (m *memory) Name() string              { return "journal.jsonl" }
 func (m *memory) Write(e ports.Entry) error { m.entries = append(m.entries, e); return nil }
 func (m *memory) Close() error              { return nil }
+
+// outcomes leaves out the lines that announce a change.
+func (m *memory) outcomes() []ports.Entry {
+	return slices.DeleteFunc(slices.Clone(m.entries), func(e ports.Entry) bool { return e.Begun })
+}
 
 func source(name string) domain.Source {
 	return domain.Source{ID: name, FileName: name, Path: "/mnt/photos/2021/A/" + name}
@@ -116,7 +146,7 @@ func run(t *testing.T, lib *library, options Options) outcome {
 	var out, errOut strings.Builder
 	journal := &memory{}
 	service := Service{Assets: lib, Stacks: lib, Journals: journal, Report: NewTextReporter(&out, &errOut)}
-	options.Root, options.Gap = "/mnt/photos", 2
+	options.Root, options.Rules.Gap = "/mnt/photos", 2
 	err := service.Run(t.Context(), options)
 	return outcome{out.String(), errOut.String(), journal, err}
 }
@@ -185,13 +215,15 @@ func TestApply(t *testing.T) {
 	if !slices.Equal(lib.calls, want) {
 		t.Errorf("calls = %q, want %q", lib.calls, want)
 	}
-	wantJournal := []ports.Entry{
-		{Action: "create", Cover: shotA + ".jxl", Created: "new1"},
-		{
-			Action: "regroup", Cover: shotB + "-DxO.dng", Created: "new3",
-			Removed: []ports.RemovedStack{{Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}},
-		},
-		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2"},
+	removed := []ports.RemovedStack{{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}}
+	pair, three := []string{shotA + ".jxl", shotA + ".rw2"}, []string{shotB + "-DxO.dng", shotB + ".jxl", shotB + ".rw2"}
+	wantJournal := []ports.Entry{ // each change has a line before and one after it
+		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Begun: true},
+		{Action: "create", Cover: shotA + ".jxl", Assets: pair, Created: "new1"},
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Begun: true},
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Assets: three, Created: "new3"},
+		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jxl", Begun: true},
+		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2", NewCover: shotC + ".jxl"},
 	}
 	if !reflect.DeepEqual(got.journal.entries, wantJournal) {
 		t.Errorf("journal = %+v, want %+v", got.journal.entries, wantJournal)
@@ -213,7 +245,7 @@ func TestApplyContinuesAfterAFailure(t *testing.T) {
 	if len(lib.calls) != 4 {
 		t.Errorf("calls = %q, want the last action to be carried out", lib.calls)
 	}
-	entry := got.journal.entries[1]
+	entry := got.journal.outcomes()[1]
 	if entry.Error != "boom" || entry.Created != "" || len(entry.Removed) != 1 || entry.Removed[0].Cover != shotB+".rw2" {
 		t.Errorf("journal entry = %+v", entry)
 	}
@@ -236,7 +268,7 @@ func TestApplyNeedsAJournal(t *testing.T) {
 	t.Parallel()
 	lib := sample()
 	service := Service{Assets: lib, Stacks: lib, Journals: &memory{fail: true}, Report: NewTextReporter(io.Discard, io.Discard)}
-	err := service.Run(t.Context(), Options{Root: "/mnt/photos", Gap: 2, Apply: true})
+	err := service.Run(t.Context(), Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply: true})
 	if !errors.Is(err, errBoom) || len(lib.calls) != 0 {
 		t.Errorf("err = %v, calls = %q; want no change without a journal", err, lib.calls)
 	}
@@ -268,33 +300,4 @@ func TestScope(t *testing.T) {
 			t.Errorf("err = %v, calls = %q", got.err, lib.calls)
 		}
 	})
-}
-
-func TestUndo(t *testing.T) {
-	t.Parallel()
-	entries := []ports.Entry{
-		{Action: "create", Created: "new1"},
-		{Action: "create", Created: "gone"},
-		{Action: "recover", Stack: "c", OldCover: "old"},
-		{Action: "recover", Stack: "c", OldCover: "old", Error: "boom"},
-		{Action: "regroup", Removed: []ports.RemovedStack{{Cover: "b", Assets: []string{"a", "b"}}}, Error: "boom"},
-	}
-	lib := &library{stacks: []domain.Stack{{ID: "new1"}, {ID: "c"}}}
-	var out strings.Builder
-	service := Service{Stacks: lib, Report: NewTextReporter(&out, io.Discard)}
-	if err := service.Undo(t.Context(), entries); err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"create b a", "cover c old", "delete new1"}; !slices.Equal(lib.calls, want) {
-		t.Errorf("calls = %q, want %q", lib.calls, want)
-	}
-	if want := "undo: stack restored: 1, cover restored: 1, stack removed: 1; 0 failed\n"; out.String() != want {
-		t.Errorf("output = %q, want %q", out.String(), want)
-	}
-
-	lib = &library{stacks: []domain.Stack{{ID: "new1"}}, failOn: 1}
-	service.Stacks = lib
-	if err := service.Undo(t.Context(), entries); !errors.Is(err, ErrFailedActions) || len(lib.calls) != 2 {
-		t.Errorf("err = %v, calls = %q; want the undo to continue after a failure", err, lib.calls)
-	}
 }

@@ -46,6 +46,8 @@ WHERE missing_since IS NULL AND (tags->>'XMP-xmp:Rating')::numeric >= 4;
 The tags can hold private data, such as places and serial numbers. Protect the database like the
 photos.
 
+[tag-findings.md](tag-findings.md) describes what the tags of several cameras and programs mean.
+
 ## Time and memory
 
 An album with 1,078 files and 28 GB took 23 seconds on a Mac with an external SSD, and 3

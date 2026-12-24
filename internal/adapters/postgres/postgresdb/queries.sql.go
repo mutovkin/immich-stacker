@@ -10,6 +10,47 @@ import (
 	"time"
 )
 
+const currentTags = `-- name: CurrentTags :many
+SELECT f.path, coalesce((
+    SELECT jsonb_object_agg(e.key, e.value)
+    FROM jsonb_each(t.tags) AS e
+    WHERE e.key = ANY($1::text[])
+), '{}')::jsonb AS tags
+FROM file AS f
+JOIN file_tags AS t ON t.file_id = f.id AND t.sha256 = f.sha256
+WHERE starts_with(f.path, $2) AND f.missing_since IS NULL
+`
+
+type CurrentTagsParams struct {
+	Names  []string
+	Prefix string
+}
+
+type CurrentTagsRow struct {
+	Path string
+	Tags []byte
+}
+
+func (q *Queries) CurrentTags(ctx context.Context, arg CurrentTagsParams) ([]CurrentTagsRow, error) {
+	rows, err := q.db.Query(ctx, currentTags, arg.Names, arg.Prefix)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CurrentTagsRow
+	for rows.Next() {
+		var i CurrentTagsRow
+		if err := rows.Scan(&i.Path, &i.Tags); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const encoding = `-- name: Encoding :one
 SELECT current_setting('server_encoding')::text AS encoding
 `

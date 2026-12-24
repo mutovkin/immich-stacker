@@ -48,7 +48,8 @@ bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/imm
 The commands are `run`, `undo` and `scan`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
-image); `immich-stacker undo <journal>` reverses that run.
+image); `immich-stacker undo <journal>` reverses that run. To go back over several runs, undo the
+latest one first. The undo writes a journal too, and leaves alone what you changed since.
 
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
 that came out too small heals on the next run; one that came out too large is treated as
@@ -57,8 +58,10 @@ foreign from then on, so the journal is the way back.
 ## Scan the photo files
 
 `scan` stores the tags of every photo and XMP sidecar in a PostgreSQL database, together with a
-checksum. The grouping does not use them yet. [docs/metadata.md](docs/metadata.md) explains what is
-stored and how to look at it.
+checksum. With the same options, `run` reads new files first and then takes brackets and bursts
+from the camera's own tags instead of guessing them from times and exposures. The first scan of a
+large library takes hours, so start it with `scan`. [docs/metadata.md](docs/metadata.md) explains
+what is stored and how to look at it, and [docs/grouping.md](docs/grouping.md) how it is used.
 
 ```sh
 docker run --rm \
@@ -101,6 +104,5 @@ the spell check) and the PostgreSQL programs, from which it starts a temporary s
 
 ## Status
 
-Tested against Immich v4.0.0. Planned: read bracket, burst and focus-stack metadata from
-the original files instead of inferring it, use XMP ratings for cover choice, and a scheduled
-mode for running beside Immich.
+Tested against Immich v4.0.0. Planned: use ratings for the choice of covers, split stacks that are
+too large, and a scheduled mode for running beside Immich.

@@ -61,6 +61,9 @@ func report(p plan) string {
 	fmt.Fprintf(&b, "cover by kind        %s\n", kinds.or("none"))
 	fmt.Fprintf(&b, "plan                 %s\n", verbs.or("none"))
 	fmt.Fprintf(&b, "unmatched file names %d (left alone)\n", len(grouping.Unmatched))
+	if p.tagged {
+		fmt.Fprintf(&b, "files without tags   %d (left out of brackets and bursts)\n", len(grouping.Untagged))
+	}
 	fmt.Fprintf(&b, "shots in >1 album    %d (reported, not merged)\n", len(grouping.CrossAlbum))
 	for _, shared := range grouping.CrossAlbum[:min(show, len(grouping.CrossAlbum))] {
 		fmt.Fprintf(&b, "    %s: %s\n", shared.Shot, strings.Join(shared.Albums, ", "))

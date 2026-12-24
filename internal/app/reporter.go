@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
+	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
 // Reporter tells the owner what a run does. NewTextReporter and NewLogReporter create one.
@@ -30,7 +31,8 @@ type plan struct {
 	assets   int
 	grouping domain.Grouping
 	actions  []domain.Action
-	show     int // number of stacks to name
+	show     int  // number of stacks to name
+	tagged   bool // whether sequences need the tags of the files
 }
 
 // counts returns the assets in groups, the single files and the number of actions by verb.
@@ -72,7 +74,7 @@ func (r textReporter) planned(p plan) { r.printf("%s", report(p)) }
 func (r textReporter) progress(done, total int) { r.printf("  ... %d/%d\n", done, total) }
 
 func (r textReporter) failed(action, cover string, err error) {
-	if action == actionUndo {
+	if action == ports.ActionUndo {
 		_, _ = fmt.Fprintf(r.err, "  FAILED undo of %s: %v\n", cover, err)
 		return
 	}
@@ -90,6 +92,9 @@ func (r textReporter) finished(end result) {
 		r.printf("journal: %s   (undo with: immich-stacker undo %s)\n", end.journal, end.journal)
 	case endUndone:
 		r.printf("undo: %s; %d failed\n", end.done.or("nothing to do"), end.failed)
+		if end.journal != "" {
+			r.printf("journal: %s\n", end.journal)
+		}
 	}
 }
 
@@ -136,10 +141,15 @@ func (r logReporter) started(options Options) {
 
 func (r logReporter) planned(p plan) {
 	stacked, singles, verbs := p.counts()
-	r.log.Info("plan ready",
+	fields := []any{
 		"assets", p.assets, "stacks", len(p.actions), "stacked_assets", stacked, "singles", singles,
 		"unmatched", len(p.grouping.Unmatched), "shots_in_several_albums", len(p.grouping.CrossAlbum),
-		verbs.group("plan"))
+		verbs.group("plan"),
+	}
+	if p.tagged {
+		fields = append(fields, "untagged", len(p.grouping.Untagged))
+	}
+	r.log.Info("plan ready", fields...)
 	named := 0
 	for _, action := range p.actions {
 		if action.Verb == domain.VerbConflict && named < p.show {
@@ -172,7 +182,7 @@ func (r logReporter) finished(end result) {
 	case endApplied:
 		log("changes applied", end.done.group("changes"), "failed", end.failed, "journal", end.journal, duration)
 	case endUndone:
-		log("undo finished", end.done.group("changes"), "failed", end.failed, duration)
+		log("undo finished", end.done.group("changes"), "failed", end.failed, "journal", end.journal, duration)
 	}
 }
 

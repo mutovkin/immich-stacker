@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -22,6 +23,7 @@ import (
 	"github.com/mutovkin/immich-stacker/internal/adapters/photos"
 	"github.com/mutovkin/immich-stacker/internal/adapters/postgres"
 	"github.com/mutovkin/immich-stacker/internal/app"
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/ports"
 )
 
@@ -89,24 +91,45 @@ func (p *program) runCommand() *cobra.Command {
 	config.AddCommonFlags(cmd.Flags())
 	config.AddImmichFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
+	config.AddDatabaseFlags(cmd.Flags())
 	config.AddRunFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: dry run)")
 	cmd.Flags().BoolVar(&fixCovers, "fix-covers", false,
 		"also reset the cover of stacks whose files match but whose cover differs")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			names, err := domain.NewNames(s.Grouping.NamePatterns)
+			if err != nil {
+				return fmt.Errorf("%w: grouping.name-patterns: %w", errUsage, err)
+			}
+			// The scan changes the working folder.
+			if s.JournalDir, err = filepath.Abs(s.JournalDir); err != nil {
+				return err
+			}
 			service, err := connect(s, report)
 			if err != nil {
 				return err
 			}
-			return service.Run(ctx, app.Options{
+			options := app.Options{
 				Root:       s.Library.Root,
 				PathPrefix: s.Library.PathPrefix,
 				LibraryID:  s.Library.ID,
-				Gap:        s.Grouping.Gap.Seconds(),
+				Rules:      domain.Rules{Gap: s.Grouping.Gap.Seconds()},
+				Names:      names,
 				Show:       s.Output.Show,
 				Apply:      apply,
 				FixCovers:  fixCovers,
+			}
+			if s.Database.URL == "" {
+				return service.Run(ctx, options)
+			}
+			options.Rules.CameraTags = s.Grouping.CameraTags
+			options.Rules.QuickShotPause = s.Grouping.QuickShotPause
+			options.Rules.Panoramas = s.Grouping.Panoramas
+			options.Rules.PanoramaGap = s.Grouping.PanoramaGap
+			return withScanner(ctx, s, report, func(scanner app.Scanner, scan app.ScanOptions) error {
+				service.Scanner, options.Scan = &scanner, scan
+				return service.Run(ctx, options)
 			})
 		})
 	}
@@ -135,6 +158,8 @@ func (p *program) undoCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			// Its own journal belongs beside this one, so that an undo of an earlier run finds it.
+			service.Journals = journal.Dir(filepath.Dir(name))
 			return service.Undo(ctx, entries)
 		})
 	}
@@ -151,40 +176,47 @@ func (p *program) scanCommand() *cobra.Command {
 	}
 	config.AddCommonFlags(cmd.Flags())
 	config.AddScopeFlags(cmd.Flags())
+	config.AddDatabaseFlags(cmd.Flags())
 	config.AddScanFlags(cmd.Flags())
 	cmd.Flags().BoolVar(&verify, "verify", false, "read every file, to find changes that kept the size and date")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
-			scope, err := s.Library.Scope()
-			if err != nil {
-				return fmt.Errorf("%w: %w", errUsage, err)
-			}
-			store, err := openStore(ctx, s)
-			if err != nil {
-				return err
-			}
-			defer store.Close()
-			folder, err := photos.Open(s.Library.Mount)
-			if err != nil {
-				return err
-			}
-			defer func() { _ = folder.Close() }()
-			if err := os.Chdir(scanFolder); err != nil {
-				return err
-			}
-			// A signal ends the scan in order. A second one ends the program at once.
-			ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
-			defer stop()
-			context.AfterFunc(ctx, stop)
-			return app.Scanner{
-				Folder:    folder,
-				Store:     store,
-				NewReader: func() ports.TagReader { return exif.NewReader() },
-				Report:    report,
-			}.Run(ctx, app.ScanOptions{Prefix: scope, Verify: verify, Workers: s.Scan.Workers, Show: s.Output.Show})
+			return withScanner(ctx, s, report, func(scanner app.Scanner, scan app.ScanOptions) error {
+				scan.Verify = verify
+				return scanner.Run(ctx, scan)
+			})
 		})
 	}
 	return cmd
+}
+
+// withScanner opens the database and the photo folder for the work, and leaves the working folder.
+func withScanner(
+	ctx context.Context, s config.Settings, report app.Reporter, work func(app.Scanner, app.ScanOptions) error,
+) error {
+	scope, err := s.Library.Scope()
+	if err != nil {
+		return fmt.Errorf("%w: %w", errUsage, err)
+	}
+	store, err := openStore(ctx, s)
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	folder, err := photos.Open(s.Library.Mount)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = folder.Close() }()
+	if err := os.Chdir(scanFolder); err != nil {
+		return err
+	}
+	return work(app.Scanner{
+		Folder:    folder,
+		Store:     store,
+		NewReader: func() ports.TagReader { return exif.NewReader() },
+		Report:    report,
+	}, app.ScanOptions{Prefix: scope, Workers: s.Scan.Workers, Show: s.Output.Show})
 }
 
 // childCommand reads a single file for a scan, in a process of its own.
@@ -214,7 +246,11 @@ func (p *program) start(
 	if settings.Output.LogFormat == config.FormatJSON {
 		report = app.NewLogReporter(log)
 	}
-	err = work(cmd.Context(), settings, report)
+	// A signal ends the work in order. A second one ends the program at once.
+	ctx, stop := signal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	context.AfterFunc(ctx, stop)
+	err = work(ctx, settings, report)
 	switch {
 	case err == nil:
 		return nil

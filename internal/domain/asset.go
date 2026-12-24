@@ -4,67 +4,12 @@
 package domain
 
 import (
-	"cmp"
-	"fmt"
 	"math"
 	"path"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
 )
-
-// shotPattern matches YYYYMMDD-HHMMSS-, an optional camera prefix and the counter.
-var shotPattern = regexp.MustCompile(`^(\d{8})-(\d{6})-([A-Za-z_]*?)(\d{3,})`)
-
-// Shot identifies one press of the shutter, as written in the file name.
-type Shot struct {
-	Date    string // YYYYMMDD
-	Time    string // HHMMSS
-	Prefix  string // letters before the counter, such as P or IMG_
-	Counter uint64
-}
-
-// ParseShot reads the shot from a file name. It reports false for other naming schemes.
-func ParseShot(name string) (Shot, bool) {
-	shot, _, ok := splitShot(name)
-	return shot, ok
-}
-
-// splitShot also returns the part of the name after the counter.
-func splitShot(name string) (Shot, string, bool) {
-	m := shotPattern.FindStringSubmatch(name)
-	if m == nil {
-		return Shot{}, "", false
-	}
-	counter, err := strconv.ParseUint(m[4], 10, 64)
-	if err != nil {
-		return Shot{}, "", false
-	}
-	return Shot{Date: m[1], Time: m[2], Prefix: m[3], Counter: counter}, name[len(m[0]):], true
-}
-
-func (s Shot) String() string {
-	return fmt.Sprintf("%s-%s-%s%d", s.Date, s.Time, s.Prefix, s.Counter)
-}
-
-func (s Shot) compare(other Shot) int {
-	return cmp.Or(
-		cmp.Compare(s.Date, other.Date),
-		cmp.Compare(s.Time, other.Time),
-		cmp.Compare(s.Prefix, other.Prefix),
-		cmp.Compare(s.Counter, other.Counter),
-	)
-}
-
-// clock returns the time in the file name, or the zero time if it is not a valid one.
-func (s Shot) clock() time.Time {
-	t, err := time.Parse("20060102150405", s.Date+s.Time)
-	if err != nil {
-		return time.Time{}
-	}
-	return t
-}
 
 // EV is an exposure value normalised to ISO 100. A lower value is a brighter exposure.
 type EV struct {
@@ -102,7 +47,8 @@ type Asset struct {
 	Album    string
 	Kind     Kind
 	Shot     Shot
-	HasShot  bool // the name follows the shot naming scheme
+	HasShot  bool // the name matches a pattern
+	BareName bool // nothing but the extension follows the shot in the name
 	Taken    time.Time
 	Modified time.Time
 	// HasCaptureDate is false when Taken comes from the file system. Files written in one
@@ -111,16 +57,17 @@ type Asset struct {
 	Exposure       float64 // seconds, zero if unknown
 	EV             EV
 	Camera         Camera
-	StackID        string // existing stack, empty if there is none
+	Capture        *Capture // from the tags of the file, nil if they were not read
+	StackID        string   // existing stack, empty if there is none
 }
 
 // NewAsset derives an asset from library data. The root is the library folder.
-func NewAsset(src Source, root string) *Asset {
+func NewAsset(src Source, root string, names Names) *Asset {
 	name := src.FileName
 	if name == "" && src.Path != "" {
 		name = path.Base(src.Path)
 	}
-	shot, hasShot := ParseShot(name)
+	shot, rest, hasShot := names.Parse(name)
 	captured := parseTime(src.DateTimeOriginal)
 	taken := captured
 	if taken.IsZero() {
@@ -135,6 +82,7 @@ func NewAsset(src Source, root string) *Asset {
 		Kind:           kindOf(name),
 		Shot:           shot,
 		HasShot:        hasShot,
+		BareName:       hasShot && isBare(rest),
 		Taken:          taken,
 		Modified:       parseTime(src.ModifiedAt),
 		HasCaptureDate: !captured.IsZero(),

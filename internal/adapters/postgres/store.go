@@ -6,6 +6,7 @@ import (
 	"context"
 	"embed"
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -141,6 +142,23 @@ func (s *Store) Files(ctx context.Context, prefix string) ([]ports.File, error) 
 		files[i] = ports.File{
 			Path: row.Path, Size: row.Size, Modified: row.ModifiedAt, SHA256: [32]byte(row.Sha256), Missing: row.Missing,
 		}
+	}
+	return files, nil
+}
+
+// Tags returns the chosen tags of the files that are present, by path.
+func (s *Store) Tags(ctx context.Context, prefix string, names []string) (map[string]map[string]jsontext.Value, error) {
+	rows, err := s.queries.CurrentTags(ctx, postgresdb.CurrentTagsParams{Prefix: prefix, Names: names})
+	if err != nil {
+		return nil, fmt.Errorf("read tags from the database: %w", err)
+	}
+	files := make(map[string]map[string]jsontext.Value, len(rows))
+	for _, row := range rows {
+		var tags map[string]jsontext.Value
+		if err := json.Unmarshal(row.Tags, &tags); err != nil {
+			return nil, fmt.Errorf("read tags of %s from the database: %w", row.Path, err)
+		}
+		files[row.Path] = tags
 	}
 	return files, nil
 }
