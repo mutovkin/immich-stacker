@@ -53,8 +53,16 @@ one as a failure, and continue. It SHALL exit with code 1 if a step failed.
 - **THEN** the undo leaves that stack alone, reports a failure and continues with the other changes
 
 #### Scenario: The owner changed a stack
-- **WHEN** a stack of the run holds a file that the run did not put there, or has another cover than the one the run gave it
+- **WHEN** a stack of the run has other files than the run gave it, or another cover
 - **THEN** the undo leaves the stack alone and reports a failure
+
+#### Scenario: Stack of archived files
+- **WHEN** the files of a stack are archived, so that Immich does not name their stack when it is asked for one of them
+- **THEN** the undo finds the stack in the list of all stacks, and treats it like any other
+
+#### Scenario: Another library
+- **WHEN** none of the photos in the journal exists for the API key
+- **THEN** the undo changes nothing and reports a failure
 
 #### Scenario: Interrupted undo
 - **WHEN** an undo was stopped and is run again
@@ -78,6 +86,10 @@ journals written before version 1.0.
 - **THEN** the changes recorded in it are reversed
 
 ## ADDED Requirements
+
+#### Scenario: Stack of an older journal is gone
+- **WHEN** a journal does not name the files of a created stack, the stack is gone, and a later run replaced it or may have
+- **THEN** the undo reports a failure
 
 ### Requirement: An undo is journalled
 The `undo` command SHALL write a journal in the folder of the journal it reverses, with the new ID of

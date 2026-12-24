@@ -19,6 +19,8 @@ type AssetSource interface {
 var (
 	// ErrNoStack means that a stack does not exist.
 	ErrNoStack = errors.New("no such stack")
+	// ErrNoAsset means that an asset does not exist, or belongs to another user.
+	ErrNoAsset = errors.New("no such photo")
 	// ErrRefused means that the library refused a request and changed nothing. After any other error,
 	// the change may have been made.
 	ErrRefused = errors.New("refused")
@@ -29,7 +31,8 @@ type StackStore interface {
 	Stacks(ctx context.Context) ([]domain.Stack, error)
 	// Stack returns the present state of a stack, or ErrNoStack.
 	Stack(ctx context.Context, stackID string) (domain.Stack, error)
-	// StackOf returns the ID of the stack that holds an asset, or an empty text.
+	// StackOf returns the ID of the stack that holds an asset, an empty text, or ErrNoAsset. Immich says
+	// nothing about a stack if all its assets but the cover are archived.
 	StackOf(ctx context.Context, assetID string) (string, error)
 	// CreateStack returns the ID of the new stack. The first asset is its cover. The library takes the
 	// assets out of other stacks. It also dissolves a stack whose cover is one of them, and adds the

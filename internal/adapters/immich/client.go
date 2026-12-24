@@ -258,10 +258,10 @@ func (c *Client) Stacks(ctx context.Context) ([]domain.Stack, error) {
 }
 
 // isMissing reports whether an object does not exist, or belongs to somebody else. Immich calls that a
-// bad request. A key without the permission gets another answer.
+// bad request. "Not found" would mean that the address is wrong.
 func isMissing(err error) bool {
 	status, ok := errors.AsType[statusError](err)
-	return ok && (status.code == http.StatusBadRequest || status.code == http.StatusNotFound)
+	return ok && status.code == http.StatusBadRequest
 }
 
 // Stack implements ports.StackStore.
@@ -278,7 +278,7 @@ func (c *Client) Stack(ctx context.Context, stackID string) (domain.Stack, error
 	return reply.stack(), err
 }
 
-// StackOf implements ports.StackStore. An asset that no longer exists is in no stack.
+// StackOf implements ports.StackStore.
 func (c *Client) StackOf(ctx context.Context, assetID string) (string, error) {
 	var reply struct {
 		ID    string `json:"id"`
@@ -289,7 +289,7 @@ func (c *Client) StackOf(ctx context.Context, assetID string) (string, error) {
 	route := "GET /assets/" + url.PathEscape(assetID)
 	if err := c.call(ctx, route, nil, &reply); err != nil {
 		if isMissing(err) {
-			return "", nil
+			err = ports.ErrNoAsset
 		}
 		return "", err
 	}

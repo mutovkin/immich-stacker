@@ -120,6 +120,10 @@ counter. It SHALL leave every other file out of all groups and count it as unmat
 - **WHEN** a phone burst has the files `20210704-132630-20210704_132630_07.jpg` and `20210704-132630-20210704_132630_08.jpg`
 - **THEN** they are two shots
 
+#### Scenario: Counter after a word for a version
+- **WHEN** the files `20210906-120000_HDR_0012.jpg` and `20210906-120000_HDR_0013.jpg` are matched with the built-in patterns
+- **THEN** they are two shots, because the number of a version does not begin with a zero
+
 #### Scenario: Configured pattern
 - **WHEN** `grouping.name-patterns` holds only `(?P<prefix>DSCF)(?P<counter>\d{4})`
 - **THEN** `DSCF1799.raf` and `DSCF1799-Edit.jpg` form one group, and the built-in patterns do not apply

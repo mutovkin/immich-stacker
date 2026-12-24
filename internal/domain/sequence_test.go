@@ -368,6 +368,16 @@ func TestOrderOfFilesDoesNotMatter(t *testing.T) {
 	}
 }
 
+// After 10,000 pictures the camera uses a number again.
+func TestSameNumberOnAnotherDay(t *testing.T) {
+	t.Parallel()
+	photos := []photo{{name: "20210905-120000.cr2", sec: -86400, tags: strings.Replace(canon(100, 0, 0), "2021:09:06", "2021:09:05", 1)}}
+	for i := range 3 {
+		photos = append(photos, photo{name: fmt.Sprintf("20210906-12000%d.cr2", i), sec: float64(i), tags: canon(100+i, []float64{0, -1, 1}[i], 1000*i)})
+	}
+	wantSizes(t, BuildGroups(assets(photos...), byTags).Groups, 3)
+}
+
 // A version with a number in its name counts as a shot of its own. It must not take the place of the
 // RAW file in the bracket.
 func TestVersionBesideAFrame(t *testing.T) {
@@ -379,6 +389,8 @@ func TestVersionBesideAFrame(t *testing.T) {
 		}
 		version := photos[frame]
 		version.name = strings.TrimSuffix(version.name, ".cr2") + "-Lake7.tif"
+		version.sec++ // Immich can have another time than the tags
+		version.tags = strings.Replace(version.tags, ":00:00", ":00:01", 1)
 		got := BuildGroups(assets(append(photos, version)...), byTags).Groups
 		if len(got) != 1 || len(got[0]) != 3 || slices.ContainsFunc(got[0], func(a *Asset) bool { return a.Kind != KindRaw }) {
 			t.Errorf("version of frame %d: groups = %v, want the three RAW files", frame, got)
