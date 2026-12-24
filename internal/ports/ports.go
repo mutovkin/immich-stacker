@@ -24,6 +24,8 @@ var (
 	// ErrRefused means that the library refused a request and changed nothing. After any other error,
 	// the change may have been made.
 	ErrRefused = errors.New("refused")
+	// ErrLocked means that another program is changing stacks.
+	ErrLocked = errors.New("another run is in progress")
 )
 
 // StackStore reads and changes stacks. It is the only way the application changes a library.
@@ -75,6 +77,9 @@ const ActionUndo = "undo"
 
 // JournalStore keeps journals.
 type JournalStore interface {
+	// Lock keeps other programs from changing stacks until release is called or this program ends. It
+	// returns ErrLocked if another one has the lock.
+	Lock() (release func(), err error)
 	// Create starts a new journal for a run or an undo. It never replaces an existing one.
 	Create(undo bool) (Journal, error)
 	// Journals yields the entries of every journal, oldest first. After an error it goes on with the

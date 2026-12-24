@@ -63,6 +63,11 @@ func (u undo) StackOf(ctx context.Context, file string) (string, error) {
 func (s Service) Undo(ctx context.Context, entries []ports.Entry) (err error) {
 	start := time.Now()
 	end := result{ending: endUndone}
+	release, err := s.Journals.Lock()
+	if err != nil {
+		return err
+	}
+	defer release()
 	stacks, err := s.Stacks.Stacks(ctx)
 	if err != nil {
 		return fmt.Errorf("Immich API: %w", err) //nolint:staticcheck // Immich is a name

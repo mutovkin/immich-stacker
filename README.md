@@ -49,7 +49,9 @@ The commands are `run`, `undo`, `scan` and `outdated`; `immich-stacker run --hel
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
 image); `immich-stacker undo <journal>` reverses that run. To go back over several runs, undo the
-latest one first. The undo writes a journal too, and leaves alone what you changed since.
+latest one first. The undo writes a journal too, and leaves alone what you changed since. Only one
+run or undo at a time can change stacks. They share the file `lock` in the journal folder for that, so the
+folder must be on a drive that supports locks.
 
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
 that came out too small heals on the next run. One that came out too large stays until you undo the

@@ -8,7 +8,7 @@
       other
 - [ ] 1.3 Leave out stacks that are gone; verify all three scenarios, and that `run` still makes
       them
-- [ ] 1.4 Lock the journal folder; verify with two processes, also after one was killed
+- [x] 1.4 Lock the journal folder; verify with two processes, also after one was killed
 
 ## 2. Service
 

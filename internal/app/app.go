@@ -109,6 +109,13 @@ func (t tagsByPath) indexSidecars(unread []string) {
 // could not be read.
 func (s Service) Run(ctx context.Context, options Options) error {
 	start := time.Now()
+	if options.Apply { // before the scan, so that nobody waits for it in vain
+		release, err := s.Journals.Lock()
+		if err != nil {
+			return err
+		}
+		defer release()
+	}
 	s.Report.started(options)
 	if s.Scanner == nil {
 		return s.run(ctx, options, nil, start)
