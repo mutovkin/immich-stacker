@@ -26,7 +26,8 @@ Immich does not record who made a stack. The journals do record the ID of each s
 The journal gets the files and the cover of every stack it creates. A stack in Immich is the
 tool's own when its ID is in a journal and it has exactly those files. If somebody added or
 removed a file, it is treated as made by hand. Another cover does not make it foreign, but
-the new stack that holds this cover keeps it, unless `--fix-covers` is given.
+the new stack that holds this cover keeps it, unless `--fix-covers` is given. The same is true for
+the cover of a stack made by hand. A cover that the tool itself gave a stack is no choice of the owner.
 
 The database of `0001-use-file-metadata` was considered for this. Journals were chosen because
 they exist without a database. If they are deleted, stacks count as made by hand, which is the
@@ -39,6 +40,15 @@ and groups connected through shared files form one unit. The unit is planned as 
 if every stack in it may be replaced and all their files are in scope. Otherwise its groups
 stay conflicts. Files that end up in no group are left without a stack.
 
+A stack can also hold files that are in no group at all. An own one is removed, because the rules no
+longer join its files. One made by hand stays, also with `all`: nothing would take its place, and the
+owner can know more about the photos than the rules do.
+
+### A file that was not read blocks its unit
+
+With a database, a file without tags joins no sequence. A frame that could not be read for a moment
+would split a good bracket. So a unit with such a file stays a conflict.
+
 ### The journal is written before a removal
 
 For each unit, the journal gets a line with the stacks to be removed, then they are removed, and
@@ -47,7 +57,8 @@ first, so it deletes the new stacks and then creates the old ones again. A regro
 same order.
 
 If the tool stops between the first line and the removal, the old stacks still exist. The line
-therefore holds their IDs, and `undo` skips those that are still there.
+therefore holds their IDs, and `undo` skips those that are still there. Directly before the removal,
+the tool checks that the old stacks are as planned and that no other stack holds one of the files.
 
 ### Failures
 

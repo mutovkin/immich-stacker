@@ -80,10 +80,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return p.code
 }
 
-// runCommand plans the stacks and creates them with --apply. The flags --apply and
-// --fix-covers are not settings: a config file must not turn a dry run into a change.
+// runCommand plans the stacks and creates them with --apply. The flags --apply, --fix-covers and
+// --restack are not settings: a config file must not turn a dry run into a change.
 func (p *program) runCommand() *cobra.Command {
 	var apply, fixCovers bool
+	var restack string
 	cmd := &cobra.Command{
 		Use:   "run",
 		Short: "Plan the stacks, and create them with --apply",
@@ -98,7 +99,13 @@ func (p *program) runCommand() *cobra.Command {
 	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: dry run)")
 	cmd.Flags().BoolVar(&fixCovers, "fix-covers", false,
 		"also reset the cover of stacks whose files match but whose cover differs")
+	cmd.Flags().StringVar(&restack, "restack", "",
+		"replace stacks that no longer match the rules: own (made by this tool and unchanged) or all")
+	cmd.Flags().Lookup("restack").NoOptDefVal = string(app.RestackOwn)
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		if cmd.Flags().Changed("restack") && !app.Restack(restack).Valid() {
+			return fmt.Errorf("--restack is own or all, not %q", restack)
+		}
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
 			names, err := namesOf(s)
 			if err != nil {
@@ -122,6 +129,7 @@ func (p *program) runCommand() *cobra.Command {
 				Show:       s.Output.Show,
 				Apply:      apply,
 				FixCovers:  fixCovers,
+				Restack:    app.Restack(restack),
 			}
 			if s.Database.URL == "" {
 				return service.Run(ctx, options)

@@ -16,7 +16,7 @@ means `own`. The flag SHALL NOT be accepted from the config file or an environme
 
 ### Requirement: The report shows what a restack replaces
 The system SHALL list each planned restack with the old stacks, the new stacks and the files left
-without a stack, and SHALL mark old stacks that were made by hand. For conflicts that
+without a stack, and SHALL mark old stacks that are not the tool's own. For conflicts that
 `--restack` could resolve, it SHALL print their number and the value needed.
 
 #### Scenario: Conflicts that can be resolved

@@ -52,8 +52,12 @@ image); `immich-stacker undo <journal>` reverses that run. To go back over sever
 latest one first. The undo writes a journal too, and leaves alone what you changed since.
 
 **Run a new scope as a dry run first and read the largest stacks it prints.** A stack
-that came out too small heals on the next run; one that came out too large is treated as
-foreign from then on, so the journal is the way back.
+that came out too small heals on the next run. One that came out too large stays until you undo the
+run or use `--restack`.
+
+`run --restack` replaces stacks that no longer match, after a change of the rules or a bug. It splits
+them, joins them or moves files between them, but only stacks that this tool made and nobody changed
+since. [docs/grouping.md](docs/grouping.md#replace-stacks-that-no-longer-match) explains the steps.
 
 ## Scan the photo files
 
@@ -104,4 +108,4 @@ server. Plain `go test ./...` leaves out the tests that need a database.
 
 ## Status
 
-Tested against Immich v4.0.0. Planned: split stacks that are too large, and a scheduled mode for running beside Immich.
+Tested against Immich v4.0.1. Planned: a scheduled mode for running beside Immich.

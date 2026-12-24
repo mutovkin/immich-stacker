@@ -32,6 +32,18 @@ with `all` every stack.
 - **WHEN** an own stack holds three files and the rules group only two of them
 - **THEN** the plan replaces it with a stack of two and leaves the third file without a stack
 
+#### Scenario: No group at all
+- **WHEN** the rules group none of the files of an own stack
+- **THEN** the plan removes the stack and leaves its files without one
+
+#### Scenario: Stack made by hand from other files
+- **WHEN** the rules group none of the files of a stack made by hand, and `--restack=all` is given
+- **THEN** the stack stays as it is
+
+#### Scenario: File that was not read
+- **WHEN** the rules need the tags of the files, and those of a file in the stack were not read
+- **THEN** the plan is `conflict`
+
 #### Scenario: Stack made by hand
 - **WHEN** one of the connected stacks was made by hand and `--restack=own` is given
 - **THEN** the plan is `conflict` for all groups connected to it

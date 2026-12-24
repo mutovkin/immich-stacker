@@ -41,6 +41,7 @@ type Options struct {
 	Show       int         // number of stacks to list
 	Apply      bool
 	FixCovers  bool
+	Restack    Restack // stacks that may be replaced if they no longer match
 }
 
 // Service runs the tool against a photo library.
@@ -130,8 +131,10 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	domain.AssignStacks(assets, stacks)
 	grouping := domain.BuildGroups(assets, options.Rules)
 	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
+	units, left, actions := options.Restack.allowed(s.restacks(options, assets, stacks, actions), actions)
 	s.Report.planned(plan{
-		assets: len(assets), grouping: grouping, actions: actions, show: options.Show, tagged: options.Rules.CameraTags,
+		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, allowed: options.Restack,
+		show: options.Show, tagged: options.Rules.CameraTags,
 	})
 
 	if !options.Apply {
@@ -139,11 +142,11 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 		return nil
 	}
 	changes := slices.DeleteFunc(actions, func(a domain.Action) bool { return !a.Verb.Changes() })
-	if len(changes) == 0 {
+	if len(changes)+len(units) == 0 {
 		s.Report.finished(result{ending: endNothingToDo, duration: time.Since(start)})
 		return nil
 	}
-	end, err := s.apply(ctx, changes, stacks)
+	end, err := s.apply(ctx, changes, units, stacks)
 	if err != nil {
 		return err
 	}
@@ -176,10 +179,20 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 	return assets, nil
 }
 
+// applying is the state of a run that changes the library.
+type applying struct {
+	stacks  checkedStacks
+	journal ports.Journal
+	report  Reporter
+	end     result
+}
+
 // apply carries out the changes. A failed action does not stop the rest, but a journal
 // that cannot be written does. When the context ends, the change that has begun is completed,
 // because a stack may have been deleted and not yet replaced.
-func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []domain.Stack) (end result, err error) {
+func (s Service) apply(
+	ctx context.Context, changes []domain.Action, units []domain.Restack, stacks []domain.Stack,
+) (end result, err error) {
 	journal, err := s.Journals.Create(false)
 	if err != nil {
 		return result{}, err
@@ -190,29 +203,48 @@ func (s Service) apply(ctx context.Context, changes []domain.Action, stacks []do
 	for _, stack := range stacks {
 		existing[stack.ID] = stack
 	}
-	checked := newCheckedStacks(s.Stacks, stacks)
-	end = result{ending: endApplied, journal: journal.Name()}
-	for i, action := range changes {
+	run := &applying{
+		stacks: newCheckedStacks(s.Stacks, stacks), journal: journal, report: s.Report,
+		end: result{ending: endApplied, journal: journal.Name()},
+	}
+	var steps []func(context.Context) error
+	for _, action := range changes {
+		steps = append(steps, func(ctx context.Context) error { return run.change(ctx, newEntry(action, existing)) })
+	}
+	for _, unit := range units {
+		steps = append(steps, func(ctx context.Context) error { return run.restack(ctx, unit) })
+	}
+	for i, step := range steps {
 		if ctx.Err() != nil {
 			break
 		}
-		failure := record(journal, newEntry(action, existing), func(entry *ports.Entry) error {
-			return checked.apply(context.WithoutCancel(ctx), entry)
-		})
-		if failure == nil {
-			end.done.add(string(action.Verb))
-		} else {
-			end.failed++
-			s.Report.failed(string(action.Verb), action.Cover.Name, failure)
-			if errors.Is(failure, errJournal) {
-				return end, failure
-			}
+		if err := step(context.WithoutCancel(ctx)); errors.Is(err, errJournal) {
+			return run.end, err
 		}
 		if (i+1)%progressStep == 0 {
-			s.Report.progress(i+1, len(changes))
+			s.Report.progress(i+1, len(steps))
 		}
 	}
-	return end, nil
+	return run.end, nil
+}
+
+// change makes one stack or sets a cover.
+func (r *applying) change(ctx context.Context, entry ports.Entry) error {
+	err := r.step(entry, func(entry *ports.Entry) error { return r.stacks.apply(ctx, entry) })
+	if err == nil {
+		r.end.done.add(entry.Action)
+	}
+	return err
+}
+
+// step records a change and reports its failure.
+func (r *applying) step(entry ports.Entry, work func(*ports.Entry) error) error {
+	err := record(r.journal, entry, work)
+	if err != nil {
+		r.end.failed++
+		r.report.failed(entry.Action, entry.Cover, err)
+	}
+	return err
 }
 
 // finish reports the result and turns an early end and failed actions into an error.
@@ -238,10 +270,11 @@ func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entr
 	}
 	entry.Assets = action.OrderedIDs()
 	for _, id := range action.StackIDs { // only a regroup has existing stacks
-		old := existing[id]
-		entry.Removed = append(entry.Removed, ports.RemovedStack{
-			ID: id, Cover: old.Cover, Assets: slices.Sorted(slices.Values(old.Assets)),
-		})
+		entry.Removed = append(entry.Removed, removed(existing[id]))
 	}
 	return entry
+}
+
+func removed(stack domain.Stack) ports.RemovedStack {
+	return ports.RemovedStack{ID: stack.ID, Cover: stack.Cover, Assets: slices.Sorted(slices.Values(stack.Assets))}
 }

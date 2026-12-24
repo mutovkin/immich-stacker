@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"iter"
 	"slices"
 	"time"
 
@@ -23,74 +22,12 @@ var (
 	errOwnCover = errors.New("the cover was changed again, so it is left alone")
 )
 
-// history is what the journals know about stacks. An undo creates a stack again under a new ID, so
-// older journals need it to find their stacks.
-type history struct {
-	successor   map[string]string // new ID of a stack that an undo created again
-	undone      map[string]string // stacks that an undo removed if they are gone, with their files
-	predecessor map[string]string // the other way round
-	created     map[string]bool   // stacks that a run or an undo created
-	replaced    map[string]bool   // stacks that a run removed
-	nameless    bool              // a run removed stacks, but its older journal has no IDs
-	damaged     bool              // a journal cannot be read
-	unsure      map[string]bool   // removed stacks that may have been created again, but nobody noted the new ID
-}
-
-// outcomes yields the entries that count, newest first. A line that announces a change does only if no
-// other one follows, because the program ended.
-func outcomes(entries []ports.Entry) iter.Seq[ports.Entry] {
-	return func(yield func(ports.Entry) bool) {
-		for i, entry := range slices.Backward(entries) {
-			if (!entry.Begun || i == len(entries)-1) && !yield(entry) {
-				return
-			}
-		}
-	}
-}
-
-func (h *history) add(entry ports.Entry) {
-	if entry.Created != "" {
-		h.created[entry.Created] = true
-		if entry.Replaces != "" {
-			h.successor[entry.Replaces] = entry.Created
-			h.predecessor[entry.Created] = entry.Replaces
-		}
-	}
-	if entry.Replaces != "" {
-		h.unsure[entry.Replaces] = entry.Begun || entry.Unknown
-	}
-	for _, old := range entry.Removed {
-		if entry.Action == ports.ActionUndo { // also if it did not end properly
-			h.undone[old.ID] = fileKey(old.Assets)
-			continue
-		}
-		h.replaced[old.ID] = true
-		h.nameless = h.nameless || old.ID == ""
-	}
-}
-
-// current returns the ID that a stack has now.
-func (h *history) current(id string) string { return follow(h.successor, id) }
-
-// origin returns the ID that a stack had before undos created it again.
-func (h *history) origin(id string) string { return follow(h.predecessor, id) }
-
-func follow(links map[string]string, id string) string {
-	for range len(links) { // a damaged journal must not lead into a circle
-		next, ok := links[id]
-		if !ok {
-			break
-		}
-		id = next
-	}
-	return id
-}
-
 // undo is the state of one undo.
 type undo struct {
 	checkedStacks
 
 	history *history
+	old     []ports.RemovedStack // all stacks that the run removed; a restack does that in a change of its own
 	photos  *photoCount
 	done    *tally
 	record  func(entry ports.Entry, work func(*ports.Entry) error) error
@@ -133,20 +70,11 @@ func (s Service) Undo(ctx context.Context, entries []ports.Entry) (err error) {
 	u := undo{
 		checkedStacks: newCheckedStacks(s.Stacks, stacks),
 		photos:        &photoCount{},
-		history: &history{
-			successor: map[string]string{}, predecessor: map[string]string{}, undone: map[string]string{},
-			created: map[string]bool{}, unsure: map[string]bool{}, replaced: map[string]bool{},
-		},
-		done: &end.done,
+		history:       s.readHistory(),
+		done:          &end.done,
 	}
-	for earlier, err := range s.Journals.Journals() {
-		if err != nil {
-			s.Report.failed(ports.ActionUndo, "another run", err)
-			u.history.damaged = true // some stacks may be left alone
-		}
-		for entry := range outcomes(earlier) {
-			u.history.add(entry)
-		}
+	for _, entry := range entries {
+		u.old = append(u.old, entry.Removed...)
 	}
 	var journal ports.Journal
 	defer func() {
@@ -271,7 +199,7 @@ func (u undo) find(ctx context.Context, entry ports.Entry) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if slices.ContainsFunc(entry.Removed, func(old ports.RemovedStack) bool {
+		if slices.ContainsFunc(u.old, func(old ports.RemovedStack) bool {
 			return u.history.current(old.ID) == id || isSame(stack, old)
 		}) {
 			continue // still in the old stack, or in it again

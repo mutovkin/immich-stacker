@@ -52,6 +52,8 @@ func TestExitCodes(t *testing.T) {
 		{"shortened option", []string{"run", "--path", "x"}, exitUsage, "", "unknown flag: --path"},
 		{"no settings", []string{"run"}, exitUsage, "", "immich.url is not set"},
 		{"extra argument", append(slices.Clone(access), "apply"), exitUsage, "", `unknown command "apply"`},
+		{"unknown restack", append(slices.Clone(access), "--restack=some"), exitUsage, "", "own or all"},
+		{"empty restack", append(slices.Clone(access), "--restack="), exitUsage, "", "own or all"},
 		{"negative show", append(slices.Clone(access), "--show", "-1"), exitUsage, "", "output.show"},
 		{"unknown log format", append(slices.Clone(access), "--log-format", "xml"), exitUsage, "", "output.log-format"},
 		{"missing config file", append(slices.Clone(access), "--config", good+"x"), exitUsage, "", "config file"},
