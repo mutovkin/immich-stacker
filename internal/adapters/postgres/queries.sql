@@ -54,3 +54,6 @@ WHERE c.relkind IN ('r', 'p')
         JOIN pg_catalog.pg_namespace AS s ON s.oid = g.relnamespace
         WHERE g.relname = sqlc.arg(version_table)::text AND s.nspname = current_schema()
     );
+
+-- name: Encoding :one
+SELECT current_setting('server_encoding')::text AS encoding;

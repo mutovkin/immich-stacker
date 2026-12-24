@@ -10,6 +10,17 @@ import (
 	"time"
 )
 
+const encoding = `-- name: Encoding :one
+SELECT current_setting('server_encoding')::text AS encoding
+`
+
+func (q *Queries) Encoding(ctx context.Context) (string, error) {
+	row := q.db.QueryRow(ctx, encoding)
+	var encoding string
+	err := row.Scan(&encoding)
+	return encoding, err
+}
+
 const files = `-- name: Files :many
 SELECT path, size, modified_at, sha256
 FROM file

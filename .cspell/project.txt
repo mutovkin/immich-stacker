@@ -33,6 +33,7 @@ openspec
 pano
 pathprefix
 pflag
+pgconn
 PGPASSFILE
 pgxpool
 plantuml
