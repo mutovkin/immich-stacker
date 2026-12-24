@@ -372,3 +372,21 @@ func TestUndoAfterACrash(t *testing.T) {
 		})
 	}
 }
+
+// A finished regroup has two lines, but is undone once.
+func TestUndoOfAWholeRun(t *testing.T) {
+	t.Parallel()
+	entries := run(t, sample(), Options{Apply: true, FixCovers: true}).journal.entries
+	regrouped := []string{shotB + "-DxO.dng", shotB + ".jxl", shotB + ".rw2"}
+	lib := &library{stacks: []domain.Stack{{ID: "new1"}, {ID: "new3", Assets: regrouped}, {ID: "c"}}}
+	service := Service{Stacks: lib, Report: NewTextReporter(io.Discard, io.Discard)}
+	if err := service.Undo(t.Context(), entries); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"cover c " + shotC + ".rw2", "delete new3", "create " + shotB + ".rw2 " + shotB + ".jxl", "delete new1",
+	}
+	if !slices.Equal(lib.calls, want) {
+		t.Errorf("calls = %q, want %q", lib.calls, want)
+	}
+}
