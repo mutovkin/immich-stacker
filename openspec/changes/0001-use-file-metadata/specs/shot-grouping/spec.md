@@ -70,6 +70,23 @@ their time has no fraction, they SHALL be joined only within the same second.
 - **WHEN** `grouping.quick-shot-pause` is 0 and the pause is 200 milliseconds
 - **THEN** they are not joined
 
+### Requirement: Times that cannot be right prove nothing
+The system SHALL NOT join single shots if the second one starts before the end of the first exposure
+by more than `grouping.quick-shot-pause`. Two files with the same time SHALL count as one moment only
+if the time has a fraction of a second that is not zero.
+
+#### Scenario: Times that contradict each other
+- **WHEN** a single shot of 20 seconds is followed by another one that starts 17 seconds after it
+- **THEN** they are not joined
+
+#### Scenario: High resolution mode
+- **WHEN** a camera writes two files with an exposure of one second and the same time, down to the millisecond
+- **THEN** they form one group
+
+#### Scenario: Clock that stands still
+- **WHEN** the clock of a camera was never set, so that single shots all have the same full second
+- **THEN** they are not joined
+
 ### Requirement: A merged panorama is one stack
 If `grouping.panoramas` is on, the system SHALL group a file marked as a merged panorama with its
 source frames and all their versions, also when every position is a bracket. The setting is off by
