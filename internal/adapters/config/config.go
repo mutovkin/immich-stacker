@@ -23,6 +23,8 @@ import (
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 	"go.yaml.in/yaml/v3"
+
+	"github.com/mutovkin/immich-stacker/internal/domain"
 )
 
 const (
@@ -51,6 +53,7 @@ type Settings struct {
 	Database   Database `mapstructure:"database"`
 	Scan       Scan     `mapstructure:"scan"`
 	Grouping   Grouping `mapstructure:"grouping"`
+	Cover      Cover    `mapstructure:"cover"`
 	Output     Output   `mapstructure:"output"`
 	JournalDir string   `mapstructure:"journal-dir"`
 }
@@ -90,6 +93,20 @@ type Grouping struct {
 	NamePatterns   []string      `mapstructure:"name-patterns"`
 }
 
+// Cover holds the choices for the cover of a stack.
+type Cover struct {
+	Rating       bool     `mapstructure:"rating"`
+	SkipRejected bool     `mapstructure:"skip-rejected"`
+	Prefer       string   `mapstructure:"prefer"`
+	Formats      []string `mapstructure:"formats"`
+}
+
+// The choices for Cover.Prefer.
+const (
+	PreferNewest = "newest"
+	PreferFormat = "format"
+)
+
 // Output says what is printed.
 type Output struct {
 	LogFormat string `mapstructure:"log-format"`
@@ -113,6 +130,10 @@ var defaults = map[string]any{
 	"grouping.quick-shot-pause": 500 * time.Millisecond,
 	"grouping.panoramas":        false,
 	"grouping.panorama-gap":     3 * time.Minute,
+	"cover.rating":              true,
+	"cover.skip-rejected":       true,
+	"cover.prefer":              PreferNewest,
+	"cover.formats":             domain.ExportFormats,
 	"output.log-format":         FormatText,
 	"output.show":               8,
 	"journal-dir":               "~/.local/state/immich-stack",
@@ -217,10 +238,23 @@ func Load(flags *pflag.FlagSet) (Settings, error) {
 			return Settings{}, fmt.Errorf("%s: %w", key, err)
 		}
 	}
+	s.Cover.Formats = words(s.Cover.Formats)
 	if s.Library.Mount == "" {
 		s.Library.Mount = s.Library.Root
 	}
 	return s, s.check()
+}
+
+// words splits texts at commas, because an environment variable holds a list in one text. Patterns for
+// names can have commas themselves, so they are not split.
+func words(list []string) []string {
+	var all []string
+	for _, text := range list {
+		for word := range strings.SplitSeq(text, ",") {
+			all = append(all, strings.TrimSpace(word))
+		}
+	}
+	return all
 }
 
 // readFile reads the config file named by the flag or the environment. The default file may
@@ -420,12 +454,25 @@ func (s Settings) check() error {
 		return errors.New("grouping.quick-shot-pause must not be negative")
 	case s.Grouping.PanoramaGap < 0:
 		return errors.New("grouping.panorama-gap must not be negative")
+	case s.Cover.Prefer != PreferNewest && s.Cover.Prefer != PreferFormat:
+		return fmt.Errorf("cover.prefer must be %s or %s", PreferNewest, PreferFormat)
+	case !validFormats(s.Cover.Formats):
+		return fmt.Errorf("cover.formats must hold some of %s, each once", strings.Join(domain.ExportFormats, ", "))
 	case s.Output.Show < 0:
 		return errors.New("output.show must not be negative")
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:
 		return fmt.Errorf("output.log-format must be %s or %s", FormatText, FormatJSON)
 	}
 	return nil
+}
+
+func validFormats(formats []string) bool {
+	for i, format := range formats {
+		if !slices.Contains(domain.ExportFormats, format) || slices.Contains(formats[:i], format) {
+			return false
+		}
+	}
+	return len(formats) > 0
 }
 
 // passwordPattern finds a password in both forms of a PostgreSQL address.

@@ -38,6 +38,7 @@ type Options struct {
 	LibraryID  string // only assets of this library
 	Names      domain.Names
 	Rules      domain.Rules
+	Covers     domain.CoverRules
 	Scan       ScanOptions // only with a Scanner
 	Show       int         // number of stacks to list
 	Apply      bool
@@ -112,7 +113,7 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	}
 	domain.AssignStacks(assets, stacks)
 	grouping := domain.BuildGroups(assets, options.Rules)
-	actions := domain.Plan(grouping.Groups, stacks, options.FixCovers)
+	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
 	s.Report.planned(plan{
 		assets: len(assets), grouping: grouping, actions: actions, show: options.Show, tagged: options.Rules.CameraTags,
 	})
@@ -151,7 +152,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 		asset := domain.NewAsset(src, options.Root, options.Names)
 		if file, inside := strings.CutPrefix(src.Path, root); inside {
 			if found, ok := tags[file]; ok {
-				asset.Capture = domain.NewCapture(found, tags.sidecar(file))
+				asset.SetCapture(domain.NewCapture(found, tags.sidecar(file)))
 			}
 		}
 		assets = append(assets, asset)

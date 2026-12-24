@@ -172,6 +172,10 @@ func TestSeveralOriginalsWithOneName(t *testing.T) {
 		{"counter used twice", []*Asset{file("day1/DSCF0001.raf"), file("day9/DSCF0001.raf")}, 2},
 		{"counter used once", []*Asset{file("day1/DSCF0001.raf"), file("day1/DSCF0001.jpg")}, 0},
 		{"two camera DNG files", assets(photo{name: "20210906-120000.dng", sub: "a"}, photo{name: "20210906-120000.DNG", sub: "b"}), 2},
+		{"two PureRAW files", assets(
+			photo{name: "20210906-120000.dng", sub: "a", tags: `{"IFD0:Software": "DxO PureRAW 5"}`},
+			photo{name: "20210906-120000.DNG", sub: "b", tags: `{"IFD0:Software": "DxO PureRAW 5"}`},
+		), 2},
 		{"RAW file and its DNG", assets(photo{name: "20210906-120000.cr2"}, photo{name: "20210906-120000.dng"}), 0},
 	} {
 		got := BuildGroups(tt.files, byTime)

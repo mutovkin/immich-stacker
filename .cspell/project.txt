@@ -46,6 +46,7 @@ plantuml
 postgresdb
 postgrestest
 pressly
+pureraw
 relkind
 relname
 relnamespace

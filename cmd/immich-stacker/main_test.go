@@ -5,10 +5,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/mutovkin/immich-stacker/internal/adapters/config"
+	"github.com/mutovkin/immich-stacker/internal/domain"
 	"github.com/mutovkin/immich-stacker/internal/immichtest"
 )
 
@@ -70,6 +73,11 @@ func TestExitCodes(t *testing.T) {
 			exitUsage, "", "not inside library.root",
 		},
 		{"scan without server", []string{"scan", "--database-url", "postgres://me@127.0.0.1:1/x"}, exitError, "", "127.0.0.1"},
+		{"outdated without version", []string{"outdated"}, exitUsage, "", "accepts 1 arg"},
+		{"outdated with a name", []string{"outdated", "six"}, exitUsage, "", "must be a whole number"},
+		{"outdated with zero", []string{"outdated", "0"}, exitUsage, "", "must be a whole number"},
+		{"outdated without database", []string{"outdated", "6"}, exitUsage, "", "database.url is not set"},
+		{"outdated in another folder", []string{"outdated", "6", "--path-prefix", "/other"}, exitUsage, "", "not inside library.root"},
 		{"undo without journal", []string{"undo", "--url", server.URL, "--key-file", good}, exitUsage, "", "accepts 1 arg"},
 		{"missing journal", []string{"undo", good + "x", "--url", server.URL, "--key-file", good}, exitError, "", "read journal"},
 	}
@@ -87,6 +95,23 @@ func TestExitCodes(t *testing.T) {
 				t.Errorf("stderr = %q, want it to contain %q", stderr.String(), tt.wantStderr)
 			}
 		})
+	}
+}
+
+func TestCoverRules(t *testing.T) {
+	t.Parallel()
+	formats := []string{"tif"}
+	for _, tt := range []struct {
+		cover config.Cover
+		want  domain.CoverRules
+	}{
+		{config.Cover{Rating: true, Prefer: config.PreferNewest}, domain.CoverRules{Rating: true}},
+		{config.Cover{SkipRejected: true, Prefer: config.PreferNewest}, domain.CoverRules{SkipRejected: true}},
+		{config.Cover{Prefer: config.PreferFormat, Formats: formats}, domain.CoverRules{FormatFirst: true, Formats: formats}},
+	} {
+		if got := coverRules(tt.cover); !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("rules of %+v = %+v, want %+v", tt.cover, got, tt.want)
+		}
 	}
 }
 

@@ -51,17 +51,11 @@ type versions struct {
 	files map[versionKey]Group
 }
 
-// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
-// assets.
-func BuildGroups(assets []*Asset, rules Rules) Grouping {
-	var result Grouping
+// newVersions leaves out the files whose names stand for no shot.
+func newVersions(assets []*Asset) versions {
 	shots := versions{files: map[versionKey]Group{}}
 	for _, a := range assets {
-		if rules.CameraTags && a.Capture == nil {
-			result.Untagged = append(result.Untagged, a)
-		}
 		if !a.HasShot {
-			result.Unmatched = append(result.Unmatched, a)
 			continue
 		}
 		key := versionKey{album: a.Album, shot: a.Shot}
@@ -70,6 +64,22 @@ func BuildGroups(assets []*Asset, rules Rules) Grouping {
 		}
 		shots.files[key] = append(shots.files[key], a)
 	}
+	return shots
+}
+
+// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
+// assets.
+func BuildGroups(assets []*Asset, rules Rules) Grouping {
+	var result Grouping
+	for _, a := range assets {
+		if rules.CameraTags && a.Capture == nil {
+			result.Untagged = append(result.Untagged, a)
+		}
+		if !a.HasShot {
+			result.Unmatched = append(result.Unmatched, a)
+		}
+	}
+	shots := newVersions(assets)
 	result.Unmatched = append(result.Unmatched, shots.removeAmbiguous()...)
 	for _, files := range shots.files {
 		markCameraJPEGs(files)
@@ -84,20 +94,28 @@ func BuildGroups(assets []*Asset, rules Rules) Grouping {
 	return result
 }
 
-// removeAmbiguous takes out the files of names with only a time or only a counter that have several
-// originals. These are different pictures, and nothing tells whose versions the other files are.
+// ambiguous reports whether the files belong to several pictures. That is so if a name with only a
+// time or only a counter has several originals.
+func ambiguous(shot Shot, files Group) bool {
+	if shot.Counted && shot.Time != "" {
+		return false
+	}
+	raws, negatives := 0, 0
+	for _, a := range files {
+		switch {
+		case a.Kind == KindRaw:
+			raws++
+		case a.BareName && format(a.Name) == "dng": // from the camera, or converted from the RAW file
+			negatives++
+		}
+	}
+	return max(raws, negatives) > 1
+}
+
+// removeAmbiguous takes out the files of which nothing tells to what picture they belong.
 func (v *versions) removeAmbiguous() (removed []*Asset) {
 	v.keys = slices.DeleteFunc(v.keys, func(key versionKey) bool {
-		raws, negatives := 0, 0
-		for _, a := range v.files[key] {
-			switch {
-			case a.Kind == KindRaw:
-				raws++
-			case a.Kind == KindDNG && a.BareName: // from the camera, or converted from the RAW file
-				negatives++
-			}
-		}
-		if key.shot.Counted && key.shot.Time != "" || max(raws, negatives) < 2 {
+		if !ambiguous(key.shot, v.files[key]) {
 			return false
 		}
 		removed = append(removed, v.files[key]...)

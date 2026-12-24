@@ -68,14 +68,14 @@ func AssignStacks(assets []*Asset, stacks []Stack) {
 
 // Plan compares the intended groups with the existing stacks. With fixCovers it also
 // replaces covers that differ, which may have been the owner's own choice.
-func Plan(groups []Group, stacks []Stack, fixCovers bool) []Action {
+func Plan(groups []Group, stacks []Stack, rules CoverRules, fixCovers bool) []Action {
 	existing := make(map[string]Stack, len(stacks))
 	for _, stack := range stacks {
 		existing[stack.ID] = stack
 	}
 	actions := make([]Action, 0, len(groups))
 	for _, group := range groups {
-		action := Action{Group: group, Cover: group.Cover(), StackIDs: group.stackIDs()}
+		action := Action{Group: group, Cover: group.Cover(rules), StackIDs: group.stackIDs()}
 		action.Verb = action.decide(existing, fixCovers)
 		actions = append(actions, action)
 	}

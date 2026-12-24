@@ -93,6 +93,20 @@ func NewAsset(src Source, root string, names Names) *Asset {
 	}
 }
 
+// SetCapture adds the tags of the file. They tell the kind of a DNG better than its name.
+func (a *Asset) SetCapture(capture *Capture) {
+	a.Capture = capture
+	if capture == nil || format(a.Name) != "dng" {
+		return
+	}
+	switch {
+	case capture.HDR || capture.Panorama:
+		a.Kind = KindMerged
+	case capture.DxO:
+		a.Kind = KindDxO
+	}
+}
+
 // albumDepth is the number of folders below the root that make up an album: year/album.
 const albumDepth = 2
 

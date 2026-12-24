@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
@@ -26,6 +27,7 @@ type photo struct {
 	noCapture bool    // no EXIF data at all
 	fileSec   float64 // file date in seconds, for photos without a capture date
 	tags      string  // JSON object with the tags of a scan, empty for a file that was not scanned
+	sidecar   string  // JSON object with the tags of the sidecar
 }
 
 func (p photo) source() Source {
@@ -69,11 +71,14 @@ func (p photo) source() Source {
 func (p photo) asset() *Asset {
 	asset := NewAsset(p.source(), testRoot, Names{})
 	if p.tags != "" {
-		var tags map[string]jsontext.Value
+		var tags, sidecar map[string]jsontext.Value
 		if err := json.Unmarshal([]byte(p.tags), &tags); err != nil {
 			panic(err)
 		}
-		asset.Capture = NewCapture(tags, nil)
+		if err := json.Unmarshal([]byte(cmp.Or(p.sidecar, "null")), &sidecar); err != nil {
+			panic(err)
+		}
+		asset.SetCapture(NewCapture(tags, sidecar))
 	}
 	return asset
 }
@@ -122,7 +127,7 @@ func wantCover(t *testing.T, groups []Group, want string) {
 	if len(groups) != 1 {
 		t.Fatalf("got %d groups, want 1", len(groups))
 	}
-	if got := groups[0].Cover().Name; got != want {
+	if got := groups[0].Cover(CoverRules{}).Name; got != want {
 		t.Errorf("cover = %q, want %q", got, want)
 	}
 }

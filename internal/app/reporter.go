@@ -23,6 +23,8 @@ type Reporter interface {
 	unreadable(path string, err error)
 	altered(path string)
 	scanned(counts scanCounts, duration time.Duration)
+
+	outdated(found []domain.Conversion, version int)
 }
 
 // plan is what a run intends to do.
@@ -120,6 +122,17 @@ func (r textReporter) scanned(counts scanCounts, duration time.Duration) {
 	r.printf("duration             %v\n", duration.Round(time.Millisecond))
 }
 
+func (r textReporter) outdated(found []domain.Conversion, version int) {
+	for _, c := range found {
+		if c.Raw != nil {
+			r.printf("PureRAW %d  %s\n", c.Version, c.Raw.Path)
+		} else {
+			r.printf("PureRAW %d  no RAW file for %s\n", c.Version, c.File.Path)
+		}
+	}
+	r.printf("older than PureRAW %d  %d\n", version, len(found))
+}
+
 func (r textReporter) printf(format string, args ...any) {
 	_, _ = fmt.Fprintf(r.out, format, args...)
 }
@@ -206,6 +219,17 @@ func (r logReporter) scanned(counts scanCounts, duration time.Duration) {
 	log("scan finished", "found", counts.found, "unchanged", counts.unchanged, "new", counts.added,
 		"changed", counts.changed, "touched", counts.touched, "missing", counts.missing,
 		"altered", counts.altered, "failed", counts.failed, "duration_ms", duration.Milliseconds())
+}
+
+func (r logReporter) outdated(found []domain.Conversion, version int) {
+	for _, c := range found {
+		raw := ""
+		if c.Raw != nil {
+			raw = c.Raw.Path
+		}
+		r.log.Info("outdated conversion", "version", c.Version, "raw", raw, "file", c.File.Path)
+	}
+	r.log.Info("outdated conversions listed", "older_than", version, "count", len(found))
 }
 
 // group returns the counts as log fields. Names get underscores, which are easier to query.

@@ -107,7 +107,19 @@ The best kind of file wins, in this order:
 7. camera RAW
 
 In a sequence, the shot nearest the median exposure wins. That is the 0 EV frame of a
-symmetric bracket. Among several files of that shot, the most recently modified one wins.
+symmetric bracket. Among several files of that shot, the most recently modified one wins. With
+`cover.prefer: format`, the order in `cover.formats` counts more than the date.
+
+With a database, the tags of the files add these rules:
+
+- The software tag tells whether a DNG is from DxO, and the merge tags whether it is an HDR or a
+  panorama, whatever its name is.
+- A file that is rejected is a cover only if there is no other. A rejected photo has the rating -1 or
+  the flag for it. `cover.skip-rejected: false` turns this off.
+- In a sequence, the shot with the most stars beats the one with the middle exposure. All files and
+  sidecars of a shot count, but the kind of file counts more than the stars. `cover.rating: false`
+  turns this off.
+- Of two PureRAW files of one shot, the one from the newer version wins.
 
 ## Existing stacks
 
