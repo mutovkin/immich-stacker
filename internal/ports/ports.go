@@ -55,9 +55,11 @@ type Entry struct {
 	Assets   []string       `json:"assets,omitempty"` // files of the new stack, cover first; older journals lack them
 	Created  string         `json:"created,omitempty"`
 	// ChosenCover means that the owner chose the cover of the new stack, and the rules would take another one.
-	ChosenCover bool   `json:"chosen_cover,omitzero"`
-	Replaces    string `json:"replaces,omitempty"` // removed stack that an undo created again under another ID
-	Error       string `json:"error,omitempty"`
+	ChosenCover bool `json:"chosen_cover,omitzero"`
+	// Panorama means that the stack is a panorama that was found by its pictures.
+	Panorama bool   `json:"panorama,omitzero"`
+	Replaces string `json:"replaces,omitempty"` // removed stack that an undo created again under another ID
+	Error    string `json:"error,omitempty"`
 	// Unknown means that the change of a cover or the new stack failed, but may have been made.
 	Unknown bool `json:"unknown,omitzero"`
 	// Begun marks a line that was written before the change. The next line holds the outcome, so this

@@ -30,6 +30,10 @@ type Rules struct {
 	Panoramas bool
 	// PanoramaGap is the longest pause between two frames of a panorama.
 	PanoramaGap time.Duration
+	// Sweeps are the limits for panoramas that are found by their pictures. It needs CameraTags and Shift.
+	Sweeps Sweeps
+	// Shift returns how the view moved between two files, or false if they cannot be compared.
+	Shift func(from, to *Asset) (Shift, bool)
 }
 
 // Grouping is the result of BuildGroups.
@@ -38,6 +42,7 @@ type Grouping struct {
 	Unmatched  []*Asset     // files whose names do not identify a shot
 	CrossAlbum []CrossAlbum // reported only, sorted by shot
 	Untagged   []*Asset     // files without the tags that the rules need
+	Blind      int          // shots without a picture, which are in no panorama found by pictures
 }
 
 // versionKey identifies the files of one shot within one album.
@@ -68,8 +73,8 @@ func newVersions(assets []*Asset) versions {
 	return shots
 }
 
-// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs on the given
-// assets.
+// BuildGroups sorts files into the stacks they belong in. It marks in-camera JPEGs and the
+// positions of panoramas on the given assets.
 func BuildGroups(assets []*Asset, rules Rules) Grouping {
 	// In a fixed order, so that equal files are always chosen in the same way.
 	assets = slices.SortedFunc(slices.Values(assets), func(a, b *Asset) int {
@@ -92,6 +97,7 @@ func BuildGroups(assets []*Asset, rules Rules) Grouping {
 	result.CrossAlbum = shots.crossAlbum()
 	streams, joined := rules.streams(shots), joins{}
 	rules.sequences(streams, joined)
+	result.Blind = rules.sweeps(streams, joined)
 	if rules.CameraTags && rules.Panoramas {
 		rules.panoramas(streams, joined)
 	}

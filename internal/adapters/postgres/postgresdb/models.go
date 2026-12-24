@@ -33,3 +33,19 @@ type FileTag struct {
 	Reader string
 	Tags   []byte
 }
+
+// How the view moved between two photos, to find panoramas
+type PictureShift struct {
+	// Checksum of the content of the first file, as in table file
+	FromSha256 []byte
+	ToSha256   []byte
+	// Version of the comparison; another version compares again
+	Method int32
+	// In widths of the picture, as the camera stored it
+	MovedRight float64
+	// In heights of the picture, as the camera stored it
+	MovedDown float64
+	// How well the pictures match; different scenes seldom reach 5
+	Match      float64
+	ComparedAt time.Time
+}

@@ -60,6 +60,7 @@ type Asset struct {
 	Capture        *Capture // from the tags of the file, nil if they were not read
 	SidecarUnread  bool     // some tags are missing, because a sidecar could not be read
 	StackID        string   // existing stack, empty if there is none
+	FromMiddle     int      // rank in a panorama found by its pictures, 1 for the middle, zero for other files
 }
 
 // NewAsset derives an asset from library data. The root is the library folder.

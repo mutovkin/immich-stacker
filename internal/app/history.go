@@ -2,6 +2,7 @@ package app
 
 import (
 	"iter"
+	"maps"
 	"slices"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
@@ -11,15 +12,16 @@ import (
 // history is what the journals know about stacks. An undo creates a stack again under a new ID, so
 // older journals need it to find their stacks.
 type history struct {
-	successor   map[string]string // new ID of a stack that an undo created again
-	undone      map[string]string // stacks that an undo removed if they are gone, with their files
-	predecessor map[string]string // the other way round
-	created     map[string]bool   // stacks that a run or an undo created
-	replaced    map[string]bool   // stacks that a run removed
-	nameless    bool              // a run removed stacks, but its older journal has no IDs
-	damaged     bool              // a journal cannot be read
-	made        map[string]*made  // stacks that a run created, by their first ID
-	unsure      map[string]bool   // removed stacks that may have been created again, but nobody noted the new ID
+	successor   map[string]string   // new ID of a stack that an undo created again
+	undone      map[string]string   // stacks that an undo removed if they are gone, with their files
+	predecessor map[string]string   // the other way round
+	created     map[string]bool     // stacks that a run or an undo created
+	replaced    map[string]bool     // stacks that a run removed
+	nameless    bool                // a run removed stacks, but its older journal has no IDs
+	damaged     bool                // a journal cannot be read
+	made        map[string]*made    // stacks that a run created, by their first ID
+	panoramas   map[string][]string // files of the stacks that a run found by their pictures, by their first ID
+	unsure      map[string]bool     // removed stacks that may have been created again, but nobody noted the new ID
 }
 
 // outcomes yields the entries that count, newest first. A line that announces a change does only if no
@@ -60,6 +62,7 @@ func (s Service) readHistory() *history {
 	h := &history{
 		successor: map[string]string{}, predecessor: map[string]string{}, undone: map[string]string{},
 		created: map[string]bool{}, unsure: map[string]bool{}, replaced: map[string]bool{}, made: map[string]*made{},
+		panoramas: map[string][]string{},
 	}
 	for entries, err := range s.Journals.Journals() {
 		if err != nil {
@@ -117,6 +120,9 @@ func (h *history) addMade(entry ports.Entry) {
 			m.setCover(entry.Assets[0])
 		}
 		h.made[entry.Created] = m
+		if entry.Panorama {
+			h.panoramas[entry.Created] = entry.Assets
+		}
 	}
 	m, ok := h.made[h.origin(entry.Stack)]
 	switch {
@@ -143,4 +149,43 @@ func follow(links map[string]string, id string) string {
 		id = next
 	}
 	return id
+}
+
+// sweeps are the panoramas that runs found by their pictures.
+type sweeps struct {
+	present, gone sharing
+}
+
+// sharing has the numbers of the panoramas of each file, by its ID.
+type sharing map[string][]int
+
+func (s sharing) both(a, b string) bool {
+	return slices.ContainsFunc(s[a], func(number int) bool { return slices.Contains(s[b], number) })
+}
+
+// dissolved reports whether somebody took a panorama with both files apart. It does not count if another
+// panorama with them is still there.
+func (s sweeps) dissolved(a, b string) bool { return s.gone.both(a, b) && !s.present.both(a, b) }
+
+// sweeps sorts the panoramas into those that are present and those whose stack is gone although no run
+// replaced it.
+func (h *history) sweeps(stacks []domain.Stack) sweeps {
+	present := map[string]bool{}
+	for _, stack := range stacks {
+		present[h.origin(stack.ID)] = true
+	}
+	found := sweeps{present: sharing{}, gone: sharing{}}
+	for number, id := range slices.Sorted(maps.Keys(h.panoramas)) {
+		files := found.gone
+		switch {
+		case present[id]:
+			files = found.present
+		case h.replaced[h.current(id)]:
+			continue
+		}
+		for _, file := range h.panoramas[id] {
+			files[file] = append(files[file], number)
+		}
+	}
+	return found
 }

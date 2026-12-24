@@ -1,8 +1,14 @@
 package immichtest
 
 import (
+	"bytes"
 	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/jpeg"
 	"maps"
+	"math/rand/v2"
 	"time"
 )
 
@@ -12,6 +18,7 @@ type TaggedPhoto struct {
 
 	Tags    map[string]any // nil for a file that is not in the photo folder
 	Sidecar map[string]any // nil if there is no sidecar
+	Preview []byte         // small JPEG to put into the file, nil if there is none
 }
 
 // taggedBuilder collects photos. Every case gets the next minute and a new range of counters.
@@ -159,5 +166,37 @@ func Tagged() ([]TaggedPhoto, []Stack) {
 		b.add(name+".cr2", "1/60", 0, map[string]any{})
 		b.add(name+"-DxO.dng", "1/60", 0, software("DxO PureRAW 5"))
 	}
+	// A panorama of five brackets that was never merged, with the camera held upright. Its view moves by a
+	// quarter of the picture each time: one stack if panoramas are searched, otherwise five.
+	b.next()
+	for i := range 15 {
+		after := time.Duration(i/3)*4*second + time.Duration(i%3)*second/5
+		frame := b.add(b.stem(i, after)+".rw2", []string{"1/100", "1/200", "1/50"}[i%3], after, panasonic(2, i%3+1))
+		frame.Tags["IFD0:Orientation"] = 8
+		frame.Preview = view(i / 3 * 30)
+	}
+	// Four single shots of the same view from the same place: no stack.
+	b.next()
+	for i := range 4 {
+		after := time.Duration(i) * 4 * second
+		b.add(b.stem(i, after)+".rw2", "1/60", after, panasonic(0, 0)).Preview = view(0)
+	}
 	return b.photos, []Stack{old}
+}
+
+// view returns a JPEG of an invented scene, from the given height down.
+func view(top int) []byte {
+	const width, height = 160, 120
+	random := rand.New(rand.NewPCG(1, 1)) //nolint:gosec // the same scene in every run
+	scene := image.NewGray(image.Rect(0, 0, width, 4*height))
+	for range 400 {
+		x, y := random.IntN(width), random.IntN(4*height)
+		patch := image.Rect(x, y, x+4+random.IntN(20), y+4+random.IntN(20))
+		draw.Draw(scene, patch, image.NewUniform(color.Gray{Y: uint8(random.UintN(256))}), image.Point{}, draw.Src) //nolint:gosec // below 256
+	}
+	var out bytes.Buffer
+	if err := jpeg.Encode(&out, scene.SubImage(image.Rect(0, top, width, top+height)), nil); err != nil {
+		panic(err) // a buffer takes everything
+	}
+	return out.Bytes()
 }

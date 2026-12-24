@@ -85,12 +85,18 @@ type Scan struct {
 
 // Grouping holds the choices for the grouping rules.
 type Grouping struct {
-	Gap            time.Duration `mapstructure:"gap"`
-	CameraTags     bool          `mapstructure:"camera-tags"`
-	QuickShotPause time.Duration `mapstructure:"quick-shot-pause"`
-	Panoramas      bool          `mapstructure:"panoramas"`
-	PanoramaGap    time.Duration `mapstructure:"panorama-gap"`
-	NamePatterns   []string      `mapstructure:"name-patterns"`
+	Gap               time.Duration `mapstructure:"gap"`
+	CameraTags        bool          `mapstructure:"camera-tags"`
+	QuickShotPause    time.Duration `mapstructure:"quick-shot-pause"`
+	Panoramas         bool          `mapstructure:"panoramas"`
+	PanoramaGap       time.Duration `mapstructure:"panorama-gap"`
+	FindPanoramas     bool          `mapstructure:"find-panoramas"`
+	PanoramaPositions int           `mapstructure:"panorama-positions"`
+	PanoramaMovement  float64       `mapstructure:"panorama-movement"`
+	PanoramaDrift     float64       `mapstructure:"panorama-drift"`
+	PanoramaStep      float64       `mapstructure:"panorama-step"`
+	PanoramaPause     time.Duration `mapstructure:"panorama-pause"`
+	NamePatterns      []string      `mapstructure:"name-patterns"`
 }
 
 // Cover holds the choices for the cover of a stack.
@@ -115,28 +121,34 @@ type Output struct {
 
 // defaults has every setting. A key that is not in here is unknown.
 var defaults = map[string]any{
-	"immich.url":                "",
-	"immich.key-file":           "",
-	"library.root":              "/mnt/photos",
-	"library.mount":             "",
-	"library.id":                "",
-	"library.path-prefix":       "",
-	"database.url":              "",
-	"database.password-file":    "",
-	"scan.workers":              2,
-	"grouping.name-patterns":    []string{},
-	"grouping.gap":              2 * time.Second,
-	"grouping.camera-tags":      true,
-	"grouping.quick-shot-pause": 500 * time.Millisecond,
-	"grouping.panoramas":        false,
-	"grouping.panorama-gap":     3 * time.Minute,
-	"cover.rating":              true,
-	"cover.skip-rejected":       true,
-	"cover.prefer":              PreferNewest,
-	"cover.formats":             domain.ExportFormats,
-	"output.log-format":         FormatText,
-	"output.show":               8,
-	"journal-dir":               "~/.local/state/immich-stack",
+	"immich.url":                  "",
+	"immich.key-file":             "",
+	"library.root":                "/mnt/photos",
+	"library.mount":               "",
+	"library.id":                  "",
+	"library.path-prefix":         "",
+	"database.url":                "",
+	"database.password-file":      "",
+	"scan.workers":                2,
+	"grouping.name-patterns":      []string{},
+	"grouping.gap":                2 * time.Second,
+	"grouping.camera-tags":        true,
+	"grouping.quick-shot-pause":   500 * time.Millisecond,
+	"grouping.panoramas":          false,
+	"grouping.panorama-gap":       3 * time.Minute,
+	"grouping.find-panoramas":     false,
+	"grouping.panorama-positions": 4,
+	"grouping.panorama-movement":  0.5,
+	"grouping.panorama-drift":     0.06,
+	"grouping.panorama-step":      3.0,
+	"grouping.panorama-pause":     30 * time.Second,
+	"cover.rating":                true,
+	"cover.skip-rejected":         true,
+	"cover.prefer":                PreferNewest,
+	"cover.formats":               domain.ExportFormats,
+	"output.log-format":           FormatText,
+	"output.show":                 8,
+	"journal-dir":                 "~/.local/state/immich-stack",
 }
 
 // flagKeys maps the flags to the settings they change.
@@ -366,6 +378,12 @@ func checkValue(key string, value, example any) error {
 	case bool:
 		_, valid = value.(bool)
 		want = "true or false"
+	case float64:
+		switch value.(type) {
+		case int, float64:
+			valid = true
+		}
+		want = "a number"
 	case time.Duration:
 		switch value.(type) {
 		case string, int, float64:
@@ -466,6 +484,25 @@ func (s Settings) check() error {
 		return errors.New("output.show must not be negative")
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:
 		return fmt.Errorf("output.log-format must be %s or %s", FormatText, FormatJSON)
+	}
+	return s.Grouping.checkSweeps()
+}
+
+// checkSweeps checks the limits for panoramas that are found by their pictures. A text such as nan is a
+// number too, so each condition says what is right.
+func (g Grouping) checkSweeps() error {
+	right := func(value, least, most float64) bool { return value >= least && value <= most }
+	switch {
+	case g.PanoramaPositions < 2: //nolint:mnd // one position is no panorama
+		return errors.New("grouping.panorama-positions must be at least 2")
+	case !right(g.PanoramaMovement, 0, 100): //nolint:mnd // more than a full turn
+		return errors.New("grouping.panorama-movement must be from 0 to 100 widths of the picture")
+	case !right(g.PanoramaDrift, 0, 1):
+		return errors.New("grouping.panorama-drift must be from 0 to 1")
+	case !right(g.PanoramaStep, 1, 100): //nolint:mnd // any step
+		return errors.New("grouping.panorama-step must be from 1 to 100")
+	case g.PanoramaPause < 0:
+		return errors.New("grouping.panorama-pause must not be negative")
 	}
 	return nil
 }

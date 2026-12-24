@@ -15,13 +15,7 @@ import (
 // bracket. All frames in between belong to the panorama, and the brackets are complete already.
 func (r Rules) panoramas(streams map[stream][]frame, joined joins) {
 	for id, frames := range streams {
-		frames = slices.Clone(frames)
-		slices.SortStableFunc(frames, func(a, b frame) int {
-			if id.byName {
-				return cmp.Or(cmp.Compare(a.number, b.number), a.clock.Compare(b.clock))
-			}
-			return cmp.Or(a.clock.Compare(b.clock), cmp.Compare(a.number, b.number))
-		})
+		frames = inOrder(id, frames)
 		for i, f := range frames {
 			for _, panorama := range f.merged {
 				for _, source := range r.sources(frames, i, panorama.Capture) {
@@ -30,6 +24,16 @@ func (r Rules) panoramas(streams map[stream][]frame, joined joins) {
 			}
 		}
 	}
+}
+
+// inOrder returns the frames as the camera took them.
+func inOrder(id stream, frames []frame) []frame {
+	return slices.SortedStableFunc(slices.Values(frames), func(a, b frame) int {
+		if id.byName {
+			return cmp.Or(cmp.Compare(a.number, b.number), a.clock.Compare(b.clock))
+		}
+		return cmp.Or(a.clock.Compare(b.clock), cmp.Compare(a.number, b.number))
+	})
 }
 
 // sources returns the frames of a panorama that is named after one of the frames. It returns none

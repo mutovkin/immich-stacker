@@ -34,7 +34,10 @@ func TestTaggedLibrary(t *testing.T) {
 	for _, p := range photos {
 		assets = append(assets, p.JSON())
 		if p.Tags != nil {
-			writeFile(t, string(photo), mount, p.Folder, p.Name)
+			writeFile(t, string(photo)+string(p.Preview), mount, p.Folder, p.Name)
+			if p.Preview != nil {
+				p.Tags["IFD1:ThumbnailOffset"], p.Tags["IFD1:ThumbnailLength"] = len(photo), len(p.Preview)
+			}
 			tags[p.Folder+"/"+p.Name] = p.Tags
 		}
 		if p.Sidecar != nil {
@@ -67,6 +70,7 @@ func TestTaggedLibrary(t *testing.T) {
 		{"without database", "", false},
 		{"with database", "", true},
 		{"with panoramas", "grouping: {panoramas: true}\n", true},
+		{"with panoramas found by their pictures", "grouping: {find-panoramas: true}\n", true},
 		{"without ratings", "cover: {rating: false, skip-rejected: false}\n", true},
 	} {
 		args := append([]string{"run"}, immich...)
@@ -79,6 +83,16 @@ func TestTaggedLibrary(t *testing.T) {
 			args = append(args, "--config", file)
 		}
 		b.WriteString("=== " + tt.title + "\n" + result(args...))
+	}
+	for name, content := range map[string]string{
+		"without a database": "grouping: {find-panoramas: true}\n",
+		"without tags":       "grouping: {find-panoramas: true, camera-tags: false}\ndatabase: {url: \"" + url + "\"}\n",
+	} {
+		file := t.TempDir() + "/config.yaml"
+		writeFile(t, content, file)
+		if got := output(t, append(append([]string{"run"}, immich...), "--config", file)...); !strings.HasSuffix(got, "exit code 2\n") {
+			t.Errorf("panoramas %s:\n%s", name, got)
+		}
 	}
 	b.WriteString("=== outdated\n" + result("outdated", "6", "--database-url", url))
 	wantStored(t, "tagged", regexp.MustCompile(`(?m)^duration .*\n`).ReplaceAllString(b.String(), ""))

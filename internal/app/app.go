@@ -11,6 +11,7 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
@@ -151,12 +152,19 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 		return ErrEmptyScope
 	}
 	domain.AssignStacks(assets, stacks)
+	journals := sync.OnceValue(s.readHistory) // only if something needs them
+	unreadable, err := s.look(ctx, &options, journals, assets, stacks)
+	if err != nil {
+		return err
+	}
 	grouping := domain.BuildGroups(assets, options.Rules)
+	grouping.Blind += unreadable
 	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
-	units, left, actions := options.Restack.allowed(s.restacks(options, assets, stacks, grouping, actions), actions)
+	restacks := restacks(options, journals, assets, stacks, grouping, actions)
+	units, left, actions := options.Restack.allowed(restacks, actions)
 	s.Report.planned(plan{
 		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, allowed: options.Restack,
-		show: options.Show, tagged: options.Rules.CameraTags,
+		show: options.Show, tagged: options.Rules.CameraTags, sweeps: options.Rules.FindsSweeps(),
 	})
 
 	if !options.Apply {
@@ -174,6 +182,26 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	}
 	end.duration = time.Since(start)
 	return s.finish(ctx, end)
+}
+
+// look compares pictures if panoramas are wanted, and tells the rules what it saw. It returns the number of
+// pictures that cannot be read.
+func (s Service) look(
+	ctx context.Context, options *Options, journals func() *history, assets []*domain.Asset, stacks []domain.Stack,
+) (unreadable int, err error) {
+	if !options.Rules.FindsSweeps() || s.Scanner == nil {
+		return 0, nil
+	}
+	compared, err := s.Scanner.compare(ctx, *options, domain.Neighbours(assets, options.Rules))
+	if err != nil {
+		return 0, err
+	}
+	earlier := journals().sweeps(stacks)
+	options.Rules.Shift = func(from, to *domain.Asset) (domain.Shift, bool) {
+		shift, ok := compared.results[[2]string{from.ID, to.ID}]
+		return shift, ok && !earlier.dissolved(from.ID, to.ID)
+	}
+	return len(compared.bad), nil
 }
 
 // load reads the assets in scope and adds their tags. An asset can appear twice when the library
@@ -285,7 +313,7 @@ func (s Service) finish(ctx context.Context, end result) error {
 // newEntry describes a change that has not been made. It is complete enough for an undo even if
 // the change fails.
 func newEntry(action domain.Action, existing map[string]domain.Stack) ports.Entry {
-	entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name}
+	entry := ports.Entry{Action: string(action.Verb), Cover: action.Cover.Name, Panorama: action.Group.Sweep()}
 	if action.Verb == domain.VerbRecover {
 		entry.Stack = action.StackIDs[0]
 		entry.OldCover, entry.NewCover = existing[entry.Stack].Cover, action.Cover.ID

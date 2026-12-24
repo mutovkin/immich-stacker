@@ -25,6 +25,7 @@ type Reporter interface {
 	scanProgress(counts scanCounts)
 	unreadable(path string, err error)
 	altered(path string)
+	comparing(done, total int)
 	scanned(counts scanCounts, duration time.Duration)
 
 	outdated(found []domain.Conversion, version int)
@@ -40,6 +41,18 @@ type plan struct {
 	allowed  Restack
 	show     int  // number of stacks to name
 	tagged   bool // whether sequences need the tags of the files
+	sweeps   bool // whether panoramas are found by their pictures
+}
+
+// panoramas returns the number of stacks found by their pictures.
+func (p plan) panoramas() int {
+	count := 0
+	for _, action := range p.all() {
+		if action.Group.Sweep() {
+			count++
+		}
+	}
+	return count
 }
 
 // all returns the intended stacks.
@@ -152,6 +165,10 @@ func (r textReporter) scanProgress(counts scanCounts) {
 	r.printf("  ... %d/%d files\n", counts.done(), counts.found)
 }
 
+func (r textReporter) comparing(done, total int) {
+	r.printf("  ... %d/%d pictures compared\n", done, total)
+}
+
 func (r textReporter) unreadable(path string, err error) {
 	_, _ = fmt.Fprintf(r.err, "  FAILED %s: %v\n", path, err)
 }
@@ -207,6 +224,9 @@ func (r logReporter) planned(p plan) {
 	}
 	if p.tagged {
 		fields = append(fields, "untagged", len(p.grouping.Untagged))
+	}
+	if p.sweeps {
+		fields = append(fields, "panoramas_found", p.panoramas(), "shots_without_picture", p.grouping.Blind)
 	}
 	if len(p.restacks) > 0 {
 		fields = append(fields, "to_be_replaced", p.replacedStacks())
@@ -273,6 +293,10 @@ func (r logReporter) scanStarted(options ScanOptions) {
 
 func (r logReporter) scanProgress(counts scanCounts) {
 	r.log.Info("scanning", "done", counts.done(), "total", counts.found, "failed", counts.failed)
+}
+
+func (r logReporter) comparing(done, total int) {
+	r.log.Info("comparing pictures", "done", done, "total", total)
 }
 
 func (r logReporter) unreadable(path string, err error) {
