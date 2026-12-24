@@ -360,9 +360,29 @@ func TestErrorsNameTheHostOnly(t *testing.T) {
 			t.Errorf("error = %v", err)
 		}
 	}
-	for _, url := range []string{"postgres://me:" + secret + "@host:port/db", "password=" + secret + " port=x"} {
+	for _, url := range []string{
+		"postgres://me:" + secret + "@host:port/db",
+		"password=" + secret + " port=x",
+		"postgres://me:a@" + secret + "@127.0.0.1:1/db", // a password with signs that need escaping
+		"postgres://me:12/" + secret + "@127.0.0.1:1/db",
+	} {
 		if _, err := Open(t.Context(), url, ""); err == nil || strings.Contains(err.Error(), secret) {
 			t.Errorf("error = %v", err)
+		}
+	}
+}
+
+func TestUnsuitableDatabase(t *testing.T) {
+	t.Parallel()
+	latin := postgrestest.DatabaseWith(t, "ENCODING 'LATIN1' LOCALE 'C' TEMPLATE template0")
+	if _, err := Open(t.Context(), latin, ""); err == nil || !strings.Contains(err.Error(), "UTF8") {
+		t.Errorf("Open of a database in LATIN1: %v", err)
+	}
+	// Such an address would open the database, but could not save any tags.
+	for _, mode := range []string{"exec", "simple_protocol"} {
+		_, err := Open(t.Context(), "host=127.0.0.1 port=1 default_query_exec_mode="+mode, "")
+		if err == nil || !strings.Contains(err.Error(), "default_query_exec_mode") {
+			t.Errorf("Open with the mode %s: %v", mode, err)
 		}
 	}
 }

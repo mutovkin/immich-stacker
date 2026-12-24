@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"slices"
 	"strings"
 	"time"
 
@@ -45,9 +46,15 @@ type Store struct {
 // and wins over one in the address.
 func Open(ctx context.Context, address, password string) (*Store, error) {
 	config, err := pgxpool.ParseConfig(address)
-	if err != nil {
+	if err != nil || misread(config.ConnConfig) {
 		// The error can quote the address, and with it a password.
 		return nil, errors.New("the address of the database is not valid")
+	}
+	switch config.ConnConfig.DefaultQueryExecMode {
+	case pgx.QueryExecModeExec, pgx.QueryExecModeSimpleProtocol:
+		// These send values without their type, and tags would arrive as bytes.
+		return nil, errors.New("the address of the database must not set default_query_exec_mode to exec or simple_protocol")
+	default:
 	}
 	if password != "" {
 		config.ConnConfig.Password = password
@@ -67,12 +74,27 @@ func Open(ctx context.Context, address, password string) (*Store, error) {
 	return store, nil
 }
 
+// misread reports whether a part of the password was taken for the host or the name of the
+// database. That happens if the password holds signs such as @ or / that are not escaped. Errors
+// name the host and the database, and would show it.
+func misread(config *pgx.ConnConfig) bool {
+	return strings.Contains(config.Host, "@") || strings.Contains(config.Database, "@") ||
+		slices.ContainsFunc(config.Fallbacks, func(f *pgconn.FallbackConfig) bool { return strings.Contains(f.Host, "@") })
+}
+
 // Close ends all connections.
 func (s *Store) Close() { s.pool.Close() }
 
 // migrate creates or updates the tables. It refuses a database that another program uses, such
 // as the one of Immich.
 func (s *Store) migrate(ctx context.Context) error {
+	encoding, err := s.queries.Encoding(ctx)
+	if err != nil {
+		return fmt.Errorf("connect to the database: %w", err)
+	}
+	if encoding != "UTF8" {
+		return fmt.Errorf("the database has the encoding %s; immich-stacker needs UTF8", encoding)
+	}
 	foreign, err := s.queries.ForeignTables(ctx, versionTable)
 	if err != nil {
 		return fmt.Errorf("connect to the database: %w", err)
