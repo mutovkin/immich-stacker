@@ -638,7 +638,7 @@ func TestUndoKnowsOtherJournals(t *testing.T) {
 		run := do(t, lib, journals, end{at: 1})
 		do(t, lib, journals, end{})
 		journals.journals, journals.damaged = journals.journals[:1], true
-		failing(t, lib, journals, run, "undo of another run: boom")
+		failing(t, lib, journals, run, "journal of another run")
 	})
 	t.Run("the undo was refused, then a later run replaced the stack", func(t *testing.T) {
 		t.Parallel()

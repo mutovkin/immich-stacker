@@ -202,7 +202,7 @@ func TestSidecarOf(t *testing.T) {
 		"A.rw2.xmp": value("5"), "A.jpg.xmp": value("1"), "B.XMP": value("2"), "C.jpg.XMP": value("4"),
 		"e.RW2.Xmp": value("3"), "f.xmp": value("1"), "F.xmp": value("2"),
 	}
-	tags.indexSidecars()
+	tags.indexSidecars(nil)
 	for photo, want := range map[string]string{
 		"A.rw2": "5 \"DOC\"", // both files of the RAW file, and the more exact name wins
 		"A.jpg": "1 ",

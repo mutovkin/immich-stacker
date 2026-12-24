@@ -40,7 +40,7 @@ func (t *tally) or(empty string) string {
 
 // report describes the plan. It lists the largest stacks, up to the number to show.
 func report(p plan) string {
-	grouping, actions, show := p.grouping, p.actions, p.show
+	grouping, actions, show := p.grouping, p.all(), p.show
 	largest := slices.Clone(actions)
 	slices.SortStableFunc(largest, func(a, b domain.Action) int {
 		return cmp.Compare(len(b.Group), len(a.Group))
@@ -79,11 +79,43 @@ func report(p plan) string {
 		case domain.VerbCoverDiffers:
 			fmt.Fprintf(&b, "  [cover-differs] stack %s keeps its cover; this tool would pick %s\n",
 				action.StackIDs[0], action.Cover.Name)
-		case domain.VerbCreate, domain.VerbOK, domain.VerbRecover, domain.VerbRegroup:
+		case domain.VerbCreate, domain.VerbOK, domain.VerbRecover, domain.VerbRegroup, domain.VerbRestack:
 			// The list and the counts say enough.
 		}
 	}
+	if len(p.restacks) > 0 {
+		fmt.Fprintf(&b, "to be replaced       %d existing stack(s) that no longer match\n", p.replacedStacks())
+	}
+	for _, unit := range p.restacks {
+		writeRestack(&b, unit)
+	}
+	for _, unit := range p.blocked() {
+		fmt.Fprintf(&b, "  [no restack] %s: %s\n", unit.Obstacle, nameOf(unit))
+	}
+	if n := p.replaceable(RestackOwn); n > 0 {
+		fmt.Fprintf(&b, "--restack would replace %d stack(s) that this tool made and that no longer match\n", n)
+	}
+	if n := p.replaceable(RestackAll); n > p.replaceable(RestackOwn) {
+		fmt.Fprintf(&b, "--restack=all would replace %d stack(s), also those that are not from this tool or were changed since\n", n)
+	}
 	return b.String()
+}
+
+func writeRestack(b *strings.Builder, unit domain.Restack) {
+	fmt.Fprintf(b, "  [restack] replaces %d stack(s) with %d: %s\n", len(unit.Stacks), len(unit.Actions), nameOf(unit))
+	for _, stack := range unit.Stacks {
+		hand := ""
+		if slices.Contains(unit.ByHand, stack.ID) {
+			hand = " (not from this tool, or changed since)"
+		}
+		fmt.Fprintf(b, "      old %s, %d files%s\n", stack.ID, len(stack.Assets), hand)
+	}
+	for _, action := range unit.Actions {
+		fmt.Fprintf(b, "      new %d files, cover: %s\n", len(action.Group), action.Cover.Name)
+	}
+	for _, file := range unit.Loose {
+		fmt.Fprintf(b, "      without a stack: %s\n", file.Name)
+	}
 }
 
 func writeStack(b *strings.Builder, action domain.Action) {

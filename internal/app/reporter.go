@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -17,6 +18,7 @@ type Reporter interface {
 	planned(plan plan)
 	progress(done, total int)
 	failed(action, cover string, err error)
+	unreadableJournal(err error)
 	finished(result result)
 
 	scanStarted(options ScanOptions)
@@ -32,14 +34,54 @@ type Reporter interface {
 type plan struct {
 	assets   int
 	grouping domain.Grouping
-	actions  []domain.Action
+	actions  []domain.Action  // without the groups of the restacks
+	restacks []domain.Restack // stacks to be replaced because they no longer match
+	left     []domain.Restack // stacks that do not match and are left alone
+	allowed  Restack
 	show     int  // number of stacks to name
 	tagged   bool // whether sequences need the tags of the files
 }
 
+// all returns the intended stacks.
+func (p plan) all() []domain.Action {
+	all := slices.Clone(p.actions)
+	for _, unit := range p.restacks {
+		all = append(all, unit.Actions...)
+	}
+	return all
+}
+
+// replacedStacks returns the number of stacks that the restacks replace.
+func (p plan) replacedStacks() int {
+	count := 0
+	for _, unit := range p.restacks {
+		count += len(unit.Stacks)
+	}
+	return count
+}
+
+// blocked returns the units that no choice can replace. They matter only if a restack was asked for.
+func (p plan) blocked() []domain.Restack {
+	if p.allowed == RestackNone {
+		return nil
+	}
+	return slices.DeleteFunc(slices.Clone(p.left), func(unit domain.Restack) bool { return unit.Obstacle == "" })
+}
+
+// replaceable returns the number of stacks that a restack would replace in addition.
+func (p plan) replaceable(allowed Restack) int {
+	count := 0
+	for _, unit := range p.left {
+		if allowed.allows(unit) {
+			count += len(unit.Stacks)
+		}
+	}
+	return count
+}
+
 // counts returns the assets in groups, the single files and the number of actions by verb.
 func (p plan) counts() (stacked, singles int, verbs tally) {
-	for _, action := range p.actions {
+	for _, action := range p.all() {
 		stacked += len(action.Group)
 		verbs.add(string(action.Verb))
 	}
@@ -81,6 +123,10 @@ func (r textReporter) failed(action, cover string, err error) {
 		return
 	}
 	_, _ = fmt.Fprintf(r.err, "  FAILED [%s] %s: %v\n", action, cover, err)
+}
+
+func (r textReporter) unreadableJournal(err error) {
+	_, _ = fmt.Fprintf(r.err, "  FAILED to read the journal of another run, so some stacks may be left alone: %v\n", err)
 }
 
 func (r textReporter) finished(end result) {
@@ -155,14 +201,32 @@ func (r logReporter) started(options Options) {
 func (r logReporter) planned(p plan) {
 	stacked, singles, verbs := p.counts()
 	fields := []any{
-		"assets", p.assets, "stacks", len(p.actions), "stacked_assets", stacked, "singles", singles,
+		"assets", p.assets, "stacks", len(p.all()), "stacked_assets", stacked, "singles", singles,
 		"unmatched", len(p.grouping.Unmatched), "shots_in_several_albums", len(p.grouping.CrossAlbum),
 		verbs.group("plan"),
 	}
 	if p.tagged {
 		fields = append(fields, "untagged", len(p.grouping.Untagged))
 	}
+	if len(p.restacks) > 0 {
+		fields = append(fields, "to_be_replaced", p.replacedStacks())
+	}
+	if own, all := p.replaceable(RestackOwn), p.replaceable(RestackAll); all > 0 {
+		fields = append(fields, "replaceable_own", own, "replaceable_all", all)
+	}
 	r.log.Info("plan ready", fields...)
+	for _, unit := range p.restacks[:min(p.show, len(p.restacks))] {
+		ids := make([]string, 0, len(unit.Stacks))
+		for _, stack := range unit.Stacks {
+			ids = append(ids, stack.ID)
+		}
+		r.log.Info("stacks to be replaced", "stacks", ids, "by_hand", len(unit.ByHand),
+			"new_stacks", len(unit.Actions), "files_without_stack", len(unit.Loose), "cover", nameOf(unit))
+	}
+	blocked := p.blocked()
+	for _, unit := range blocked[:min(p.show, len(blocked))] {
+		r.log.Warn("stacks cannot be replaced", "cover", nameOf(unit), "reason", string(unit.Obstacle))
+	}
 	named := 0
 	for _, action := range p.actions {
 		if action.Verb == domain.VerbConflict && named < p.show {
@@ -179,6 +243,10 @@ func (r logReporter) progress(done, total int) {
 
 func (r logReporter) failed(action, cover string, err error) {
 	r.log.Error("change failed", "action", action, "cover", cover, "error", err)
+}
+
+func (r logReporter) unreadableJournal(err error) {
+	r.log.Error("journal of another run not readable", "error", err)
 }
 
 func (r logReporter) finished(end result) {

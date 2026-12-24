@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -156,6 +157,72 @@ func TestScenarios(t *testing.T) {
 			wantStored(t, name, scenario(t, failOn))
 		})
 	}
+}
+
+// restackScenario applies a plan with one gap and replaces the stacks for a smaller one.
+func restackScenario(t *testing.T) string {
+	t.Helper()
+	server := immichtest.New(immichtest.Library())
+	web := httptest.NewServer(server)
+	defer web.Close()
+	journals := t.TempDir()
+	access := []string{"--url", web.URL, "--key-file", keyFile(t, immichtest.Key)}
+	options := append([]string{"run", "--library-id", "photos", "--show", "0", "--journal-dir", journals}, access...)
+	narrow := append(slices.Clone(options), "--gap", "0s")
+	journal := func(name string) string { // so that no two runs of one second have the same name
+		t.Helper()
+		for _, f := range globbed(t, filepath.Join(journals, "2*.jsonl")) {
+			if err := os.Rename(f, filepath.Join(journals, name)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return filepath.Join(journals, name)
+	}
+
+	var b strings.Builder
+	section := func(name, text string) { fmt.Fprintf(&b, "=== %s\n%s", name, text) }
+	if text := output(t, append(slices.Clone(options), "--apply")...); !strings.HasSuffix(text, "exit code 0\n") {
+		t.Fatal(text)
+	}
+	journal("1.jsonl")
+	before := stackList(server)
+	server.Changes()
+	section("smaller gap", output(t, narrow...))
+	section("dry run", output(t, append(slices.Clone(narrow), "--restack")...))
+	if stackList(server) != before {
+		t.Fatal("a dry run changed the stacks")
+	}
+	section("log of a dry run", untimed(output(t, append(slices.Clone(narrow), "--restack", "--show", "2", "--log-format", "json")...)))
+	section("apply", output(t, append(slices.Clone(narrow), "--restack", "--apply")...))
+	restack := journal("2.jsonl")
+	section("journal", readJournal(t, restack))
+	section("stacks", stackList(server))
+	section("undo", output(t, append([]string{"undo", restack}, access...)...))
+	journal("3.jsonl")
+	if after := stackList(server); after != before {
+		t.Errorf("stacks after the undo:\n%s\nwant:\n%s", after, before)
+	}
+	section("the restored stacks are still known", output(t, append(slices.Clone(narrow), "--restack")...))
+	return regexp.MustCompile(`[^ ]*/2[-0-9a-z]*\.jsonl`).ReplaceAllString(b.String(), "JOURNAL")
+}
+
+func globbed(t *testing.T, pattern string) []string {
+	t.Helper()
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+// untimed removes what differs from run to run.
+func untimed(log string) string {
+	return regexp.MustCompile(`"time":"[^"]*",|,"duration_ms":\d+`).ReplaceAllString(log, "")
+}
+
+func TestRestackScenario(t *testing.T) {
+	t.Parallel()
+	wantStored(t, "restack", restackScenario(t))
 }
 
 func TestRandomLibraries(t *testing.T) {

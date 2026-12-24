@@ -16,32 +16,19 @@ fails, it SHALL report the unit as failed and continue with the next one.
 
 #### Scenario: Cover chosen by the owner
 - **WHEN** an own stack with another cover is split and `--fix-covers` is not given
-- **THEN** the new stack that holds this file keeps it as cover
+- **THEN** the new stack that holds this file keeps it as cover, also when it is replaced again
+
+#### Scenario: The library changes after the plan
+- **WHEN** one of the old stacks got another cover or another file after the run has listed the stacks
+- **THEN** no stack of the unit changes, and the failure is reported
 
 ### Requirement: Undo keeps ownership
-The system SHALL write a journal for an undo that restores stacks, so that restored stacks that
-were the tool's own are recognised again.
+The system SHALL recognise a stack that an undo has restored as its own if the first one was.
+
+#### Scenario: Undo of an older run
+- **WHEN** a restack was undone and made again by a later run, and the first one is undone once more
+- **THEN** nothing changes, and the undo reports that a later run replaced the stack
 
 #### Scenario: Restack after an undo
 - **WHEN** a split of an own stack is undone and `--restack=own` is planned again
 - **THEN** the restored stack is the tool's own
-
-## MODIFIED Requirements
-
-### Requirement: Every apply run is journalled
-The system SHALL write one JSON line per step to a new file in the journal directory. It SHALL
-write the stacks to be removed, with their IDs, covers and files, before it removes them. It
-SHALL write a created stack, with its cover and files, or the previous cover of a changed one,
-as soon as the step ends. A failed step SHALL also have its error.
-
-#### Scenario: Regroup fails halfway
-- **WHEN** a `regroup` deletes the old stack and then fails to create the new one
-- **THEN** the journal holds the removed stack, its cover and files, and the error
-
-#### Scenario: Run is interrupted before a removal
-- **WHEN** the run stops after the line for a removal was written and before the stack is removed
-- **THEN** an undo finds the stack still there and leaves it alone
-
-#### Scenario: Journal file already exists
-- **WHEN** a journal with the same name exists
-- **THEN** the command stops before it changes anything and does not overwrite the file

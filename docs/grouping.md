@@ -143,6 +143,41 @@ With a database, the tags of the files add these rules:
 - A stack with the right files but another cover is left alone, because that may be your own
   choice. `--fix-covers` changes it.
 
+### Replace stacks that no longer match
+
+When a rule or a setting changes, older stacks can hold files that no longer belong together. A dry run
+tells how many. `--restack` replaces them, and is only a flag, so that no setting can rearrange a library.
+
+- `--restack` or `--restack=own` replaces stacks that this tool made and nobody changed since. The
+  journals tell which ones these are, so keep them. A stack from a journal without the files of the
+  stack counts as made by hand.
+- `--restack=all` also replaces stacks that were made or changed by hand. Use it for a single album.
+
+Restack one album in these steps:
+
+1. Run `immich-stacker run --path-prefix "/mnt/photos/2021/Album/" --restack` without `--apply`. Use the
+   same settings and the same database as always, because they decide what belongs together.
+2. Read the lines with `[restack]`. They name each old stack, the new ones and the files left without one.
+3. Run it again with `--apply`. `undo` with the journal of this run brings the old stacks back.
+
+Some stacks stay as they are. A line with `[no restack]` says why:
+
+- stacks with a file outside the scope of the run
+- stacks with a file whose name does not tell which photo it belongs to
+- stacks with a file whose tags or sidecar were not read, because the rules cannot judge it
+
+A stack made by hand also stays if the rules make no stack from any of its files, because nothing would take
+its place. There is no line for that.
+
+A new stack keeps a cover that you chose in the old one, unless `--fix-covers` is given. This is not so if
+stacks only become larger: then the rules choose the cover, so that a new export comes to the top.
+
+If a restack ends early, `undo` its journal before the next run. The next run would also stack the files
+again, but without the covers that you chose.
+
+Files in the trash of Immich are in no list, so a restack and its `undo` cannot put them back into a stack.
+Empty the trash or restore them first.
+
 ## Known limits
 
 - Without a database, splitting repeated brackets works for orders in which each frame widens the

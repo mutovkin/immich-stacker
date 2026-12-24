@@ -22,6 +22,7 @@ const (
 	VerbRecover      Verb = "recover" // set the chosen cover on a stack with the right files
 	VerbCoverDiffers Verb = "cover-differs"
 	VerbRegroup      Verb = "regroup" // replace smaller stacks with one larger stack
+	VerbRestack      Verb = "restack" // one of the new stacks for others that no longer match
 	VerbConflict     Verb = "conflict"
 )
 
@@ -35,6 +36,7 @@ type Action struct {
 	Verb     Verb
 	Group    Group
 	Cover    *Asset
+	Chosen   bool     // the owner chose this cover, and the rules would take another one
 	StackIDs []string // existing stacks that hold files of the group, sorted
 }
 

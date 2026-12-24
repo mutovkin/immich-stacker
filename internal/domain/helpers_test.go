@@ -28,6 +28,7 @@ type photo struct {
 	fileSec   float64 // file date in seconds, for photos without a capture date
 	tags      string  // JSON object with the tags of a scan, empty for a file that was not scanned
 	sidecar   string  // JSON object with the tags of the sidecar
+	noSidecar bool    // the sidecar cannot be read
 }
 
 func (p photo) source() Source {
@@ -70,6 +71,7 @@ func (p photo) source() Source {
 
 func (p photo) asset() *Asset {
 	asset := NewAsset(p.source(), testRoot, Names{})
+	asset.SidecarUnread = p.noSidecar
 	if p.tags != "" {
 		var tags, sidecar map[string]jsontext.Value
 		if err := json.Unmarshal([]byte(p.tags), &tags); err != nil {
