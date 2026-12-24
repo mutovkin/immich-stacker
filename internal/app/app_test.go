@@ -85,6 +85,7 @@ func (l *library) DeleteStack(_ context.Context, stack string) error {
 
 // memory is a journal store that keeps its entries.
 type memory struct {
+	door
 	entries []ports.Entry
 	created int
 	fail    bool

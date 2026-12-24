@@ -143,6 +143,7 @@ var allChanges = Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply
 
 // shelf keeps the journals of several runs and undos.
 type shelf struct {
+	door
 	journals []*memory
 	damaged  bool
 	failAt   int // number of the line that cannot be written, counted from 1 over all journals
