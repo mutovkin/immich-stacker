@@ -503,13 +503,13 @@ journal: JOURNAL   (undo with: immich-stacker undo JOURNAL)
 {"action":"create","cover":"20210906-083800-P1003800.rw2","created":"created-39"}
 {"action":"create","cover":"20210906-083900-P1003901-DxO_DeepPRIME.dng","created":"created-40"}
 {"action":"recover","cover":"20210906-084100-P1004100-a.jxl","old_primary":"2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2","stack":"other-cover"}
-{"action":"regroup","cover":"20210906-084300-P1004300.rw2","error":"DELETE /stacks/small-2: HTTP 500 {\"message\":\"simulated failure\"}","removed":[{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"],"primary":"2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2"},{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"],"primary":"2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"}]}
+{"action":"regroup","begun":true,"cover":"20210906-084300-P1004300.rw2","removed":[{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"],"id":"small-1","primary":"2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2"},{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"],"id":"small-2","primary":"2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"}]}
+{"action":"regroup","cover":"20210906-084300-P1004300.rw2","error":"DELETE /stacks/small-2: HTTP 500 {\"message\":\"simulated failure\"}","removed":[{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"],"id":"small-1","primary":"2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2"},{"assets":["2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"],"id":"small-2","primary":"2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2"}]}
 {"action":"create","cover":"20210906-084400-P1004400.rw2","created":"created-41"}
 === undo
-undo: stack removed: 41, stack restored: 1, cover restored: 1; 1 failed
+undo: stack removed: 41, stack restored: 1, cover restored: 1; 0 failed
 --- errors
-  FAILED undo of 20210906-084300-P1004300.rw2: POST /stacks: HTTP 400 {"message":"asset is already in a stack"}
---- exit code 1
+--- exit code 0
 === requests
 POST /stacks {"assetIds":["2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME_final.jxl","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/DxO/20210906-080100-P1000100-Übersicht.jpg","2021/2021-09-06 - Größe/20210906-080100-P1000100.jpg","2021/2021-09-06 - Größe/20210906-080100-P1000100.rw2"]}
 POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-080200-P1000200-HDR.dng","2021/2021-09-06 - Größe/DxO/20210906-080200-P1000200-DxO_DeepPRIME.dng","2021/2021-09-06 - Größe/20210906-080200-P1000200.jpg","2021/2021-09-06 - Größe/20210906-080200-P1000200.rw2"]}
@@ -557,7 +557,6 @@ DELETE /stacks/small-2
 POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084400-P1004400.rw2","2021/2021-09-06 - Größe/20210906-084400-P1004401.rw2"]}
 DELETE /stacks/created-41
 POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084300-P1004300.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004301.rw2"]}
-POST /stacks {"assetIds":["2021/2021-09-06 - Größe/20210906-084300-P1004303.rw2","2021/2021-09-06 - Größe/20210906-084300-P1004302.rw2"]}
 PUT /stacks/other-cover {"primaryAssetId":"2021/2021-09-06 - Größe/20210906-084100-P1004100.rw2"}
 DELETE /stacks/created-40
 DELETE /stacks/created-39

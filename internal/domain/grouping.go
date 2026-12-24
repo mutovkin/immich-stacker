@@ -84,18 +84,20 @@ func BuildGroups(assets []*Asset, rules Rules) Grouping {
 	return result
 }
 
-// removeAmbiguous takes out the files of names without a counter that have several RAW files.
-// These are different pictures with the same time, and nothing tells whose versions the other
-// files are.
+// removeAmbiguous takes out the files of names with only a time or only a counter that have several
+// originals. These are different pictures, and nothing tells whose versions the other files are.
 func (v *versions) removeAmbiguous() (removed []*Asset) {
 	v.keys = slices.DeleteFunc(v.keys, func(key versionKey) bool {
-		raws := 0
+		raws, negatives := 0, 0
 		for _, a := range v.files[key] {
-			if a.Kind == KindRaw {
+			switch {
+			case a.Kind == KindRaw:
 				raws++
+			case a.Kind == KindDNG && a.BareName: // from the camera, or converted from the RAW file
+				negatives++
 			}
 		}
-		if key.shot.Counted || raws < 2 {
+		if key.shot.Counted && key.shot.Time != "" || max(raws, negatives) < 2 {
 			return false
 		}
 		removed = append(removed, v.files[key]...)

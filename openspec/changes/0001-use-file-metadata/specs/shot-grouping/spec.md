@@ -40,7 +40,7 @@ frames without such tags.
 - **THEN** the frames form one group
 
 #### Scenario: Tags that were not read
-- **WHEN** no file of a shot is in the database
+- **WHEN** no file of a shot is in the database, or its RAW file is missing there and the tags of the others say nothing about a sequence
 - **THEN** the shot does not join a sequence, and the report counts its files
 
 ### Requirement: Single shots are joined only within milliseconds
@@ -109,8 +109,12 @@ counter. It SHALL leave every other file out of all groups and count it as unmat
 - **THEN** the last two form one group, and the first stays single
 
 #### Scenario: Several RAW files with one name
-- **WHEN** a name without a counter has two RAW files
+- **WHEN** a name with only a time or only a counter has two RAW files, or two DNG files from the camera
 - **THEN** its files are counted as unmatched and appear in no group
+
+#### Scenario: Another number after the time
+- **WHEN** the files are named `20210906-120000_IMG_1234-DxO.dng` and `20210906-120000_IMG_1235-DxO.dng`, and only the built-in patterns are used
+- **THEN** both are counted as unmatched, because the number may be all that tells them apart
 
 #### Scenario: Configured pattern
 - **WHEN** `grouping.name-patterns` holds only `(?P<prefix>DSCF)(?P<counter>\d{4})`

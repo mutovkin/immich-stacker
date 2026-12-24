@@ -103,6 +103,5 @@ the spell check) and the PostgreSQL programs, from which it starts a temporary s
 
 ## Status
 
-Tested against Immich v4.0.0. Planned: read bracket, burst and focus-stack metadata from
-the original files instead of inferring it, use XMP ratings for cover choice, and a scheduled
-mode for running beside Immich.
+Tested against Immich v4.0.0. Planned: use ratings for the choice of covers, split stacks that are
+too large, and a scheduled mode for running beside Immich.

@@ -108,6 +108,26 @@ func TestRunWithAnUnreadableFile(t *testing.T) {
 	}
 }
 
+// The database still has the tags of the contents before.
+func TestRunWithAFileThatWasDamaged(t *testing.T) {
+	t.Parallel()
+	lib, folder, store := bracketed()
+	if got := runTagged(t, lib, folder, store); got.err != nil {
+		t.Fatal(got.err)
+	}
+	lib.calls = nil
+	for path := range folder.files {
+		if strings.Contains(path, "P1000003") {
+			folder.files[path] = fakeFile{content: "damaged"}
+		}
+	}
+	got := runTagged(t, lib, folder, store)
+	if !errors.Is(got.err, ErrFailedFiles) || !strings.Contains(got.out, "stack sizes          2: 1\n") ||
+		!strings.Contains(got.out, "files without tags   1 ") {
+		t.Errorf("err = %v, output = %s", got.err, got.out)
+	}
+}
+
 func TestRunStopsWithoutTags(t *testing.T) {
 	t.Parallel()
 	for name, breakIt := range map[string]func(*fakeFolder, *fakeStore){
@@ -157,7 +177,7 @@ func TestStopCompletesTheChangeThatHasBegun(t *testing.T) {
 		"delete b",
 		"create " + shotB + "-DxO.dng " + shotB + ".jxl " + shotB + ".rw2",
 	}
-	if !slices.Equal(lib.calls, want) || len(journal.entries) != 2 || lib.seen[0] != nil {
+	if !slices.Equal(lib.calls, want) || len(journal.outcomes()) != 2 || lib.seen[0] != nil {
 		t.Errorf("calls = %q, journal = %+v, context = %v", lib.calls, journal.entries, lib.seen)
 	}
 	if !strings.Contains(out.String(), "applied: create: 1, regroup: 1; 0 failed") {

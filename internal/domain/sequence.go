@@ -95,7 +95,7 @@ func (r Rules) newFrame(key versionKey, files Group) (frame, Camera, bool) {
 	}
 	if r.CameraTags {
 		capture := bestCapture(f.files)
-		if capture == nil {
+		if capture == nil || capture.Drive == driveUnknown && slices.ContainsFunc(f.files, unreadOriginal) {
 			return frame{}, Camera{}, false
 		}
 		f.capture = *capture
@@ -105,6 +105,11 @@ func (r Rules) newFrame(key versionKey, files Group) (frame, Camera, bool) {
 		f.number = key.shot.Counter
 	}
 	return f, best.Camera, true
+}
+
+// unreadOriginal reports whether a file from the camera has no tags. It may say more than the others.
+func unreadOriginal(a *Asset) bool {
+	return a.Capture == nil && (a.Kind == KindRaw || a.Kind == KindDNG)
 }
 
 // representative returns the file closest to the camera original. Files of an unknown type
@@ -213,13 +218,27 @@ func (r Rules) continues(sequence []frame, next frame) bool {
 	}
 	switch a.Drive {
 	case driveBracket:
-		repeated := slices.ContainsFunc(sequence, func(f frame) bool { return f.capture.Offset == b.Offset })
-		return !repeated && near(prev, next, r.Gap+darkFrames*prev.exposure)
+		return !restartsBracket(sequence, b.Offset) && near(prev, next, r.Gap+darkFrames*prev.exposure)
 	case driveSingle:
 		return r.quick(prev, next)
 	default:
 		return follows(prev, next, r.Gap) && !startsNewBracket(sequence, next.ev)
 	}
+}
+
+// restartsBracket reports whether an exposure offset begins another bracket. That is one that the
+// sequence has already, or none after both a shorter and a longer exposure: cameras take the frame
+// without an offset first or between the two.
+func restartsBracket(sequence []frame, offset float64) bool {
+	shorter, longer := false, false
+	for _, f := range sequence {
+		if f.capture.Offset == offset {
+			return true
+		}
+		shorter = shorter || f.capture.Offset < 0
+		longer = longer || f.capture.Offset > 0
+	}
+	return offset == 0 && shorter && longer
 }
 
 // quick reports whether the pause between two frames is within the limit for single shots. It

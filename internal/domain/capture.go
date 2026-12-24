@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -106,17 +107,22 @@ func text(value jsontext.Value) string {
 }
 
 func isNumber(value jsontext.Value) bool {
-	_, err := strconv.ParseFloat(text(value), 64)
-	return err == nil
+	_, ok := parseNumber(value)
+	return ok
 }
 
 // number returns zero for a value that is not a number.
 func number(value jsontext.Value) float64 {
-	n, err := strconv.ParseFloat(text(value), 64)
-	if err != nil {
-		return 0
-	}
+	n, _ := parseNumber(value)
 	return n
+}
+
+func parseNumber(value jsontext.Value) (float64, bool) {
+	n, err := strconv.ParseFloat(text(value), 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return 0, false
+	}
+	return n, true
 }
 
 // counted returns zero for a value that is not a whole number above zero.

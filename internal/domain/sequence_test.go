@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 )
@@ -277,6 +278,63 @@ func TestBracketsWithoutANumber(t *testing.T) {
 	// With counters in the names.
 	wantSizes(t, BuildGroups(assets(tagged(frames(1000001, 1, "1/100", "1/200", "1/50"),
 		rebel(0, on, 0), rebel(1, on, -1), rebel(2, on, 1))...), byTags).Groups, 3)
+}
+
+func TestFirstFrameOfABracketIsMissing(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		name    string
+		offsets []float64
+		want    []int // in order of time
+	}{
+		{"zero first", []float64{-2, 2, 0, -2, 2}, []int{2, 3}},
+		{"last frame missing", []float64{0, 2, -2, 0, 2}, []int{3, 2}},
+		{"five frames", []float64{-1, 1, -2, 2, 0, -1, 1, -2, 2}, []int{4, 5}},
+		{"rising", []float64{-2, 0, 2, -2, 0, 2}, []int{3, 3}},
+		{"zero last after one side", []float64{2, 0}, []int{2}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var list []photo
+			for i, offset := range tt.offsets {
+				list = append(list, photo{
+					name: fmt.Sprintf("20210906-12000%d-IMG_%04d.cr2", i/4, i+1), sec: float64(i) * 0.25, tags: canon(i+1, offset, i*250),
+				})
+			}
+			var got []int
+			for _, group := range BuildGroups(assets(list...), byTags).Groups {
+				got = append(got, len(group))
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("group sizes = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// A shot whose RAW file was not read must not be grouped by time, although its export was read.
+func TestUnreadRawFile(t *testing.T) {
+	t.Parallel()
+	const first, second = "20210906-120000-P1000001", "20210906-120001-P1000002"
+	shots := func(rawTags, exportTags string) []photo {
+		return []photo{
+			{name: first + ".rw2", tags: rawTags},
+			{name: first + ".jxl", tags: exportTags},
+			{name: second + ".rw2", sec: 1, tags: rawTags},
+			{name: second + ".jxl", sec: 1, tags: exportTags},
+		}
+	}
+	wantSizes(t, BuildGroups(assets(shots("", `{}`)...), byTags).Groups, 2, 2)
+	wantSizes(t, BuildGroups(assets(shots(`{}`, `{}`)...), byTags).Groups, 4)
+	// The converted file still knows the drive mode.
+	wantSizes(t, BuildGroups(assets(
+		photo{name: first + ".rw2"}, photo{name: first + "-DxO.dng", tags: panasonic(2, 1, 1)},
+		photo{name: second + ".rw2", sec: 1}, photo{name: second + "-DxO.dng", sec: 1, tags: panasonic(2, 1, 2)},
+	), byTags).Groups, 4)
+	wantSizes(t, BuildGroups(assets(
+		photo{name: first + ".dng"}, photo{name: first + "-a.jpg", tags: `{}`},
+		photo{name: second + ".dng", sec: 1}, photo{name: second + "-a.jpg", sec: 1, tags: `{}`},
+	), byTags).Groups, 2, 2)
 }
 
 func TestSequenceNeedsANumber(t *testing.T) {

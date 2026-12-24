@@ -1,6 +1,7 @@
 # Grouping rules
 
 How `immich-stacker` decides which files form a stack and which file is the cover.
+[tag-findings.md](tag-findings.md) has the evidence from real photos behind these rules.
 
 ## File names
 
@@ -11,11 +12,15 @@ as unmatched and left alone.
   such as `P` or `IMG_`. The counter has at least three digits.
 - `YYYYMMDD-HHMMSS`, with up to nine more digits for the fraction of the second. A short number
   after it, as in `20100123-153505_2.CR2`, belongs to the shot, because programs add it to
-  pictures of the same second. Two RAW files with the same name in this form are different
-  pictures, so the files of that name are left alone. These shots join a sequence only if the
-  camera wrote a file number.
+  pictures of the same second. A name with another number after the time, such as
+  `20210906-120000_IMG_1234.jpg`, is left alone, because the number may be all that tells two
+  pictures apart. These shots join a sequence only if the camera wrote a file number or marked them
+  as a bracket.
 
 `grouping.name-patterns` replaces these forms with your own.
+
+If a name has only a time or only a counter, two RAW files with this name are different pictures, and
+so are two DNG files from the camera. All files of that name are left alone.
 
 An album is the first two folders below the library root: `<year>/<album>`.
 
@@ -40,7 +45,8 @@ applies:
   if the clock of one of them is wrong. If a frame between them is missing, the pause must also be
   within `grouping.gap`.
 - **Exposure offset.** Canon cameras write the offset of each frame of an automatic bracket. Frames
-  within `grouping.gap` belong together until an offset is repeated. This also works if neither the
+  within `grouping.gap` belong together until an offset is repeated, or until a frame without an
+  offset follows a shorter and a longer exposure. This also works if neither the
   names nor the tags have a number.
 - **Single shots.** They are joined only if the pause, from the end of one exposure to the start of
   the next, is at most `grouping.quick-shot-pause`, 500 ms by default. Shots that are milliseconds
@@ -53,7 +59,7 @@ after them. If the name of a file has no counter, the file number that Canon cam
 place.
 
 A file that is not in the photo folder or cannot be read is reported. If this leaves a shot without
-any tags, it does not join a sequence. If the database or the photo folder cannot be reached, `run`
+any tags, or only with those of an export that say nothing about the sequence, it does not join one. If the database or the photo folder cannot be reached, `run`
 stops, because guessing would plan other stacks than the run before.
 
 `grouping.camera-tags: false` turns these rules off.

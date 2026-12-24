@@ -131,3 +131,52 @@ func TestNamesWithoutCounter(t *testing.T) {
 		t.Errorf("kind = %v, want %v", kind, KindCameraJPEG)
 	}
 }
+
+// Names without a counter that hold a number of their own, which may be the only difference
+// between two pictures of one second.
+func TestNumbersAfterTheTime(t *testing.T) {
+	t.Parallel()
+	const start = "20210906-120000"
+	for _, rest := range []string{
+		"-P12.jpg", "-P12-DxO.dng", "_IMG_1234.cr2", "_IMG_1234-DxO.dng", "-IMG-1234.jpg", "-IMG-1234-Edit.tif",
+		"-G9_1000.jpg", "_DJI_0051-Pano.dng", " DSC01234.arw", "-CR2_1234.jpg", "-v2.jpg", "_IMG_1234 copy.jpg", "_IMG_1234(1).jpg",
+	} {
+		if shot, _, ok := (Names{}).Parse(start + rest); ok {
+			t.Errorf("%s: shot = %v, want none", rest, shot)
+		}
+	}
+	for _, rest := range []string{
+		".cr2", "-CR2_DxO_DeepPRIME.dng", "_RW2-DxO.dng", "-cr2.dng", "-Pano.dng", "-HDR-2.jpg", "-Edit-3.tif", "-denoise-gigapixel-2_00x.jpg",
+		"_2.cr2", "_2-CR2_DxO.dng", "-DxO_DeepPRIME XD2s-HDR.dng", "-CR2_DxO_DeepPRIME-Pano-556-ProPhotoRGB.jpg",
+	} {
+		if shot, _, ok := (Names{}).Parse(start + rest); !ok || shot.Counted {
+			t.Errorf("%s: shot = %v, %t, want one without a counter", rest, shot, ok)
+		}
+	}
+}
+
+func TestSeveralOriginalsWithOneName(t *testing.T) {
+	t.Parallel()
+	names, err := NewNames([]string{`(?P<prefix>DSCF)(?P<counter>\d{4})`})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := func(path string) *Asset {
+		return NewAsset(Source{ID: path, Path: testRoot + "/2021/A/" + path}, testRoot, names)
+	}
+	for _, tt := range []struct {
+		name  string
+		files []*Asset
+		want  int
+	}{
+		{"counter used twice", []*Asset{file("day1/DSCF0001.raf"), file("day9/DSCF0001.raf")}, 2},
+		{"counter used once", []*Asset{file("day1/DSCF0001.raf"), file("day1/DSCF0001.jpg")}, 0},
+		{"two camera DNG files", assets(photo{name: "20210906-120000.dng", sub: "a"}, photo{name: "20210906-120000.DNG", sub: "b"}), 2},
+		{"RAW file and its DNG", assets(photo{name: "20210906-120000.cr2"}, photo{name: "20210906-120000.dng"}), 0},
+	} {
+		got := BuildGroups(tt.files, byTime)
+		if len(got.Unmatched) != tt.want || len(got.Groups) != 1-tt.want/2 {
+			t.Errorf("%s: %d unmatched, %d groups", tt.name, len(got.Unmatched), len(got.Groups))
+		}
+	}
+}

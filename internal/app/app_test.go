@@ -80,6 +80,11 @@ func (m *memory) Name() string              { return "journal.jsonl" }
 func (m *memory) Write(e ports.Entry) error { m.entries = append(m.entries, e); return nil }
 func (m *memory) Close() error              { return nil }
 
+// outcomes leaves out the lines that announce a change.
+func (m *memory) outcomes() []ports.Entry {
+	return slices.DeleteFunc(slices.Clone(m.entries), func(e ports.Entry) bool { return e.Begun })
+}
+
 func source(name string) domain.Source {
 	return domain.Source{ID: name, FileName: name, Path: "/mnt/photos/2021/A/" + name}
 }
@@ -185,12 +190,11 @@ func TestApply(t *testing.T) {
 	if !slices.Equal(lib.calls, want) {
 		t.Errorf("calls = %q, want %q", lib.calls, want)
 	}
+	removed := []ports.RemovedStack{{ID: "b", Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}}
 	wantJournal := []ports.Entry{
 		{Action: "create", Cover: shotA + ".jxl", Created: "new1"},
-		{
-			Action: "regroup", Cover: shotB + "-DxO.dng", Created: "new3",
-			Removed: []ports.RemovedStack{{Cover: shotB + ".rw2", Assets: []string{shotB + ".jxl", shotB + ".rw2"}}},
-		},
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Begun: true}, // before the delete
+		{Action: "regroup", Cover: shotB + "-DxO.dng", Removed: removed, Created: "new3"},
 		{Action: "recover", Cover: shotC + ".jxl", Stack: "c", OldCover: shotC + ".rw2"},
 	}
 	if !reflect.DeepEqual(got.journal.entries, wantJournal) {
@@ -213,7 +217,7 @@ func TestApplyContinuesAfterAFailure(t *testing.T) {
 	if len(lib.calls) != 4 {
 		t.Errorf("calls = %q, want the last action to be carried out", lib.calls)
 	}
-	entry := got.journal.entries[1]
+	entry := got.journal.outcomes()[1]
 	if entry.Error != "boom" || entry.Created != "" || len(entry.Removed) != 1 || entry.Removed[0].Cover != shotB+".rw2" {
 		t.Errorf("journal entry = %+v", entry)
 	}
@@ -296,5 +300,75 @@ func TestUndo(t *testing.T) {
 	service.Stacks = lib
 	if err := service.Undo(t.Context(), entries); !errors.Is(err, ErrFailedActions) || len(lib.calls) != 2 {
 		t.Errorf("err = %v, calls = %q; want the undo to continue after a failure", err, lib.calls)
+	}
+}
+
+// crashing stops the program, as a crash would, before the change with this number.
+type crashing struct {
+	*library
+	before int
+}
+
+type crash struct{}
+
+func (e *crashing) DeleteStack(ctx context.Context, id string) error {
+	e.check()
+	return e.library.DeleteStack(ctx, id)
+}
+
+func (e *crashing) CreateStack(ctx context.Context, ids []string) (string, error) {
+	e.check()
+	return e.library.CreateStack(ctx, ids)
+}
+
+func (e *crashing) check() {
+	if len(e.calls)+1 == e.before {
+		panic(crash{})
+	}
+}
+
+// The sample is changed by a create, then by a delete and a create for the regroup.
+func TestUndoAfterACrash(t *testing.T) {
+	t.Parallel()
+	const old, first, second = shotB + ".rw2", "new1", "new2"
+	regrouped := domain.Stack{ID: second, Assets: []string{old, shotB + ".jxl", shotB + "-DxO.dng"}}
+	kept := domain.Stack{ID: "b", Cover: old, Assets: []string{old, shotB + ".jxl"}}
+	restore := "create " + old + " " + shotB + ".jxl"
+	for _, tt := range []struct {
+		name   string
+		before int
+		stacks []domain.Stack // what the crash leaves
+		want   []string
+	}{
+		{"before the delete", 2, []domain.Stack{{ID: first}, kept}, []string{"delete " + first}},
+		{"after the delete", 3, []domain.Stack{{ID: first}}, []string{restore, "delete " + first}},
+		{"before the ID was written", 3, []domain.Stack{{ID: first}, regrouped}, []string{"delete " + second, restore, "delete " + first}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			lib := &crashing{library: sample(), before: tt.before}
+			journal := &memory{}
+			service := Service{Assets: lib, Stacks: lib, Journals: journal, Report: NewTextReporter(io.Discard, io.Discard)}
+			func() {
+				defer func() {
+					if _, ok := recover().(crash); !ok {
+						t.Error("the run did not crash")
+					}
+				}()
+				_ = service.Run(t.Context(), Options{Root: "/mnt/photos", Rules: domain.Rules{Gap: 2}, Apply: true})
+			}()
+			if len(journal.entries) == 0 {
+				t.Fatal("empty journal")
+			}
+			journal.entries[0].Created = first
+			after := &library{stacks: tt.stacks}
+			service.Stacks = after
+			if err := service.Undo(t.Context(), journal.entries); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(after.calls, tt.want) {
+				t.Errorf("calls = %q, want %q", after.calls, tt.want)
+			}
+		})
 	}
 }

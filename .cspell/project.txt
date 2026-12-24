@@ -4,6 +4,7 @@ bodyclose
 buildx
 camjpeg
 coverprofile
+denoise
 distroless
 DSCF
 enduml
@@ -32,6 +33,7 @@ noctx
 noext
 nolint
 nspname
+omitzero
 openspec
 pano
 pathprefix
@@ -39,6 +41,7 @@ pflag
 pgconn
 PGPASSFILE
 pgxpool
+Pixelmator
 plantuml
 postgresdb
 postgrestest

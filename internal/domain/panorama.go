@@ -3,6 +3,7 @@ package domain
 import (
 	"cmp"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -61,10 +62,16 @@ func firstSource(frames []frame, panorama *Capture) int {
 	})
 }
 
+// aNumber is what a name must have to stand for one picture. HDR.dng could be any.
+var aNumber = regexp.MustCompile(`\d{3}`)
+
 // sameName reports whether one name contains the other as whole parts, without extensions. A
 // source P1000001.RW2 can have got a longer name since, and the source of a panorama can be a
 // conversion that was deleted.
 func sameName(a, b string) bool {
+	if !aNumber.MatchString(stem(a)) || !aNumber.MatchString(stem(b)) {
+		return false
+	}
 	a, b = "-"+stem(a)+"-", "-"+stem(b)+"-"
 	return strings.Contains(a, b) || strings.Contains(b, a)
 }

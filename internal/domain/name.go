@@ -122,9 +122,21 @@ func NewNames(patterns []string) (Names, error) {
 
 var errNoIdentity = errors.New("it must mark a (?P<time>...) or a (?P<counter>...)")
 
-// shortCounter finds a name such as 20210906-120000-P12.jpg or -IMG_12.jpg. Its number is too
-// short for the first default pattern, but may still tell pictures apart.
-var shortCounter = regexp.MustCompile(`^[-_ ][A-Za-z]+_?\d+\.[^.]*$`)
+// ownNumber finds the number in names such as 20210906-120000-P12-DxO.dng, _IMG_1234.jpg or
+// -IMG-1234.jpg. The default patterns take no counter from them, but it may be all that tells two
+// pictures of one second apart. A short number after a hyphen counts versions, as in -HDR-2.jpg.
+var ownNumber = regexp.MustCompile(`^[-_ ](?:[A-Za-z][A-Za-z0-9]*?(?:_?\d+|-\d{3,})|\d{3,})(?:[^A-Za-z0-9]|$)`)
+
+// hasOwnNumber looks at the rest of a name without a counter. The format of the RAW file can come
+// first, as in -CR2_DxO.dng.
+func hasOwnNumber(rest string) bool {
+	if end := strings.IndexFunc(rest[min(1, len(rest)):], isSeparator) + 1; end > 1 && rawFormats[strings.ToLower(rest[1:end])] {
+		rest = rest[end:]
+	}
+	return ownNumber.MatchString(rest)
+}
+
+func isSeparator(r rune) bool { return strings.ContainsRune("-_ .", r) }
 
 // Parse returns the shot and the part of the name that tells its versions apart. It reports
 // false for a name that matches no pattern.
@@ -134,7 +146,7 @@ func (n Names) Parse(name string) (shot Shot, rest string, ok bool) {
 	}
 	for _, pattern := range n.patterns {
 		if shot, rest, ok = parseName(pattern, name); ok {
-			return shot, rest, shot.Counted || !shortCounter.MatchString(rest)
+			return shot, rest, shot.Counted || !hasOwnNumber(rest)
 		}
 	}
 	return Shot{}, "", false

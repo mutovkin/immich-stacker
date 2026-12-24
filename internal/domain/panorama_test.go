@@ -113,6 +113,18 @@ func TestPanoramas(t *testing.T) {
 			append(plain[:8:8], merged(plain[2], photo{sec: 16}, first(document, 1000001))),
 			[]int{4},
 		},
+		{
+			"no source name and a strange name of a frame",
+			append(change(plain[:8:8], 0, func(p *photo) { p.name = "20210906-120000-P1000001-DxO--v2.jpg" }),
+				merged(plain[5], plain[5], `"XMP-aux:IsMergedHDR": false`)),
+			[]int{2},
+		},
+		{
+			"source name without a number",
+			append(plain[:8:8], photo{name: "20210906-120000-P1000001-HDR.dng", tags: `{}`},
+				merged(plain[5], plain[5], `"XMP-xmpMM:PreservedFileName": "HDR.dng"`)),
+			[]int{2, 2},
+		},
 		{"only one frame known", append(plain[:8:8], merged(plain[5], plain[5], first(document, 7))), []int{2}},
 		{
 			"panorama of brackets", // named after the first frame of the last bracket

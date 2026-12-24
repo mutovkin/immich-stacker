@@ -33,10 +33,14 @@ type Entry struct {
 	Removed  []RemovedStack `json:"removed,omitempty"`
 	Created  string         `json:"created,omitempty"`
 	Error    string         `json:"error,omitempty"`
+	// Begun marks a line that was written before the change. The line after it holds the outcome,
+	// so it counts only if it is the last one: then the program was ended in between.
+	Begun bool `json:"begun,omitzero"`
 }
 
 // RemovedStack is a stack that was deleted to make room for a larger one.
 type RemovedStack struct {
+	ID     string   `json:"id,omitempty"` // older journals lack it
 	Cover  string   `json:"primary"`
 	Assets []string `json:"assets"`
 }
