@@ -18,9 +18,6 @@ var (
 	ErrNothingToScan = errors.New("no images found: check --mount and --path-prefix")
 )
 
-// partOfFolder stands for a part of the photo folder that could not be listed.
-const partOfFolder = "part of the photo folder"
-
 // progressPause is the time between two progress messages of a scan.
 const progressPause = 30 * time.Second
 
@@ -58,6 +55,12 @@ func (c scanCounts) done() int {
 	return c.unchanged + c.added + c.changed + c.altered + c.touched + c.failed
 }
 
+// unread is what a scan could not read.
+type unread struct {
+	files map[string]ports.File // as they were listed, by path
+	gaps  map[string]bool       // the paths of what could not be listed
+}
+
 // scan is the state of one scan.
 type scan struct {
 	Scanner
@@ -68,7 +71,7 @@ type scan struct {
 	mutex        sync.Mutex
 	counts       scanCounts
 	named        int
-	unread       map[string]ports.File // files that failed, as they were listed, by path
+	unread       unread
 	lastProgress time.Time
 }
 
@@ -76,44 +79,50 @@ type scan struct {
 // that was interrupted continues with the rest.
 func (s Scanner) Run(ctx context.Context, options ScanOptions) error {
 	unread, err := s.scan(ctx, options)
-	if err == nil && len(unread) > 0 {
+	if err == nil && len(unread.files)+len(unread.gaps) > 0 {
 		return ErrFailedFiles
 	}
 	return err
 }
 
-// scan returns the files that could not be read. The tags in the database are not theirs any more.
-func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread map[string]ports.File, err error) {
+// scan returns what could not be read. The tags of those files in the database are not theirs any more.
+func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread, error) {
 	if s.pause == 0 {
 		s.pause = progressPause
 	}
 	now := time.Now()
-	r := &scan{Scanner: s, options: options, start: now, lastProgress: now, unread: map[string]ports.File{}}
+	r := &scan{
+		Scanner: s, options: options, start: now, lastProgress: now,
+		unread: unread{files: map[string]ports.File{}, gaps: map[string]bool{}},
+	}
 	s.Report.scanStarted(options)
 	stored, err := s.Store.Files(ctx, options.Prefix)
 	if err != nil {
-		return nil, err
+		return unread{}, err
 	}
-	files, incomplete := s.Folder.List(ctx, options.Prefix)
-	if err := ctx.Err(); err != nil {
-		return nil, err
+	files, gaps, err := s.Folder.List(ctx, options.Prefix)
+	if err != nil {
+		return unread{}, err
 	}
 	if len(files) == 0 {
-		return nil, errors.Join(emptyScope(stored), incomplete)
+		return unread{}, emptyScope(stored, gaps)
 	}
 	r.counts.found = len(files)
 	r.known = make(map[string]ports.File, len(stored))
 	for _, file := range stored {
 		r.known[file.Path] = file
 	}
-	if incomplete != nil {
-		// Files in an unreadable folder are not gone.
-		r.fail(ports.File{Path: partOfFolder}, incomplete)
-	} else if err := r.markMissing(ctx, files); err != nil {
-		return nil, err
+	for _, gap := range gaps {
+		r.unread.gaps[gap.Path] = true
+		r.fail(gap.Path, gap.Err)
+	}
+	if len(gaps) == 0 { // files in an unreadable folder are not gone
+		if err := r.markMissing(ctx, files); err != nil {
+			return unread{}, err
+		}
 	}
 	if err := r.readAll(ctx, r.todo(files)); err != nil {
-		return nil, err
+		return unread{}, err
 	}
 	s.Report.scanned(r.counts, time.Since(r.start))
 	return r.unread, nil
@@ -121,17 +130,21 @@ func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread map[stri
 
 // emptyScope explains why nothing was found. A network drive that is not mounted looks like
 // an empty folder, and must not mark all files as missing.
-func emptyScope(stored []ports.File) error {
+func emptyScope(stored []ports.File, gaps []ports.Gap) error {
 	present := 0
 	for _, file := range stored {
 		if !file.Missing {
 			present++
 		}
 	}
-	if present == 0 {
-		return ErrNothingToScan
+	problems := []error{ErrNothingToScan}
+	if present > 0 {
+		problems[0] = fmt.Errorf("no images found, but the last scan had %d: is the photo folder mounted?", present)
 	}
-	return fmt.Errorf("no images found, but the last scan had %d: is the photo folder mounted?", present)
+	for _, gap := range gaps {
+		problems = append(problems, fmt.Errorf("%s: %w", gap.Path, gap.Err))
+	}
+	return errors.Join(problems...)
 }
 
 func (r *scan) markMissing(ctx context.Context, files []ports.File) error {
@@ -237,7 +250,10 @@ func (r *scan) read(ctx context.Context, reader ports.TagReader, listed ports.Fi
 	switch {
 	case ctx.Err() != nil:
 	case err != nil:
-		r.fail(listed, err)
+		r.fail(listed.Path, err)
+		r.mutex.Lock()
+		defer r.mutex.Unlock()
+		r.unread.files[listed.Path] = listed
 	case !isKnown:
 		r.count(&r.counts.added)
 	case sameState(known, file):
@@ -289,12 +305,9 @@ func (r *scan) count(counter *int) {
 	}
 }
 
-func (r *scan) fail(file ports.File, err error) {
+func (r *scan) fail(path string, err error) {
 	r.count(&r.counts.failed)
-	r.name(func() { r.Report.unreadable(file.Path, err) })
-	r.mutex.Lock()
-	defer r.mutex.Unlock()
-	r.unread[file.Path] = file
+	r.name(func() { r.Report.unreadable(path, err) })
 }
 
 // altered always names the file. It may be damaged, and no later scan reports it again.

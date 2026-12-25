@@ -326,11 +326,14 @@ func TestServiceReadsOnlyNewFiles(t *testing.T) {
 			{"it is still damaged", func() {}, 0, 0},
 			{"it was repaired", func() { folder.files["2021/A/y.jpg"] = fakeFile{content: "good"} }, 1, 1},
 			{"file removed", func() { delete(folder.files, "2021/A/y.jpg") }, 1, 0},
-			{"a folder cannot be read", func() { folder.listErr = errBoom }, 1, 0},
+			{"a folder cannot be read", func() { folder.locked = []string{"2022"} }, 1, 0},
 			{"it still cannot", func() {}, 0, 0},
-			{"another folder cannot be read", func() { hidden = folder.files["2021/A/x.xmp"]; delete(folder.files, "2021/A/x.xmp") }, 0, 0},
-			{"that one can again", func() { folder.files["2021/A/x.xmp"] = hidden }, 0, 0},
-			{"it can again", func() { folder.listErr = nil }, 1, 0},
+			{"another folder cannot be read", func() { folder.locked = []string{"2022", "2023"} }, 1, 0},
+			{"another one instead", func() { folder.locked = []string{"2022", "2024"} }, 1, 0},
+			{"a file is gone, perhaps", func() { hidden = folder.files["2021/A/x.xmp"]; delete(folder.files, "2021/A/x.xmp") }, 0, 0},
+			{"it is back", func() { folder.files["2021/A/x.xmp"] = hidden }, 0, 0},
+			{"one can again", func() { folder.locked = []string{"2024"} }, 1, 0},
+			{"all can again", func() { folder.locked = nil }, 1, 0},
 			{"nothing again", func() {}, 0, 0},
 		}
 		d.serve()

@@ -30,6 +30,19 @@ are optional, as they are there. The service needs Immich 4.
 `/state` holds the journals and has to be on a local drive, because some network drives have no
 locks. The program runs as user 1000, who must be able to write there and to read the other files.
 
+Check that this user can read every photo. Some programs create files that only their owner may
+read, and then membership in the group of the archive is not enough. As that user, GNU `find` lists
+what is closed:
+
+```sh
+find /path/to/photos \( -type d ! -executable -o ! -readable \) -print
+```
+
+If it lists anything, let the container run as the owner of the photos, with `user:` in the compose
+file. That user must be able to write to `/state` as well. Keep the photos mounted with `:ro`,
+because the file modes do not stop the owner from writing. The service itself opens photos only for
+reading.
+
 ## Start
 
 1. If you used the tool by hand before, copy those journals into the volume. They tell the service
@@ -100,6 +113,10 @@ The log has one JSON event per line, or text with `--log-format text`:
 | `plan ready`, then `changes applied` or `dry run finished` | the run made changes, or would with `--apply`                        |
 | `run failed`                                               | with the reason and the time until the next one                      |
 | `another run is in progress`                               | somebody uses `run --apply` or `undo`; the service tries again later |
+
+A file or folder that cannot be read is named in `file not readable`, and `unreadable_files` counts
+them. The service goes on with the rest, and tries a file again when it changes and at every
+complete run.
 
 A long run also logs its progress once a minute. Problems with single files and changes are named up
 to `output.show`, 8 by default. The last line of the run has the numbers of all, also of the stacks

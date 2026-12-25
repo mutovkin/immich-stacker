@@ -45,19 +45,19 @@ func (f *Folder) Path(name string) string {
 	return filepath.Join(f.root.Name(), filepath.FromSlash(name))
 }
 
-// List returns the images and sidecars whose path starts with the prefix. It leaves out hidden
-// files, symbolic links and the preview folders of network drives.
-func (f *Folder) List(ctx context.Context, prefix string) ([]ports.File, error) {
+// List returns the images and sidecars whose path starts with the prefix, and what could not be listed.
+// It leaves out hidden files, symbolic links and the preview folders of network drives.
+func (f *Folder) List(ctx context.Context, prefix string) ([]ports.File, []ports.Gap, error) {
 	var files []ports.File
-	var problems []error
+	var gaps []ports.Gap
 	// The walk starts at the top even for a deep prefix, so that a hidden folder or a symbolic link
 	// on the way is left out as well.
 	err := fs.WalkDir(f.root.FS(), ".", func(name string, entry fs.DirEntry, err error) error {
 		if ctx.Err() != nil {
-			return ctx.Err()
+			return context.Cause(ctx)
 		}
 		if err != nil {
-			problems = append(problems, err)
+			gaps = append(gaps, ports.Gap{Path: name, Err: err})
 			return nil
 		}
 		if entry.IsDir() {
@@ -76,17 +76,17 @@ func (f *Folder) List(ctx context.Context, prefix string) ([]ports.File, error) 
 			return nil // removed since the folder was read
 		}
 		if err != nil {
-			problems = append(problems, err)
+			gaps = append(gaps, ports.Gap{Path: name, Err: err})
 			return nil
 		}
 		files = append(files, ports.File{Path: name, Size: info.Size(), Modified: info.ModTime()})
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	slices.SortFunc(files, func(a, b ports.File) int { return cmp.Compare(a.Path, b.Path) })
-	return files, errors.Join(problems...)
+	return files, gaps, nil
 }
 
 func ignored(name string) bool { return strings.HasPrefix(name, ".") || name == "@eaDir" }

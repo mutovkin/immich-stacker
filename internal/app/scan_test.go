@@ -21,7 +21,7 @@ import (
 type fakeFolder struct {
 	mutex    sync.Mutex
 	files    map[string]fakeFile
-	listErr  error
+	locked   []string // folders that cannot be listed
 	hashed   []string
 	read     []string
 	whenRead func(path string)
@@ -42,14 +42,18 @@ func (f *fakeFolder) state(path string) (ports.File, error) {
 	return ports.File{Path: path, Size: int64(len(file.content)), Modified: file.modified}, nil
 }
 
-func (f *fakeFolder) List(_ context.Context, prefix string) (list []ports.File, err error) {
+func (f *fakeFolder) List(ctx context.Context, prefix string) (list []ports.File, gaps []ports.Gap, err error) {
 	for _, path := range slices.Sorted(maps.Keys(f.files)) {
-		if strings.HasPrefix(path, prefix) {
+		isLocked := slices.ContainsFunc(f.locked, func(folder string) bool { return strings.HasPrefix(path, folder+"/") })
+		if strings.HasPrefix(path, prefix) && !isLocked {
 			file, _ := f.state(path)
 			list = append(list, file)
 		}
 	}
-	return list, f.listErr
+	for _, folder := range f.locked {
+		gaps = append(gaps, ports.Gap{Path: folder, Err: errors.New("permission denied")})
+	}
+	return list, gaps, context.Cause(ctx)
 }
 
 func (f *fakeFolder) Stat(path string) (ports.File, error) {
@@ -423,13 +427,19 @@ func TestFolderThatCannotBeReadInFull(t *testing.T) {
 	t.Parallel()
 	c := newScanCheck(t, three())
 	c.noError(c.scan(scanCounts{found: 3, added: 3}))
-	delete(c.folder.files, "b/2.rw2")
-	c.folder.listErr = errors.New("b: permission denied")
-	if err := c.scan(scanCounts{found: 2, unchanged: 2, failed: 1}); !errors.Is(err, ErrFailedFiles) {
+	c.folder.locked = []string{"b", "c/d"}
+	if err := c.scan(scanCounts{found: 2, unchanged: 2, failed: 2}); !errors.Is(err, ErrFailedFiles) {
 		t.Errorf("error = %v", err)
 	}
-	if c.store.files["b/2.rw2"].Missing || !strings.Contains(c.errText.String(), "permission denied") {
-		t.Errorf("missing = %v, errors = %q", c.store.files["b/2.rw2"].Missing, c.errText.String())
+	if c.store.files["b/2.rw2"].Missing {
+		t.Error("a file in the locked folder was marked as missing")
+	}
+	if got, want := c.errText.String(), "  FAILED b: permission denied\n  FAILED c/d: permission denied\n"; got != want {
+		t.Errorf("errors = %q, want %q", got, want)
+	}
+	c.folder.locked = []string{"a", "b"}
+	if err := c.scan(scanCounts{}); err == nil || !strings.Contains(err.Error(), "b: permission denied") {
+		t.Errorf("error = %v, want the reason why nothing was found", err)
 	}
 }
 

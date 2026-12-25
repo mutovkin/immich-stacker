@@ -70,7 +70,8 @@ read.
 
 #### Scenario: One folder is locked
 - **WHEN** one folder cannot be opened
-- **THEN** the scan reads the others, marks no file as missing and exits with code 1
+- **THEN** the scan reads the others, names the folder, marks no file as missing and exits with
+  code 1
 
 ### Requirement: Changes are recorded
 The system SHALL keep the earlier tags when the content of a file changes, and SHALL mark files
