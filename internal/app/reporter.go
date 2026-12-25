@@ -43,6 +43,10 @@ type plan struct {
 	show     int  // number of stacks to name
 	tagged   bool // whether sequences need the tags of the files
 	sweeps   bool // whether panoramas are found by their pictures
+	// These are for runs that nobody watches.
+	dissolved int // stacks left out because somebody took them apart
+	delayed   int // stacks left out because of photos whose metadata was not read yet
+	unread    int // these photos
 }
 
 // panoramas returns the number of stacks found by their pictures.
@@ -72,6 +76,22 @@ func (p plan) replacedStacks() int {
 		count += len(unit.Stacks)
 	}
 	return count
+}
+
+// changes returns the number of changes to stacks.
+func (p plan) changes() int {
+	count := len(p.restacks)
+	for _, action := range p.actions {
+		if action.Verb.Changes() {
+			count++
+		}
+	}
+	return count
+}
+
+// albumChanges returns the albums that need a change.
+func (p plan) albumChanges() []albumPlan {
+	return slices.DeleteFunc(slices.Clone(p.albums), albumPlan.isDone)
 }
 
 // blocked returns the units that no choice can replace. They matter only if a restack was asked for.
@@ -216,7 +236,8 @@ func (r logReporter) started(options Options) {
 		"apply", options.Apply, "path_prefix", options.PathPrefix, "library_id", options.LibraryID)
 }
 
-func (r logReporter) planned(p plan) {
+// planFields returns the numbers of a plan for the log.
+func planFields(p plan) []any {
 	stacked, singles, verbs := p.counts()
 	fields := []any{
 		"assets", p.assets, "stacks", len(p.all()), "stacked_assets", stacked, "singles", singles,
@@ -235,7 +256,11 @@ func (r logReporter) planned(p plan) {
 	if own, all := p.replaceable(RestackOwn), p.replaceable(RestackAll); all > 0 {
 		fields = append(fields, "replaceable_own", own, "replaceable_all", all)
 	}
-	r.log.Info("plan ready", fields...)
+	return fields
+}
+
+func (r logReporter) planned(p plan) {
+	r.log.Info("plan ready", planFields(p)...)
 	for _, album := range p.albums {
 		r.log.Info("album planned", "album", album.name, "new", album.isNew(), "to_add", len(album.add),
 			"to_take_out", len(album.take), "not_added_again", album.kept)

@@ -30,6 +30,8 @@ var (
 	_ ports.AssetSource = (*Client)(nil)
 	_ ports.StackStore  = (*Client)(nil)
 	_ ports.AlbumStore  = (*Client)(nil)
+
+	_ ports.AssetWatcher = (*Client)(nil)
 )
 
 // Client sends requests to one Immich server.
@@ -142,6 +144,8 @@ type assetReply struct {
 	Path      string `json:"originalPath"`
 	Modified  string `json:"fileModifiedAt"`
 	LocalDate string `json:"localDateTime"`
+	Added     string `json:"createdAt"`
+	Updated   string `json:"updatedAt"`
 	Trashed   bool   `json:"isTrashed"`
 	Offline   bool   `json:"isOffline"`
 	Stack     struct {
@@ -171,6 +175,8 @@ func (a assetReply) source() domain.Source {
 		Make:             a.EXIF.Make,
 		Model:            a.EXIF.Model,
 		StackID:          a.Stack.ID,
+		AddedAt:          a.Added,
+		UpdatedAt:        a.Updated,
 	}
 }
 

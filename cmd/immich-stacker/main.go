@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -72,7 +73,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	root.SetArgs(args)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	root.AddCommand(p.runCommand(), p.undoCommand(), p.scanCommand(), p.outdatedCommand(), childCommand())
+	root.AddCommand(p.runCommand(), p.serveCommand(), p.healthCommand(), p.undoCommand(), p.scanCommand(), p.outdatedCommand(), childCommand())
 	// A command keeps its own errors in p.code, so this one comes from the options, the
 	// arguments or the settings.
 	if err := root.ExecuteContext(context.Background()); err != nil {
@@ -109,10 +110,11 @@ func (p *program) runCommand() *cobra.Command {
 			return fmt.Errorf("--restack is own or all, not %q", restack)
 		}
 		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
-			names, err := namesOf(s)
+			options, err := runOptions(s)
 			if err != nil {
 				return err
 			}
+			options.Apply, options.FixCovers, options.Restack = apply, fixCovers, app.Restack(restack)
 			// The scan changes the working folder.
 			if s.JournalDir, err = filepath.Abs(s.JournalDir); err != nil {
 				return err
@@ -121,34 +123,9 @@ func (p *program) runCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			options := app.Options{
-				Root:       s.Library.Root,
-				PathPrefix: s.Library.PathPrefix,
-				LibraryID:  s.Library.ID,
-				Rules:      domain.Rules{Gap: s.Grouping.Gap.Seconds()},
-				Covers:     coverRules(s.Cover),
-				Names:      names,
-				Show:       s.Output.Show,
-				Apply:      apply,
-				FixCovers:  fixCovers,
-				Restack:    app.Restack(restack),
-				Albums:     albumNames(s.Albums),
-			}
-			switch g := s.Grouping; {
-			case s.Albums.HDR+s.Albums.Panoramas != "" && s.Database.URL == "": // names alone would miss many
-				return fmt.Errorf("%w: albums.hdr and albums.panoramas: %w", errUsage, s.NeedDatabase())
-			case g.FindPanoramas && s.Database.URL == "":
-				return fmt.Errorf("%w: grouping.find-panoramas: %w", errUsage, s.NeedDatabase())
-			case g.FindPanoramas && !g.CameraTags:
-				return fmt.Errorf("%w: grouping.find-panoramas needs grouping.camera-tags", errUsage)
-			case s.Database.URL == "":
+			if s.Database.URL == "" {
 				return service.Run(ctx, options)
 			}
-			options.Rules.CameraTags = s.Grouping.CameraTags
-			options.Rules.QuickShotPause = s.Grouping.QuickShotPause
-			options.Rules.Panoramas = s.Grouping.Panoramas
-			options.Rules.PanoramaGap = s.Grouping.PanoramaGap
-			options.Rules.Sweeps = sweeps(s.Grouping)
 			return withScanner(ctx, s, report, func(scanner app.Scanner, scan app.ScanOptions) error {
 				service.Scanner, options.Scan = &scanner, scan
 				return service.Run(ctx, options)
@@ -156,6 +133,135 @@ func (p *program) runCommand() *cobra.Command {
 		})
 	}
 	return cmd
+}
+
+// serveCommand repeats a run. Like for that one, --apply is not a setting.
+func (p *program) serveCommand() *cobra.Command {
+	var apply bool
+	cmd := &cobra.Command{
+		Use:   "serve",
+		Short: "Repeat the run whenever something is new, until the program is stopped",
+		Args:  cobra.NoArgs,
+	}
+	config.AddCommonFlags(cmd.Flags())
+	config.AddImmichFlags(cmd.Flags())
+	config.AddScopeFlags(cmd.Flags())
+	config.AddDatabaseFlags(cmd.Flags())
+	config.AddFolderFlags(cmd.Flags())
+	config.AddRunFlags(cmd.Flags())
+	config.AddServiceFlags(cmd.Flags())
+	cmd.Flags().BoolVar(&apply, "apply", false, "make the changes (default: only report them)")
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		return p.start(cmd, func(ctx context.Context, s config.Settings, report app.Reporter) error {
+			options, err := runOptions(s)
+			if err != nil {
+				return err
+			}
+			options.Apply = apply
+			if err := absolute(&s.JournalDir, &s.Library.Mount, &s.Database.PasswordFile); err != nil {
+				return err
+			}
+			service, err := connect(s, report)
+			if err != nil {
+				return err
+			}
+			keeper := app.Keeper{
+				Service: service,
+				Options: options,
+				Times:   app.Times{Interval: s.Service.Interval, Complete: s.Service.CompleteInterval, Timeout: s.Service.Timeout},
+				Status:  journal.Dir(s.JournalDir),
+				Report:  app.NewServiceReporter(p.logger(s.Output.LogFormat), s.Output.Show),
+			}
+			if s.Database.URL != "" {
+				keeper.Connect = func(ctx context.Context, work func(app.Scanner, app.ScanOptions) error) error {
+					return withScanner(ctx, s, report, work)
+				}
+			}
+			return keeper.Serve(ctx)
+		})
+	}
+	return cmd
+}
+
+// absolute completes the names of files, because a scan changes the working folder.
+func absolute(names ...*string) error {
+	for _, name := range names {
+		if *name == "" {
+			continue
+		}
+		full, err := filepath.Abs(*name)
+		if err != nil {
+			return err
+		}
+		*name = full
+	}
+	return nil
+}
+
+// healthCommand tells a container host whether the service works. The image has no shell to find out.
+func (p *program) healthCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "healthcheck",
+		Short: "Check that the service with this journal folder works",
+		Args:  cobra.NoArgs,
+	}
+	config.AddCommonFlags(cmd.Flags())
+	config.AddJournalFlag(cmd.Flags())
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		settings, err := config.Load(cmd.Flags())
+		if err != nil {
+			return err
+		}
+		status, err := journal.Dir(settings.JournalDir).Status()
+		if err == nil {
+			err = app.Health(status, time.Now())
+		}
+		if err != nil {
+			p.explain(err)
+			p.code = exitError
+			return nil
+		}
+		_, _ = fmt.Fprintln(p.stdout, "the service works")
+		return nil
+	}
+	return cmd
+}
+
+// runOptions turns the settings into the choices for a run without changes. Every error is wrong usage.
+func runOptions(s config.Settings) (app.Options, error) {
+	names, err := namesOf(s)
+	if err != nil {
+		return app.Options{}, err
+	}
+	options := app.Options{
+		Root:       s.Library.Root,
+		PathPrefix: s.Library.PathPrefix,
+		LibraryID:  s.Library.ID,
+		Rules:      domain.Rules{Gap: s.Grouping.Gap.Seconds()},
+		Covers:     coverRules(s.Cover),
+		Names:      names,
+		Show:       s.Output.Show,
+		Albums:     albumNames(s.Albums),
+	}
+	switch g := s.Grouping; {
+	case s.Albums.HDR+s.Albums.Panoramas != "" && s.Database.URL == "": // names alone would miss many
+		return options, fmt.Errorf("%w: albums.hdr and albums.panoramas: %w", errUsage, s.NeedDatabase())
+	case g.FindPanoramas && s.Database.URL == "":
+		return options, fmt.Errorf("%w: grouping.find-panoramas: %w", errUsage, s.NeedDatabase())
+	case g.FindPanoramas && !g.CameraTags:
+		return options, fmt.Errorf("%w: grouping.find-panoramas needs grouping.camera-tags", errUsage)
+	case s.Database.URL == "":
+		return options, nil
+	}
+	if _, err := s.Library.Scope(); err != nil {
+		return options, fmt.Errorf("%w: %w", errUsage, err)
+	}
+	options.Rules.CameraTags = s.Grouping.CameraTags
+	options.Rules.QuickShotPause = s.Grouping.QuickShotPause
+	options.Rules.Panoramas = s.Grouping.Panoramas
+	options.Rules.PanoramaGap = s.Grouping.PanoramaGap
+	options.Rules.Sweeps = sweeps(s.Grouping)
+	return options, nil
 }
 
 func (p *program) undoCommand() *cobra.Command {
@@ -339,7 +445,7 @@ func (p *program) start(
 		return err
 	}
 	report := app.NewTextReporter(p.stdout, p.stderr)
-	log := slog.New(slog.NewJSONHandler(p.stdout, nil)).With("version", version)
+	log := p.logger(config.FormatJSON)
 	if settings.Output.LogFormat == config.FormatJSON {
 		report = app.NewLogReporter(log)
 	}
@@ -361,6 +467,15 @@ func (p *program) start(
 	}
 	p.code = exitError
 	return nil
+}
+
+// logger returns a log on the standard output with one event per line.
+func (p *program) logger(format string) *slog.Logger {
+	var handler slog.Handler = slog.NewTextHandler(p.stdout, nil)
+	if format == config.FormatJSON {
+		handler = slog.NewJSONHandler(p.stdout, nil)
+	}
+	return slog.New(handler).With("version", version)
 }
 
 // explain prints an error for a person.
@@ -385,6 +500,7 @@ func connect(s config.Settings, report app.Reporter) (app.Service, error) {
 		Assets:   client,
 		Stacks:   client,
 		Albums:   client,
+		Watcher:  client,
 		Journals: journal.Dir(s.JournalDir),
 		Report:   report,
 	}, nil

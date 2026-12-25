@@ -19,6 +19,21 @@ their numeric values. Statements without a number were seen in a few files only.
 - Order of exposures differs between cameras and within one camera. Never rely on it.
 - Capture times can be hours off in one of two neighbouring frames. Counters are more reliable.
 
+## Photos that Immich has not read yet
+
+From the source code of Immich 4.0.1, and requests to a server. After an import, Immich needs hours
+to read the metadata of all photos.
+
+- A photo from a library folder has no `exifInfo` until then. An uploaded one has the size of the
+  file there, but no `dateTimeOriginal`. After the reading there always is one: Immich falls back to
+  the date of the file.
+- `POST /search/metadata` with `withExif` leaves out photos without any `exifInfo`. So a photo that
+  was not read is missing in the list, and a bracket can seem to have two frames.
+- The same request with a `filter`, new in Immich 4, does return them. With `make` equal to `null`,
+  it answered in 0.15 seconds for 71,117 photos. 863 of them had no camera, and all had been read.
+- `updatedAt` changes when the metadata is read, when the thumbnail is made and when a stack is made
+  or dissolved.
+
 ## Panasonic
 
 DC-G9, DC-G9M2 and DC-FZ80.

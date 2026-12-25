@@ -23,4 +23,7 @@ ENV HOME=/state \
 USER 1000:1000
 VOLUME /state
 
+# Only a container with the command "serve" becomes healthy. The others end by themselves.
+HEALTHCHECK --interval=1m --timeout=10s --start-period=1m CMD ["/usr/local/bin/immich-stacker", "healthcheck"]
+
 ENTRYPOINT ["/usr/local/bin/immich-stacker"]

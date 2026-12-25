@@ -66,14 +66,19 @@ as a setting. `serve` SHALL have no `--restack` and no `--fix-covers`.
 
 ### Requirement: Dissolved stacks stay dissolved
 
-The service SHALL NOT make a stack if a journal records one with exactly the same files and none of
-these files is in a stack now. It SHALL report how many it left out. The command `run` SHALL still
-make them.
+The service SHALL NOT make a stack if a journal records one with exactly the same files that is not
+there now, because somebody dissolved it or took files out. It SHALL report how many it left out.
+The command `run` SHALL still make them.
 
 #### Scenario: Dissolved in Immich
 
 - **WHEN** the owner dissolves a stack that the service made
 - **THEN** the next run does not make it again
+
+#### Scenario: One file taken out
+
+- **WHEN** the owner takes one of three files out of a stack that the service made
+- **THEN** the next run leaves the stack with the other two alone
 
 #### Scenario: Undone
 
@@ -87,13 +92,19 @@ make them.
 
 ### Requirement: Photos without metadata wait
 
-The service SHALL leave out every shot with a file whose metadata Immich has not read yet, and SHALL
-report how many files these are.
+While Immich has not read the metadata of a photo, the service SHALL make no stack in the album of
+that photo, and SHALL report how many photos and stacks these are. It SHALL stop waiting for a photo
+that Immich has had for more than a day.
 
 #### Scenario: Import in progress
 
 - **WHEN** Immich has read the metadata of two of the three frames of a bracket
 - **THEN** the service makes no stack of the bracket until Immich has read the third
+
+#### Scenario: Photo that is never read
+
+- **WHEN** Immich cannot read a photo, and has had it for two days
+- **THEN** the service stacks the other photos of its album
 
 ### Requirement: Failures do not end the service
 
@@ -116,6 +127,12 @@ six hours by default, and treat it as failed. Wrong settings SHALL end the progr
 - **WHEN** the settings have a mistake
 - **THEN** `serve` explains it and exits with code 2 before the first run
 
+#### Scenario: Damaged photo
+
+- **WHEN** a run came to its end, but one photo could not be read
+- **THEN** the run reports the photo and does not count as failed, and the next one ends early if
+  nothing else is new
+
 ### Requirement: The service stops in order
 
 On an interrupt or termination signal the service SHALL finish the change in progress, complete the
@@ -129,8 +146,8 @@ journal and exit with code 0.
 ### Requirement: Health can be checked
 
 The command `healthcheck` SHALL exit with code 0 if the service works, and otherwise print the
-reason and exit with code 1. The service SHALL count as broken after three failed runs in a row, or
-without a sign of life for two minutes.
+reason and exit with code 1. The service SHALL count as broken after three failed runs in a row,
+without a sign of life for two minutes, or if a run goes on although it was stopped.
 
 #### Scenario: Long first scan
 
@@ -155,7 +172,8 @@ without a sign of life for two minutes.
 ### Requirement: The log of the service is short
 
 A run without changes and problems SHALL log one line with its numbers. With the default settings,
-any other run SHALL log at most 20 lines and one line of progress a minute.
+any other run SHALL log at most 20 lines. A run that takes longer than a minute SHALL also log one
+line of progress a minute.
 
 #### Scenario: Nothing new
 

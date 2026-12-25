@@ -1,7 +1,7 @@
 # Working on immich-stacker
 
 Groups the files of one photo shot into Immich stacks. `README.md` covers usage,
-`docs/grouping.md` and `docs/albums.md` the rules, `docs/tag-findings.md` what cameras and programs
+`docs/grouping.md` and `docs/albums.md` the rules, `docs/service.md` the service, `docs/tag-findings.md` what cameras and programs
 write into photos, `docs/adr/` the decisions, `openspec/` the specifications. Add new findings about
 tags to `docs/tag-findings.md`.
 

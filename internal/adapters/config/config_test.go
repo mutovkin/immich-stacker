@@ -31,6 +31,7 @@ func load(t *testing.T, file string, env map[string]string, args ...string) (Set
 	AddImmichFlags(flags)
 	AddScopeFlags(flags)
 	AddScanFlags(flags)
+	AddServiceFlags(flags)
 	addText(flags, "gap", "")
 	if err := flags.Parse(args); err != nil {
 		t.Fatal(err)
@@ -51,6 +52,7 @@ func TestDefaults(t *testing.T) {
 		Scan:       Scan{Workers: 2},
 		Grouping:   Grouping{Gap: 2 * time.Second, CameraTags: true, QuickShotPause: 500 * time.Millisecond, PanoramaGap: 3 * time.Minute, NamePatterns: []string{}, PanoramaPositions: 4, PanoramaMovement: 0.5, PanoramaDrift: 0.06, PanoramaStep: 3, PanoramaPause: 30 * time.Second},
 		Cover:      Cover{Rating: true, SkipRejected: true, Prefer: "newest", Formats: []string{"jxl", "jpg", "heic", "tif", "png"}},
+		Service:    Service{Interval: time.Hour, CompleteInterval: 24 * time.Hour, Timeout: 6 * time.Hour},
 		Output:     Output{LogFormat: "text", Show: 8},
 		JournalDir: filepath.Join(os.Getenv("HOME"), ".local/state/immich-stack"),
 	}
@@ -111,6 +113,9 @@ func TestEverySettingFromTheEnvironment(t *testing.T) {
 		"IMMICH_STACKER_ALBUMS_EDITED":               "Edited",
 		"IMMICH_STACKER_ALBUMS_HDR":                  "Merged HDR",
 		"IMMICH_STACKER_ALBUMS_PANORAMAS":            "Panoramas",
+		"IMMICH_STACKER_SERVICE_INTERVAL":            "10m",
+		"IMMICH_STACKER_SERVICE_COMPLETE_INTERVAL":   "12h",
+		"IMMICH_STACKER_SERVICE_TIMEOUT":             "90",
 		"IMMICH_STACKER_OUTPUT_LOG_FORMAT":           "json",
 		"IMMICH_STACKER_OUTPUT_SHOW":                 "3",
 		"IMMICH_STACKER_JOURNAL_DIR":                 "/journals",
@@ -126,6 +131,7 @@ func TestEverySettingFromTheEnvironment(t *testing.T) {
 		Grouping:   Grouping{Gap: 500 * time.Millisecond, QuickShotPause: 200 * time.Millisecond, Panoramas: true, PanoramaGap: time.Minute, NamePatterns: []string{`(?P<counter>\d{3,5}), x`}, FindPanoramas: true, PanoramaPositions: 3, PanoramaMovement: 1, PanoramaDrift: 0.1, PanoramaStep: 2.5, PanoramaPause: time.Minute},
 		Cover:      Cover{Prefer: "format", Formats: []string{"tif", "jpg"}},
 		Albums:     Albums{Edited: "Edited", HDR: "Merged HDR", Panoramas: "Panoramas"},
+		Service:    Service{Interval: 10 * time.Minute, CompleteInterval: 12 * time.Hour, Timeout: 90 * time.Second},
 		Output:     Output{LogFormat: "json", Show: 3},
 		JournalDir: "/journals",
 	}
@@ -196,6 +202,11 @@ func TestMistakes(t *testing.T) {
 		{"apply in the file", required + "apply: true\n", nil, "apply"},
 		{"fix-covers in the file", required + "fix-covers: true\n", nil, "fix-covers"},
 		{"value instead of a section", required + "grouping: 2s\n", nil, "grouping"},
+		{"interval too short", required + "service: {interval: 59s}\n", nil, "service.interval must be at least 1m"},
+		{"interval without a unit", required, []string{"--interval", "30"}, "service.interval must be at least 1m"},
+		{"complete interval too short", required + "service: {complete-interval: 0}\n", nil, "service.complete-interval must be at least 1m"},
+		{"timeout too short", required + "service: {timeout: -1h}\n", nil, "service.timeout must be at least 1m"},
+		{"apply for the service", required + "service: {apply: true}\n", nil, "service.apply"},
 		{"no duration", required + "grouping: {gap: long}\n", nil, "grouping.gap"},
 		{"not a number", required + "grouping: {gap: .nan}\n", nil, "grouping.gap"},
 		{"pattern without a list", required + "grouping: {name-patterns: x}\n", nil, "name-patterns must be a list"},

@@ -44,6 +44,9 @@ type Options struct {
 	FixCovers  bool
 	Restack    Restack                 // stacks that may be replaced if they no longer match
 	Albums     map[domain.Topic]string // names of the albums to fill
+	// Unattended says that nobody reads the plan. The run then leaves out stacks that somebody took apart
+	// and photos whose metadata the library has not read yet. It needs a Watcher.
+	Unattended bool
 }
 
 // Service runs the tool against a photo library.
@@ -53,7 +56,9 @@ type Service struct {
 	Albums   ports.AlbumStore // only for runs and undos with albums
 	Journals ports.JournalStore
 	Report   Reporter
-	Scanner  *Scanner // reads the tags of the files, nil without a database
+	Scanner  *Scanner           // reads the tags of the files, nil without a database
+	Watcher  ports.AssetWatcher // only for runs that nobody watches
+	sight    *sight             // what a run of a service sees, for the next one
 }
 
 // tagsByPath are the tags of the files by their path inside the photo folder.
@@ -127,11 +132,14 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	if err != nil {
 		return err
 	}
+	if s.sight != nil {
+		s.sight.unread = unread
+	}
 	tags, err := s.Scanner.Store.Tags(ctx, options.Scan.Prefix, domain.CaptureTags())
 	if err != nil {
 		return err
 	}
-	tagsByPath(tags).indexSidecars(unread)
+	tagsByPath(tags).indexSidecars(slices.Collect(maps.Keys(unread)))
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}
@@ -142,7 +150,7 @@ func (s Service) Run(ctx context.Context, options Options) error {
 }
 
 func (s Service) run(ctx context.Context, options Options, tags tagsByPath, start time.Time) error {
-	assets, err := s.load(ctx, options, tags)
+	assets, waiting, err := s.loadAll(ctx, options, tags)
 	if err != nil {
 		return err
 	}
@@ -164,6 +172,10 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	actions := domain.Plan(grouping.Groups, stacks, options.Covers, options.FixCovers)
 	restacks := restacks(options, journals, assets, stacks, grouping, actions)
 	units, left, actions := options.Restack.allowed(restacks, actions)
+	dissolved, delayed := 0, 0
+	if options.Unattended {
+		actions, dissolved, delayed = hold(actions, journals, waiting)
+	}
 	albums, err := s.planAlbums(ctx, options.Albums, journals, domain.NewGallery(assets, stacks, actions, units))
 	if err != nil {
 		return err
@@ -171,6 +183,7 @@ func (s Service) run(ctx context.Context, options Options, tags tagsByPath, star
 	s.Report.planned(plan{
 		assets: len(assets), grouping: grouping, actions: actions, restacks: units, left: left, albums: albums, allowed: options.Restack,
 		show: options.Show, tagged: options.Rules.CameraTags, sweeps: options.Rules.FindsSweeps(),
+		dissolved: dissolved, delayed: delayed, unread: len(waiting.photos),
 	})
 
 	if !options.Apply {
@@ -221,6 +234,7 @@ func (s Service) load(ctx context.Context, options Options, tags tagsByPath) ([]
 		if err != nil {
 			return nil, fmt.Errorf("Immich API: %w", err) //nolint:staticcheck // Immich is a name
 		}
+		s.sight.add(src)
 		if seen[src.ID] || !strings.HasPrefix(src.Path, options.PathPrefix) {
 			continue
 		}
