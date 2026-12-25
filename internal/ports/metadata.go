@@ -80,12 +80,17 @@ type Picture interface {
 	ShiftTo(next Picture) domain.Shift
 }
 
+// Gap is a part of the photo folder that could not be listed.
+type Gap struct {
+	Path string // inside the photo folder, with forward slashes; usually a folder
+	Err  error
+}
+
 // PhotoFolder reads the photo folder. It never changes it.
 type PhotoFolder interface {
 	// List returns the images and sidecars whose path starts with the prefix, in order of path
-	// and without checksums. If a part of the folder cannot be read, it returns the rest
-	// together with an error.
-	List(ctx context.Context, prefix string) ([]File, error)
+	// and without checksums, and the gaps in that list. It fails only if the context ends.
+	List(ctx context.Context, prefix string) ([]File, []Gap, error)
 	// Stat returns the state of a file without its checksum.
 	Stat(path string) (File, error)
 	// Hash reads a file and returns its state with the checksum. It fails if the file changes

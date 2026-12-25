@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -18,13 +19,13 @@ const overlap = 5 * time.Minute
 // sight is what the last complete run of a service saw. With it, the next one finds out whether anything
 // is new, without reading everything again. The methods do nothing for nil.
 type sight struct {
-	complete bool                  // the run came to its end
-	at       time.Time             // when it began
-	listing  time.Time             // when the list of assets was asked for
-	newest   time.Time             // last change of an asset, by the clock of the server
-	since    time.Time             // the search for changes begins here
-	updated  map[string]string     // last change of the assets that changed since then, by their ID
-	unread   map[string]ports.File // files that could not be read
+	complete bool              // the run came to its end
+	at       time.Time         // when it began
+	listing  time.Time         // when the list of assets was asked for
+	newest   time.Time         // last change of an asset, by the clock of the server
+	since    time.Time         // the search for changes begins here
+	updated  map[string]string // last change of the assets that changed since then, by their ID
+	unread   unread            // by the scan
 }
 
 func (s *sight) begin() {
@@ -75,17 +76,17 @@ func (s Service) isNews(ctx context.Context, options Options) (bool, error) {
 
 // isNews reports whether a file is new, gone or not in the state that the database knows. Files that could
 // not be read are no news until they change.
-func (s Scanner) isNews(ctx context.Context, options ScanOptions, unread map[string]ports.File) (bool, error) {
+func (s Scanner) isNews(ctx context.Context, options ScanOptions, unread unread) (bool, error) {
 	stored, err := s.Store.Files(ctx, options.Prefix)
 	if err != nil {
 		return false, err
 	}
-	files, incomplete := s.Folder.List(ctx, options.Prefix)
-	if err := ctx.Err(); err != nil {
-		return false, context.Cause(ctx)
+	files, gaps, err := s.Folder.List(ctx, options.Prefix)
+	if err != nil {
+		return false, err
 	}
-	_, wasIncomplete := unread[partOfFolder]
-	if (incomplete != nil) != wasIncomplete {
+	isNew := func(gap ports.Gap) bool { return !unread.gaps[gap.Path] }
+	if len(gaps) != len(unread.gaps) || slices.ContainsFunc(gaps, isNew) {
 		return true, nil // the complete run explains it
 	}
 	present := map[string]ports.File{}
@@ -97,11 +98,11 @@ func (s Scanner) isNews(ctx context.Context, options ScanOptions, unread map[str
 	for _, file := range files {
 		known, ok := present[file.Path]
 		delete(present, file.Path)
-		failed, isFailed := unread[file.Path]
+		failed, isFailed := unread.files[file.Path]
 		if ok && sameState(known, file) || isFailed && sameState(failed, file) {
 			continue
 		}
 		return true, nil
 	}
-	return len(present) > 0 && incomplete == nil, nil
+	return len(present) > 0 && len(gaps) == 0, nil
 }

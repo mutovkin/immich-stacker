@@ -139,11 +139,11 @@ func (s Service) Run(ctx context.Context, options Options) error {
 	if err != nil {
 		return err
 	}
-	tagsByPath(tags).indexSidecars(slices.Collect(maps.Keys(unread)))
+	tagsByPath(tags).indexSidecars(slices.Collect(maps.Keys(unread.files)))
 	if err := s.run(ctx, options, tags, start); err != nil {
 		return err
 	}
-	if len(unread) > 0 {
+	if len(unread.files)+len(unread.gaps) > 0 {
 		return ErrFailedFiles
 	}
 	return nil

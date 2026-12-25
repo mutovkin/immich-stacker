@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -80,12 +81,12 @@ func TestList(t *testing.T) {
 		"2021/link/":    nil,
 		"2021/a/":       nil, // another case, which macOS and Windows would accept
 	} {
-		files, err := folder.List(t.Context(), prefix)
-		if got := paths(files); err != nil || !slices.Equal(got, want) {
+		files, gaps, err := folder.List(t.Context(), prefix)
+		if got := paths(files); err != nil || len(gaps) > 0 || !slices.Equal(got, want) {
 			t.Errorf("prefix %q: files = %q, %v, want %q", prefix, got, err, want)
 		}
 	}
-	files, _ := folder.List(t.Context(), "2022/")
+	files, _, _ := folder.List(t.Context(), "2022/")
 	if f := files[0]; f.Size != int64(len("2022/z.heic")) || !f.Modified.Equal(modified) || f.SHA256 != [32]byte{} {
 		t.Errorf("file = %+v", f)
 	}
@@ -96,15 +97,25 @@ func TestListReportsUnreadableFolders(t *testing.T) {
 	if os.Getuid() == 0 {
 		t.Skip("root can read every folder")
 	}
-	folder, root := library(t, "a/x.jpg", "b/x.jpg", "c/x.jpg")
-	locked := filepath.Join(root, "b")
-	if err := os.Chmod(locked, 0); err != nil {
-		t.Fatal(err)
+	folder, root := library(t, "a/x.jpg", "b/x.jpg", "c/d/x.jpg", "c/x.jpg")
+	for _, name := range []string{"b", "c/d"} {
+		locked := filepath.Join(root, name)
+		if err := os.Chmod(locked, 0); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(locked, 0o700) }) //nolint:gosec // the test removes the folder
 	}
-	t.Cleanup(func() { _ = os.Chmod(locked, 0o700) }) //nolint:gosec // the test removes the folder
-	files, err := folder.List(t.Context(), "")
-	if got := paths(files); err == nil || !slices.Equal(got, []string{"a/x.jpg", "c/x.jpg"}) {
-		t.Errorf("files = %q, %v, want the others and an error", got, err)
+	files, gaps, err := folder.List(t.Context(), "")
+	if got := paths(files); err != nil || !slices.Equal(got, []string{"a/x.jpg", "c/x.jpg"}) {
+		t.Errorf("files = %q, %v, want the others", got, err)
+	}
+	if len(gaps) != 2 || gaps[0].Path != "b" || gaps[1].Path != "c/d" || !errors.Is(gaps[1].Err, fs.ErrPermission) {
+		t.Errorf("gaps = %+v, want both folders", gaps)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, _, err := folder.List(ctx, ""); !errors.Is(err, context.Canceled) {
+		t.Errorf("error = %v", err)
 	}
 }
 

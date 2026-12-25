@@ -128,7 +128,7 @@ func (k Keeper) once(ctx context.Context, service Service, options Options) erro
 			return nil
 		}
 	}
-	seen.complete, seen.at, seen.unread = false, time.Now(), nil
+	seen.complete, seen.at, seen.unread = false, time.Now(), unread{}
 	err := service.Run(ctx, options)
 	if errors.Is(err, ErrFailedFiles) { // the run came to its end and has reported them
 		err = nil
