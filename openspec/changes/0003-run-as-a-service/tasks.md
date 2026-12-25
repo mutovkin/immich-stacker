@@ -2,7 +2,7 @@
 
 ## 1. Safe repetition
 
-- [ ] 1.1 Find out how Immich shows metadata that it has not read yet, during a library scan; record
+- [x] 1.1 Find out how Immich shows metadata that it has not read yet, during a library scan; record
       it in `docs/tag-findings.md`
 - [x] 1.2 Leave out shots with such files; verify a bracket whose frames become ready one after the
       other

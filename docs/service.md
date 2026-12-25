@@ -34,9 +34,14 @@ locks. The program runs as user 1000, who must be able to write there and to rea
 
 1. If you used the tool by hand before, copy those journals into the volume. They tell the service
    which stacks it made and which you took apart.
-2. Start the service without `--apply`. It then logs its plan and changes nothing. Read the first
+2. If you use a database, run the command [`scan`](../README.md#scan-the-photo-files) once and wait
+   for its end. The first scan reads every photo in full, for its checksum. For 7 TB over a network
+   with 1 Gbit/s, that is most of a day. You can stop it and start it again, and it goes on where it
+   was. The service would do the same scan, but make no stacks before its end, and count a run of
+   more than six hours as failed.
+3. Start the service without `--apply`. It then logs its plan and changes nothing. Read the first
    run. For the details, use `run` with `--log-format text`.
-3. Add `--apply`.
+4. Add `--apply`.
 
 ## What a run does
 
@@ -55,6 +60,9 @@ the albums. A change that the service made is news as well, so one more complete
 Some changes are not seen that way, such as a photo that was deleted in Immich. So a complete run
 follows at least once a day (`service.complete-interval`), and also after a start and after a
 failure.
+
+A complete run without a database took under three minutes for 143,094 photos, while Immich was busy
+with the import of another 93,567.
 
 Nobody reads the plan of a service, so it is more careful than `run`:
 

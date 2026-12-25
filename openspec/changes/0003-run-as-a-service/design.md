@@ -145,5 +145,5 @@ To go back, stop the container and `undo` its journals, newest first.
 
 ## Open Questions
 
-- Whether a library scan in progress looks as the source code of Immich says: photos that were not
-  read are missing in the list, and the request of its own returns them.
+None. A large import into a real library confirmed what the source code of Immich says: photos that
+were not read are missing in the list, and the request of its own returns them.

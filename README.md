@@ -35,7 +35,7 @@ dry run unless `--apply` is given.
 docker run --rm \
   -v /path/to/api-key:/run/secrets/immich-key:ro \
   -v immich-stacker-state:/state \
-  ghcr.io/mutovkin/immich-stacker:edge run \
+  ghcr.io/mutovkin/immich-stacker:0.1.0 run \
   --url http://immich-server:2283 --key-file /run/secrets/immich-key \
   --path-prefix "/mnt/photos/2021" --log-format text
 ```
@@ -85,7 +85,7 @@ what is stored and how to look at it, and [docs/grouping.md](docs/grouping.md) h
 docker run --rm \
   -v /path/to/photos:/mnt/photos:ro \
   -v /path/to/db-password:/run/secrets/db-password:ro \
-  ghcr.io/mutovkin/immich-stacker:edge scan \
+  ghcr.io/mutovkin/immich-stacker:0.1.0 scan \
   --database-url postgres://stacker@database/stacker \
   --database-password-file /run/secrets/db-password
 ```
@@ -122,4 +122,5 @@ server. Plain `go test ./...` leaves out the tests that need a database.
 
 ## Status
 
-Tested against Immich v4.0.1. `serve` needs Immich 4.
+Tested against Immich v4.0.1. `serve` needs Immich 4. The image is for `linux/amd64`. The tag `edge` is the
+newest state of `master`.
