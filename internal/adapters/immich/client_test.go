@@ -47,7 +47,8 @@ func TestAssets(t *testing.T) {
 	library[0] = map[string]any{
 		"id": "a0", "libraryId": "lib0", "originalFileName": "x.rw2", "originalPath": "/mnt/photos/x.rw2",
 		"fileModifiedAt": "2025-09-01T00:00:00Z", "localDateTime": "2026-01-01T00:00:00Z",
-		"stack": map[string]any{"id": "s1"},
+		"createdAt": "2025-12-01T00:00:00.000Z",
+		"stack":     map[string]any{"id": "s1"},
 		"exifInfo": map[string]any{
 			"exposureTime": "1/60", "fNumber": 5.6, "iso": 200, "make": "Panasonic", "model": "DC-G9",
 			"dateTimeOriginal": "2021-09-06T12:00:00Z",
@@ -66,6 +67,7 @@ func TestAssets(t *testing.T) {
 		ID: "a0", FileName: "x.rw2", Path: "/mnt/photos/x.rw2",
 		DateTimeOriginal: "2021-09-06T12:00:00Z", LocalDateTime: "2026-01-01T00:00:00Z", ModifiedAt: "2025-09-01T00:00:00Z",
 		ExposureTime: "1/60", FNumber: 5.6, ISO: 200, Make: "Panasonic", Model: "DC-G9", StackID: "s1",
+		AddedAt: "2025-12-01T00:00:00.000Z", UpdatedAt: "2026-01-01T00:00:01.000Z",
 	}
 	if all[0] != want {
 		t.Errorf("asset = %+v, want %+v", all[0], want)

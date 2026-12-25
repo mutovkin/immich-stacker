@@ -31,6 +31,8 @@ type Source struct {
 	Make             string
 	Model            string
 	StackID          string
+	AddedAt          string // when the library got the file
+	UpdatedAt        string // last change of the asset in the library
 }
 
 // Camera is a make and model. EXIF data in the library has no body serial number.

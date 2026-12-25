@@ -60,8 +60,8 @@ and a complete run after real news is fast enough.
 ### A stack that is gone is not made again
 
 The journals hold the files of every stack the tool made. If a group has exactly the files of such a
-stack, and none of them is in a stack now, somebody has dissolved it. That can be the owner in
-Immich or an `undo`. The service leaves it alone and counts it.
+stack, and the stack is not there now, somebody has dissolved it or taken files out. That can be the
+owner in Immich or an `undo`. The service leaves it alone and counts it.
 
 If the group has grown since, it is a new decision, so it is made. `run --apply` makes such stacks
 as before, because a person has asked for it. A stack from a journal without files cannot be
@@ -71,8 +71,13 @@ recognised. Those are from the time before the first release.
 
 After an import Immich needs hours to read the metadata. Until then it reports the date of the file
 instead of the photo. A wrong date can join photos that do not belong together, and a stack that is
-too large does not heal. The service leaves out every shot with such a file and counts it. The next
-run looks again.
+too large does not heal. A photo without any metadata is even missing in the list of assets, so a
+bracket can seem to have two frames. A request of its own returns these photos. The service asks
+before and after it reads the list, because a photo can be imported or read in between.
+
+A frame that was not read tells nothing about its neighbours, so the service cannot know which
+stacks it belongs to. But no stack has files of two albums. The service therefore makes none in the
+album of such a photo until Immich has read it, or for a day. The next run looks again.
 
 ### One lock in the journal folder
 
@@ -96,6 +101,7 @@ never sees half of it. `healthcheck` reads it and exits with 0 or 1.
 | the last run failed, the one before did not | yes, a restart of Immich is normal |
 | three runs in a row failed                  | no                                 |
 | no sign of life for two minutes             | no                                 |
+| a run goes on 5 minutes after its timeout   | no                                 |
 | no file                                     | no                                 |
 
 An HTTP address was considered. It would open a port only to answer the same question.
@@ -114,9 +120,9 @@ after the interval.
 ### A short log
 
 A log collector can drop lines above a limit. A run without changes logs one line with its numbers.
-Another run logs its start, its plan, its progress once a minute and its end. Problems with single
-files or stacks are named up to `output.show`, and the last line has the number of all. The journal
-has every change.
+Another run logs its plan, its progress once a minute and its end. Problems with single files or
+stacks are named up to `output.show`, and the last line has the number of all. The journal has every
+change.
 
 ## Risks / Trade-offs
 
@@ -139,5 +145,5 @@ To go back, stop the container and `undo` its journals, newest first.
 
 ## Open Questions
 
-- How Immich shows that it has not read the metadata of a photo yet. A library scan in progress has
-  to answer this before the rule is built.
+- Whether a library scan in progress looks as the source code of Immich says: photos that were not
+  read are missing in the list, and the request of its own returns them.

@@ -50,7 +50,7 @@ go build -o bin/immich-stacker ./cmd/immich-stacker
 bin/immich-stacker run --url https://immich.example.com --key-file ~/.config/immich/api-key
 ```
 
-The commands are `run`, `undo`, `scan` and `outdated`; `immich-stacker run --help` lists the options.
+The commands are `run`, `serve`, `healthcheck`, `undo`, `scan` and `outdated`; `immich-stacker run --help` lists the options.
 
 Every `--apply` writes a journal under `~/.local/state/immich-stack/` (`/state` in the
 image); `immich-stacker undo <journal>` reverses that run. To go back over several runs, undo the
@@ -65,6 +65,13 @@ run or use `--restack`.
 `run --restack` replaces stacks that no longer match, after a change of the rules or a bug. It splits
 them, joins them or moves files between them, but only stacks that this tool made and nobody changed
 since. [docs/grouping.md](docs/grouping.md#replace-stacks-that-no-longer-match) explains the steps.
+
+## Run beside Immich
+
+`serve --apply` runs as a container next to Immich and stacks new photos within the hour. If nothing is
+new, it costs almost nothing. It does not make a stack again that you took apart.
+[docs/service.md](docs/service.md) has a compose file and explains the first start, the log, the health
+check and updates.
 
 ## Scan the photo files
 
@@ -115,4 +122,4 @@ server. Plain `go test ./...` leaves out the tests that need a database.
 
 ## Status
 
-Tested against Immich v4.0.1. Planned: a scheduled mode for running beside Immich.
+Tested against Immich v4.0.1. `serve` needs Immich 4.

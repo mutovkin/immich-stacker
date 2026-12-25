@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"iter"
+	"time"
 
 	"github.com/mutovkin/immich-stacker/internal/domain"
 )
@@ -14,6 +15,16 @@ type AssetSource interface {
 	// Assets yields every active image, or those of one library if the ID is not empty.
 	// It ends after the first error.
 	Assets(ctx context.Context, libraryID string) iter.Seq2[domain.Source, error]
+}
+
+// AssetWatcher answers short questions about the images of a photo library, so that a service need not read
+// all of them. Like AssetSource, it can be limited to one library, and ends after the first error.
+type AssetWatcher interface {
+	// Changed yields the images that changed at this time of the server or later. Those whose metadata has
+	// not been read yet are left out.
+	Changed(ctx context.Context, libraryID string, since time.Time) iter.Seq2[domain.Source, error]
+	// Unread yields the images whose metadata has not been read yet. Assets does not yield most of them.
+	Unread(ctx context.Context, libraryID string) iter.Seq2[domain.Source, error]
 }
 
 var (
@@ -113,6 +124,25 @@ type JournalStore interface {
 	// Journals yields the entries of every journal, oldest first. After an error it goes on with the
 	// next journal.
 	Journals() iter.Seq2[[]Entry, error]
+}
+
+// Status is what a service says about itself.
+type Status struct {
+	Alive    time.Time `json:"alive"`             // last sign of life
+	Deadline time.Time `json:"deadline,omitzero"` // when the run in progress has to be over, zero between runs
+	Ended    time.Time `json:"ended,omitzero"`    // end of the last run
+	Failures int       `json:"failures"`          // failed runs in a row
+	Error    string    `json:"error,omitempty"`   // why the last run failed
+}
+
+// ErrNoStatus means that no service has written a status.
+var ErrNoStatus = errors.New("no service has run with this journal folder")
+
+// StatusStore keeps the status of a service.
+type StatusStore interface {
+	WriteStatus(status Status) error
+	// Status returns ErrNoStatus if there is none.
+	Status() (Status, error)
 }
 
 // Journal records one run.

@@ -71,6 +71,14 @@ albums:
   hdr: "" # merged HDR photos; needs a database
   panoramas: "" # merged panoramas, and those that find-panoramas finds; needs a database
 
+service:
+  # For the command serve, which repeats a run. The interval counts from the start of one run to that of the
+  # next. If nothing is new, a run ends after two short questions. After complete-interval it looks at
+  # everything in any case. A run that takes longer than timeout is stopped and continues later.
+  interval: 1h # at least 1m
+  complete-interval: 24h
+  timeout: 6h
+
 output:
   log-format: text # text for a report, json for one log event per line
   show: 8 # number of stacks to print

@@ -20,6 +20,7 @@ type history struct {
 	nameless    bool                             // a run removed stacks, but its older journal has no IDs
 	damaged     bool                             // a journal cannot be read
 	made        map[string]*made                 // stacks that a run created, by their first ID
+	journals    int                              // number of journals
 	panoramas   map[string][]string              // files of the stacks that a run found by their pictures, by their first ID
 	albums      map[[2]string]string             // last album that was filled for a topic and a name in the settings
 	photos      map[string]map[string]membership // what the tool did last with a photo, by the album
@@ -71,6 +72,7 @@ func (s Service) readHistory() *history {
 			s.Report.unreadableJournal(err)
 			h.damaged = true // some stacks may be left alone
 		}
+		h.journals++
 		for entry := range outcomes(entries) {
 			h.add(entry)
 		}

@@ -55,6 +55,7 @@ type Settings struct {
 	Grouping   Grouping `mapstructure:"grouping"`
 	Cover      Cover    `mapstructure:"cover"`
 	Albums     Albums   `mapstructure:"albums"`
+	Service    Service  `mapstructure:"service"`
 	Output     Output   `mapstructure:"output"`
 	JournalDir string   `mapstructure:"journal-dir"`
 }
@@ -121,6 +122,13 @@ type Albums struct {
 	Panoramas string `mapstructure:"panoramas"`
 }
 
+// Service says how often the service works.
+type Service struct {
+	Interval         time.Duration `mapstructure:"interval"`
+	CompleteInterval time.Duration `mapstructure:"complete-interval"`
+	Timeout          time.Duration `mapstructure:"timeout"`
+}
+
 // Output says what is printed.
 type Output struct {
 	LogFormat string `mapstructure:"log-format"`
@@ -157,6 +165,9 @@ var defaults = map[string]any{
 	"albums.edited":               "",
 	"albums.hdr":                  "",
 	"albums.panoramas":            "",
+	"service.interval":            time.Hour,
+	"service.complete-interval":   24 * time.Hour, //nolint:mnd // a day
+	"service.timeout":             6 * time.Hour,  //nolint:mnd // enough for most libraries
 	"output.log-format":           FormatText,
 	"output.show":                 8,
 	"journal-dir":                 "~/.local/state/immich-stack",
@@ -174,6 +185,9 @@ var flagKeys = map[string]string{
 	"workers":                "scan.workers",
 	"path-prefix":            "library.path-prefix",
 	"gap":                    "grouping.gap",
+	"interval":               "service.interval",
+	"complete-interval":      "service.complete-interval",
+	"timeout":                "service.timeout",
 	"log-format":             "output.log-format",
 	"show":                   "output.show",
 	"journal-dir":            "journal-dir",
@@ -189,6 +203,11 @@ func AddCommonFlags(flags *pflag.FlagSet) {
 func AddImmichFlags(flags *pflag.FlagSet) {
 	addText(flags, "url", "Immich `address`, without /api")
 	addText(flags, "key-file", "`file` that holds the API key")
+	AddJournalFlag(flags)
+}
+
+// AddJournalFlag adds the flag for the folder of the journals.
+func AddJournalFlag(flags *pflag.FlagSet) {
 	addText(flags, "journal-dir", "`folder` for the journals of runs with --apply")
 }
 
@@ -220,6 +239,13 @@ func AddRunFlags(flags *pflag.FlagSet) {
 	addText(flags, "library-id", "only consider assets of the library with this `ID`")
 	addText(flags, "gap", "longest `pause` between the frames of a sequence, such as 2s or 500ms")
 	addNumber(flags, "show", "`number` of planned stacks and of problems to print")
+}
+
+// AddServiceFlags adds the flags of the service alone.
+func AddServiceFlags(flags *pflag.FlagSet) {
+	addText(flags, "interval", "`time` from the start of one run to that of the next, such as 1h or 30m")
+	addText(flags, "complete-interval", "`time` after which a run looks at everything, even if nothing seems to be new")
+	addText(flags, "timeout", "longest `time` for one run")
 }
 
 func addNumber(flags *pflag.FlagSet, name, usage string) {
@@ -496,7 +522,20 @@ func (s Settings) check() error {
 	case s.Output.LogFormat != FormatText && s.Output.LogFormat != FormatJSON:
 		return fmt.Errorf("output.log-format must be %s or %s", FormatText, FormatJSON)
 	}
-	return errors.Join(s.Grouping.checkSweeps(), s.Albums.check())
+	return errors.Join(s.Grouping.checkSweeps(), s.Albums.check(), s.Service.check())
+}
+
+// check refuses times that would never let Immich rest, or a run end.
+func (s Service) check() error {
+	switch {
+	case s.Interval < time.Minute:
+		return errors.New("service.interval must be at least 1m")
+	case s.CompleteInterval < time.Minute:
+		return errors.New("service.complete-interval must be at least 1m")
+	case s.Timeout < time.Minute:
+		return errors.New("service.timeout must be at least 1m")
+	}
+	return nil
 }
 
 // check refuses names that Immich or a reader could mix up.

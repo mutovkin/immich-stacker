@@ -111,7 +111,7 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           test "$(docker run --rm immich-stacker:trial --version)" = "$VERSION"
-          go build -o "$RUNNER_TEMP/serve" ./internal/immichtest/serve
+          CGO_ENABLED=0 go build -o "$RUNNER_TEMP/serve" ./internal/immichtest/serve # also for the image
           "$RUNNER_TEMP/serve" 127.0.0.1:2283 > "$RUNNER_TEMP/key" &
           timeout 30 sh -c "until [ -s '$RUNNER_TEMP/key' ]; do sleep 0.1; done"
           printf 'immich: {url: "http://127.0.0.1:2283", key-file: /run/secrets/key}\n' > "$RUNNER_TEMP/config.yaml"
@@ -128,6 +128,30 @@ jobs:
           journal=$(sudo find "$folder" -name '*.jsonl' -size +0 -uid 1000 -printf '%P\n' | grep .)
           stacker undo "/state/$journal" | tee "$RUNNER_TEMP/undo"
           jq --exit-status --slurp 'last | .msg == "undo finished"' "$RUNNER_TEMP/undo"
+      - name: Run the image as a service
+        shell: bash
+        run: |
+          # A start period of 0 would mean the one of the image, a minute without a verdict.
+          start() {
+            docker run --detach --network host --health-interval 2s --health-start-period 1ms --health-retries 1 \
+              -v "$RUNNER_TEMP/key:/run/secrets/key:ro" -e IMMICH_STACKER_IMMICH_URL=http://127.0.0.1:2283 \
+              -e IMMICH_STACKER_IMMICH_KEY_FILE=/run/secrets/key "$@"
+          }
+          becomes() {
+            timeout 30 sh -c "until [ \"\$(docker inspect --format '{{ .State.Health.Status }}' $1)\" = $2 ]; do sleep 0.5; done" ||
+              { docker inspect --format '{{ json .State }}' "$1"; docker logs "$1"; return 1; }
+          }
+          service=$(start immich-stacker:trial serve --apply)
+          becomes "$service" healthy
+          timeout 30 sh -c "until docker logs $service | grep -q 'changes applied'; do sleep 0.5; done"
+          docker stop "$service"
+          test "$(docker inspect --format '{{ .State.ExitCode }}' "$service")" = 0
+          docker logs "$service" | tee "$RUNNER_TEMP/service"
+          jq --exit-status --slurp 'last | .msg == "service stopped"' "$RUNNER_TEMP/service"
+          # A container that works, but not as a service.
+          other=$(start -v "$RUNNER_TEMP:/tools:ro" --entrypoint /tools/serve immich-stacker:trial 127.0.0.1:2284)
+          becomes "$other" unhealthy
+          docker rm --force "$service" "$other"
       - name: Scan files with the image
         shell: bash
         run: |

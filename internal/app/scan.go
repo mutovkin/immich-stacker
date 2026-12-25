@@ -18,6 +18,9 @@ var (
 	ErrNothingToScan = errors.New("no images found: check --mount and --path-prefix")
 )
 
+// partOfFolder stands for a part of the photo folder that could not be listed.
+const partOfFolder = "part of the photo folder"
+
 // progressPause is the time between two progress messages of a scan.
 const progressPause = 30 * time.Second
 
@@ -65,7 +68,7 @@ type scan struct {
 	mutex        sync.Mutex
 	counts       scanCounts
 	named        int
-	unread       []string // paths of the files that failed
+	unread       map[string]ports.File // files that failed, as they were listed, by path
 	lastProgress time.Time
 }
 
@@ -80,12 +83,12 @@ func (s Scanner) Run(ctx context.Context, options ScanOptions) error {
 }
 
 // scan returns the files that could not be read. The tags in the database are not theirs any more.
-func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread []string, err error) {
+func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread map[string]ports.File, err error) {
 	if s.pause == 0 {
 		s.pause = progressPause
 	}
 	now := time.Now()
-	r := &scan{Scanner: s, options: options, start: now, lastProgress: now}
+	r := &scan{Scanner: s, options: options, start: now, lastProgress: now, unread: map[string]ports.File{}}
 	s.Report.scanStarted(options)
 	stored, err := s.Store.Files(ctx, options.Prefix)
 	if err != nil {
@@ -105,7 +108,7 @@ func (s Scanner) scan(ctx context.Context, options ScanOptions) (unread []string
 	}
 	if incomplete != nil {
 		// Files in an unreadable folder are not gone.
-		r.fail("part of the photo folder", incomplete)
+		r.fail(ports.File{Path: partOfFolder}, incomplete)
 	} else if err := r.markMissing(ctx, files); err != nil {
 		return nil, err
 	}
@@ -234,7 +237,7 @@ func (r *scan) read(ctx context.Context, reader ports.TagReader, listed ports.Fi
 	switch {
 	case ctx.Err() != nil:
 	case err != nil:
-		r.fail(listed.Path, err)
+		r.fail(listed, err)
 	case !isKnown:
 		r.count(&r.counts.added)
 	case sameState(known, file):
@@ -286,12 +289,12 @@ func (r *scan) count(counter *int) {
 	}
 }
 
-func (r *scan) fail(path string, err error) {
+func (r *scan) fail(file ports.File, err error) {
 	r.count(&r.counts.failed)
-	r.name(func() { r.Report.unreadable(path, err) })
+	r.name(func() { r.Report.unreadable(file.Path, err) })
 	r.mutex.Lock()
 	defer r.mutex.Unlock()
-	r.unread = append(r.unread, path)
+	r.unread[file.Path] = file
 }
 
 // altered always names the file. It may be damaged, and no later scan reports it again.
