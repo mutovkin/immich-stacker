@@ -131,13 +131,15 @@ jobs:
       - name: Run the image as a service
         shell: bash
         run: |
+          # A start period of 0 would mean the one of the image, a minute without a verdict.
           start() {
-            docker run --detach --network host --health-interval 2s --health-start-period 0s --health-retries 1 \
+            docker run --detach --network host --health-interval 2s --health-start-period 1ms --health-retries 1 \
               -v "$RUNNER_TEMP/key:/run/secrets/key:ro" -e IMMICH_STACKER_IMMICH_URL=http://127.0.0.1:2283 \
               -e IMMICH_STACKER_IMMICH_KEY_FILE=/run/secrets/key "$@"
           }
           becomes() {
-            timeout 30 sh -c "until [ \"\$(docker inspect --format '{{ .State.Health.Status }}' $1)\" = $2 ]; do sleep 0.5; done"
+            timeout 30 sh -c "until [ \"\$(docker inspect --format '{{ .State.Health.Status }}' $1)\" = $2 ]; do sleep 0.5; done" ||
+              { docker inspect --format '{{ json .State }}' "$1"; docker logs "$1"; return 1; }
           }
           service=$(start immich-stacker:trial serve --apply)
           becomes "$service" healthy
