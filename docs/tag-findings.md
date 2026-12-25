@@ -21,8 +21,8 @@ their numeric values. Statements without a number were seen in a few files only.
 
 ## Photos that Immich has not read yet
 
-From the source code of Immich 4.0.1, and requests to a server. After an import, Immich needs hours
-to read the metadata of all photos.
+From the source code of Immich 4.0.1, and requests to a server before and during a large import.
+After an import, Immich needs hours to read the metadata of all photos.
 
 - A photo from a library folder has no `exifInfo` until then. An uploaded one has the size of the
   file there, but no `dateTimeOriginal`. After the reading there always is one: Immich falls back to
@@ -31,6 +31,8 @@ to read the metadata of all photos.
   was not read is missing in the list, and a bracket can seem to have two frames.
 - The same request with a `filter`, new in Immich 4, does return them. With `make` equal to `null`,
   it answered in 0.15 seconds for 71,117 photos. 863 of them had no camera, and all had been read.
+  During the import it took 16 seconds to return 95,510 photos that were not read. None of them had
+  any `exifInfo`. In a sample of eight, the usual list had none.
 - `updatedAt` changes when the metadata is read, when the thumbnail is made and when a stack is made
   or dissolved.
 
